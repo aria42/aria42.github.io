@@ -65,7 +65,16 @@ button{font:inherit;color:inherit}
 .chip{display:grid;gap:1px;text-align:left;padding:8px 16px;border-radius:14px;border:1px solid var(--line);background:#0c1b24cc;cursor:pointer;min-width:190px}
 .chip b{font:700 17px/1.2 Cinzel,Georgia,serif}.chip span{font-size:13px;color:var(--dim)}
 .chip.on{border-color:var(--gold);background:#1c2a1ccc;box-shadow:0 0 0 2px var(--gold) inset}
-#setPick{margin-bottom:12px}
+#setPick{margin-bottom:8px}#optRow{margin-bottom:10px;gap:8px}#optNote{font-size:13px;min-height:0;margin:-4px 0 8px}
+.seg{display:inline-flex;align-items:center;gap:4px;padding:4px 6px 4px 14px;border-radius:99px;border:1px solid var(--line);background:#0c1b24cc;font-size:14px;font-weight:600;min-height:44px;color:var(--ink)}
+.seg span{color:var(--dim);margin-right:4px}.seg b{min-width:132px;text-align:center}
+.seg button{min-width:38px;min-height:36px;border-radius:99px;border:1px solid transparent;background:#16303d;font-weight:800;font-size:15px;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--gold);color:#1a1405}
+button.seg.aib{padding:4px 16px;cursor:pointer}
+#keyIn{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#0c1b24;color:var(--ink);font:16px Figtree,system-ui,sans-serif;padding:0 12px;-webkit-user-select:text;user-select:text}
+.stand{width:100%;border-collapse:collapse;font-size:15px}.stand th{text-align:left;color:var(--dim);font-weight:600;font-size:13px;padding:4px 6px}.stand td{padding:7px 6px;border-top:1px solid var(--line)}.stand tr.me td{color:var(--gold);font-weight:800}
+#draftWho{font-size:13px}
+@media(max-height:660px){#title h1{font-size:clamp(34px,7vw,56px)}#title p{margin:2px 0 8px;font-size:15px}.chip{padding:5px 14px}.chip span{display:none}}
 .wager{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:9;background:#081219f2;border:2px solid var(--gold);border-radius:18px;padding:12px 18px;text-align:center;pointer-events:none;transition:opacity .35s,transform .35s;animation:wagin .3s}
 .wager.out{opacity:0;transform:translate(-50%,-60%)}
 @keyframes wagin{from{opacity:0;transform:translate(-50%,-40%) scale(.9)}}
@@ -113,13 +122,13 @@ button{font:inherit;color:inherit}
 <button class="btn" id="menuBtn">Menu</button>
 <div id="actbar" hidden><div id="prompt" role="status"></div><div class="row"><button class="btn" id="btn2" hidden></button><button class="btn primary" id="btn1"></button></div></div>
 <div id="labels" hidden><span id="lbl1l"></span><span id="lbl1g" role="button"></span><span id="lbl0l"></span><span id="lbl0g" role="button"></span></div>
-<div id="draftbar" hidden><span id="draftTitle"></span><span id="draftPips"></span><button class="btn" id="draftPicks">My picks</button></div>
+<div id="draftbar" hidden><span id="draftTitle"></span><span id="draftPips"></span><span id="draftWho" class="dim"></span><button class="btn" id="draftPicks">My picks</button></div>
 <div id="banner"></div><div id="floaters"></div>
-<div id="title" class="overlay"><div><h1>Spire City</h1><p>Draft a deck from three packs, then duel a rival.</p><div id="setPick" class="rowb"></div><div class="rowb"><button class="btn primary" id="tDraft">Start a draft</button><button class="btn" id="tQuick">Quick match</button><button class="btn" id="tRematch" hidden>Play my last deck</button><button class="btn" id="tHow">How to play</button></div></div></div>
+<div id="title" class="overlay"><div><h1>Spire City</h1><p>Draft a deck from three packs, then duel a rival.</p><div id="setPick" class="rowb"></div><div id="optRow" class="rowb"></div><div id="optNote" class="dim"></div><div class="rowb"><button class="btn primary" id="tDraft">Start a draft</button><button class="btn" id="tQuick">Quick match</button><button class="btn" id="tRematch" hidden>Play my last deck</button><button class="btn" id="tHow">How to play</button></div></div></div>
 <div id="zoom" class="overlay" hidden><div><canvas id="zoomCard"></canvas><div id="zoomSide"><div id="zoomInfo" style="display:grid;gap:8px"></div><div id="zoomBtns"></div></div></div></div>
 <div id="deckb" class="overlay" hidden><div class="panel"><div id="deckHead"><h2>Build your deck</h2><div class="rowb"><button class="btn" id="deckAuto">Auto-build</button><button class="btn primary" id="deckPlay">Play</button></div><div><div id="deckCount" style="font-weight:800"></div><div id="deckLands" class="dim"></div></div><div id="deckWarn"></div></div><div id="deckGrid" class="grid"></div><div class="dim">Tap a card to add or remove it. Hold to read it. Lands are chosen for you to match your spells.</div></div></div>
 <div id="sheet" class="overlay" hidden><div class="panel"><h2 id="sheetTitle"></h2><div id="sheetBody"></div><div id="sheetBtns" class="rowb"></div></div></div>
-<div id="result" class="overlay" hidden><div class="panel"><h2 id="resTitle"></h2><div id="resWhy"></div><div class="rowb"><button class="btn primary" id="resAgain">Rematch</button><button class="btn" id="resDraft">New draft</button><button class="btn" id="resHome">Title</button></div></div></div>
+<div id="result" class="overlay" hidden><div class="panel"><h2 id="resTitle"></h2><div id="resWhy"></div><div class="rowb"><button class="btn primary" id="resNext" hidden>Continue</button><button class="btn primary" id="resAgain">Rematch</button><button class="btn" id="resDraft">New draft</button><button class="btn" id="resHome">Title</button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 // Spire City — rules engine, card set, draft and AI. Pure JSON state so it runs in the browser and in Node.
@@ -933,10 +942,10 @@ button{font:inherit;color:inherit}
   }
 
   // ---------- draft ----------
-  function makePacks(seed, set) {
+  function makePacks(seed, set, seats) {
     const POOL = Object.values(CARDS).filter(d => d.set === (set || 'spire'));
     const s = { seed: (Math.abs(seed) % 2147483646) + 1 }, by = r => POOL.filter(d => d.rar === r).map(d => d.id), packs = [];
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 3 * (seats || 4); i++) {
       const take = (arr, n) => shuffle(s, arr.slice()).slice(0, n);
       packs.push(shuffle(s, [...take(by('r'), 1), ...take(by('u'), 3), ...take(by('c'), 6)]));
     }
@@ -988,7 +997,73 @@ button{font:inherit;color:inherit}
     return { deck: spells.concat(lands), spells, lands, colors: cols };
   }
 
-  root.Spire = { CARDS, COLORS, COLOR_NAME, GUILDS, SETS, TRIBES, MECH, typeLine, isTribe, hasKin, countTribe, refresh, BASICS, parseCost, cmc, rulesText, mechHints, fxText, newGame, advance, run, apply, legalActions, whyNot, aiAct, payPlan, effCost, targetsFor,
+  // ---------- difficulty, simulation, and text prompts for language-model players ----------
+  // level 1-2: the built-in rival with deliberate mistakes; 3+: the built-in rival at full strength.
+  function aiActLevel(s, level, rnd) {
+    const rate = level <= 1 ? 0.4 : level === 2 ? 0.16 : 0, d = s.decision;
+    if (rate && rnd() < rate) {
+      if (d.type === 'attack') return { type: 'attack', ids: d.eligible.filter(() => rnd() < 0.5) };
+      if (d.type === 'block') return { type: 'block', map: {} };
+      if (d.type === 'priority') { const acts = legalActions(s); return rnd() < 0.6 ? acts[0] : acts[Math.floor(rnd() * acts.length)]; }
+      const acts = legalActions(s); return acts[Math.floor(rnd() * acts.length)];
+    }
+    return aiAct(s);
+  }
+  function simMatch(deckA, deckB, seed, la, lb) {
+    const s = newGame(seed, [deckA, deckB], ['A', 'B']); let sd = (Math.abs(seed) % 2147483646) + 1; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    run(s); for (let n = 0; s.winner == null && n < 6000; n++) { apply(s, aiActLevel(s, s.decision.player ? (lb || 3) : (la || 3), rnd)); run(s); }
+    return s.winner === 0 || s.winner === 1 ? s.winner : (rnd() < 0.5 ? 0 : 1);
+  }
+  const RAR = { c: 'common', u: 'uncommon', r: 'rare', b: 'basic' };
+  const cardLine = d => `${d.name} [${RAR[d.rar] || 'token'}] ${d.type === 'land' ? 'Land' : (d.cost || '0') + ' ' + typeLine(d) + (d.type === 'creature' ? ' ' + d.p + '/' + d.t : '')} — ${rulesText(d).join(' ') || 'no abilities'}`;
+  function setPrimer(set) {
+    const S0 = SETS[set], pool = Object.values(CARDS).filter(d => d.set === set);
+    return `SET: ${S0.name}. Costs: digits are generic mana; W U B R G are White Blue Black Red Green.\n` +
+      S0.groups.map(g => `${g.name} (${g.colors}): ${g.text}`).join('\n') + '\n' + S0.mechs.map(m => m[1]).join('\n') +
+      `\nEach pack has 1 rare, 3 uncommons and 6 commons. Every card in the set:\n` + pool.map(cardLine).join('\n');
+  }
+  function draftPrompt(set, persona, picks, pack, pickNo, seats) {
+    const system = `You are one of ${seats} players in a booster draft of a Magic-style card game. You will build a 30-card, two-colour deck (about 17 spells, the rest lands) from your 30 picks, then play a tournament. You only know your own picks and the pack in front of you.\n\n` + setPrimer(set);
+    const cnt = {}; for (const id of picks) cnt[CARDS[id].name] = (cnt[CARDS[id].name] || 0) + 1;
+    const user = `Your drafting style: ${persona}\nYour picks so far (${picks.length}): ${Object.keys(cnt).map(k => k + (cnt[k] > 1 ? ' x' + cnt[k] : '')).join(', ') || 'none'}\n\nPick ${pickNo} of 30. The pack:\n` + pack.map((id, i) => `${i + 1}. ${cardLine(CARDS[id])}`).join('\n') + `\n\nReply with only the number of the card you take.`;
+    return { system, user, parse: t => { const m = /\d+/.exec(t || ''); const i = m ? +m[0] - 1 : -1; return i >= 0 && i < pack.length ? i : null; } };
+  }
+  const permLine = (s, x) => { const d = defOf(x); return `${d.name} ${power(x)}/${tough(x)}${x.tapped ? ' (tapped)' : ''}${x.sick && !has(x, 'haste') ? ' (arrived this turn)' : ''}${x.detain != null ? ' (arrested)' : ''}${x.attacking ? ' (attacking)' : ''}${x.dmg ? ' (' + x.dmg + ' damage)' : ''} — ${rulesText(d).join(' ') || 'no abilities'}`; };
+  function actText(s, a) {
+    const P = s.players[s.decision.player], name = iid => CARDS[P.hand.find(h => h.iid === iid).c].name, tg = t => t.p != null ? (t.p === s.decision.player ? 'yourself' : 'the opponent') : t.id != null ? (perm(s, t.id) ? (perm(s, t.id).ctrl === s.decision.player ? 'your ' : "opponent's ") + defOf(perm(s, t.id)).name + ' ' + power(perm(s, t.id)) + '/' + tough(perm(s, t.id)) : 'a creature') : 'the spell ' + CARDS[s.stack.find(i => i.sid === t.sid).card.c].name;
+    if (a.type === 'pass') return s.stack.length ? 'Pass (let the top spell resolve)' : 'Pass (move to the next step)';
+    if (a.type === 'land') return 'Play land ' + name(a.iid);
+    if (a.type === 'cast') return `Cast ${name(a.iid)}${a.fleet ? ' for its Fleeting cost' : ''}${a.target ? ' targeting ' + tg(a.target) : ''}`;
+    if (a.type === 'target') return 'Target ' + tg(s.decision.options[a.i]);
+    if (a.type === 'attack') return a.ids.length ? 'Attack with ' + a.ids.map(id => defOf(perm(s, id)).name).join(', ') : 'No attack';
+    if (a.type === 'block') { const k = Object.keys(a.map); return k.length ? k.map(b => `${defOf(perm(s, +b)).name} blocks ${defOf(perm(s, a.map[b])).name}`).join('; ') : 'No blocks'; }
+    return '';
+  }
+  // Builds a text prompt for the current decision. parse(reply) returns a legal action or null.
+  function playPrompt(s, set, advice) {
+    const d = s.decision, me = d.player, opp = 1 - me, P = s.players[me], O = s.players[opp];
+    const lands = p => { const L = s.bf.filter(x => x.ctrl === p && defOf(x).type === 'land'); const c = {}; for (const x of L) if (!x.tapped) for (const k of defOf(x).produces) c[k] = (c[k] || 0) + 1; return `${L.length} lands, ${L.filter(x => !x.tapped).length} untapped${Object.keys(c).length ? ' (' + Object.keys(c).map(k => k + ':' + c[k]).join(' ') + ')' : ''}`; };
+    const S0 = SETS[set] || SETS.spire;
+    const system = `You are playing a Magic-style card game as well as you can. Rules: 20 life each, 30-card decks, one land per turn, creatures cannot attack the turn they arrive, damage wears off at end of turn, instants and flash creatures can be cast whenever you have priority, a spell can be answered before it resolves. Mana is paid automatically.\n` + S0.mechs.map(m => m[1]).join('\n') + '\n' + S0.groups.map(g => `${g.name}: ${g.text}`).join('\n') + `\nReply in exactly the format asked for, with no other words.`;
+    let user = `Turn ${s.turn}, ${s.active === me ? 'your' : "opponent's"} turn, step: ${s.phase}.\nYou: ${P.life} life, ${P.lib.length} cards in deck, ${lands(me)}.\nOpponent: ${O.life} life, ${O.hand.length} cards in hand, ${O.lib.length} in deck, ${lands(opp)}.\n` +
+      `Your hand:\n${P.hand.map(c => '- ' + cardLine(CARDS[c.c])).join('\n') || '- empty'}\nYour creatures:\n${creatures(s, me).map(x => '- ' + permLine(s, x)).join('\n') || '- none'}\nOpponent creatures:\n${creatures(s, opp).map(x => '- ' + permLine(s, x)).join('\n') || '- none'}\n` +
+      (s.stack.length ? `Spells waiting to resolve (last resolves first): ${s.stack.map(i => CARDS[i.card.c].name + ' (' + (i.ctrl === me ? 'yours' : "opponent's") + ')').join(', ')}\n` : '') + `Recent events: ${s.log.slice(-5).map(l => l.msg).join(' ')}\n\n`;
+    let parse;
+    if (d.type === 'attack') {
+      const el = d.eligible; user += `Choose attackers. Your creatures that can attack:\n${el.map((id, i) => `${i + 1}. ${permLine(s, perm(s, id))}`).join('\n')}\nReply with the numbers to attack with, separated by commas, or 0 for no attack.`;
+      parse = t => { const n = (t.match(/\d+/g) || []).map(Number); if (!n.length) return null; return { type: 'attack', ids: [...new Set(n.filter(i => i >= 1 && i <= el.length).map(i => el[i - 1]))] }; };
+    } else if (d.type === 'block') {
+      const el = d.eligible, at = d.attackers; user += `Choose blockers. Attackers:\n${at.map((id, i) => `A${i + 1}. ${permLine(s, perm(s, id))}`).join('\n')}\nYour creatures that can block:\n${el.map((id, i) => `B${i + 1}. ${permLine(s, perm(s, id))}`).join('\n')}\nOnly creatures with flying or reach can block flyers. Reply like "B1>A2, B3>A1" (several blockers may block one attacker), or 0 for no blocks.`;
+      parse = t => { const map = {}; let any = /\b0\b/.test(t); for (const m of t.matchAll(/B(\d+)\s*>\s*A(\d+)/gi)) { const b = el[+m[1] - 1], a = at[+m[2] - 1]; if (b != null && a != null && canBlockThis(perm(s, b), perm(s, a))) { map[b] = a; any = true; } } return any ? { type: 'block', map } : null; };
+    } else {
+      const acts = legalActions(s); user += `Your options:\n${acts.map((a, i) => `${i + 1}. ${actText(s, a)}`).join('\n')}\nReply with only the number of your choice.`;
+      parse = t => { const m = /\d+/.exec(t || ''); const i = m ? +m[0] - 1 : -1; return i >= 0 && i < acts.length ? acts[i] : null; };
+    }
+    if (advice) user += `\nA simple rule-based advisor suggests: ${actText(s, advice)}. Follow it unless you see something clearly better.`;
+    return { system, user, parse };
+  }
+
+  root.Spire = { aiActLevel, simMatch, setPrimer, draftPrompt, playPrompt, actText, cardLine, CARDS, COLORS, COLOR_NAME, GUILDS, SETS, TRIBES, MECH, typeLine, isTribe, hasKin, countTribe, refresh, BASICS, parseCost, cmc, rulesText, mechHints, fxText, newGame, advance, run, apply, legalActions, whyNot, aiAct, payPlan, effCost, targetsFor,
     defOf, perm, power, tough, has, isCreature, creatures, canBlockThis, makePacks, botPick, autoBuild, finishAny, deckColors, val };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -1176,7 +1251,7 @@ const Snd = { ctx: null, on: true,
   wake() { if (!this.on) return; try { this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) { this.ctx = null; } },
   tone(f, at, d, type, vol, f2) { const c = this.ctx, o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at; o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + 0.05); },
   noise(at, d, vol, type, f, f2) { const c = this.ctx, n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), ch = b.getChannelData(0); for (let i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1; const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime + at; s.buffer = b; fl.type = type; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(fl).connect(g).connect(c.destination); s.start(t); },
-  play(n) { if (!this.on) return; this.wake(); if (!this.ctx) return; const T = (...a) => this.tone(...a), N = (...a) => this.noise(...a);
+  play(n) { if (!this.on) return; this.wake(); if (!this.ctx) return; const TN = (...a) => this.tone(...a), N = (...a) => this.noise(...a);
     try { ({ tick: () => T(820, 0, .05, 'triangle', .06, 600), card: () => N(0, .1, .16, 'bandpass', 2400, 900), land: () => { N(0, .14, .2, 'lowpass', 1800, 300); T(130, .01, .14, 'sine', .16, 80); },
       cast: () => [523, 784, 1047].forEach((f, i) => T(f, i * .05, .25, 'sine', .07)), resolve: () => { T(660, 0, .12, 'triangle', .09); T(990, .08, .22, 'triangle', .09); },
       hit: () => { T(110, 0, .2, 'sine', .4, 45); N(0, .1, .3, 'lowpass', 900, 200); }, zap: () => { N(0, .22, .25, 'bandpass', 3000, 500); T(900, 0, .2, 'sawtooth', .05, 120); },
@@ -1330,21 +1405,60 @@ function openSheet(title, build, buttons) {
 }
 function cardGrid(parent, ids, w, onTap) { const gr = el('div', 'grid'); ids.forEach((id, i) => { const d = typeof id === 'string' ? E.CARDS[id] : id, t = thumb(d, w); t.onclick = () => onTap ? onTap(i, t, d) : openZoom(d); gr.appendChild(t); }); parent.appendChild(gr); return gr; }
 
+// ---------- options and language-model players ----------
+const OPT = { n: 4, diff: 3 }; try { Object.assign(OPT, JSON.parse(localStorage.getItem('spireOpt') || '{}')); } catch (e) { }
+if (![4, 6, 8].includes(OPT.n)) OPT.n = 4; OPT.diff = clamp(OPT.diff | 0, 1, 5);
+const saveOpt = () => { try { localStorage.setItem('spireOpt', JSON.stringify(OPT)); } catch (e) { } };
+const DIFF = ['', 'Novice', 'Easy', 'Standard', 'Haiku', 'Haiku + coach'];
+const LLM = { sample: null, key: '', calls: 0, fails: 0, off: 0, last: '',
+  ok() { return !!(this.sample || this.key) && performance.now() >= this.off; },
+  async ask(system, user, max) {
+    const run = this.sample ? this.sample([{ role: 'user', content: system + '\n\n' + user }], { model: 'claude-haiku-5-5', modelTier: 'quick', cache: false }).then(r => r.text)
+      : fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': this.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: max || 40, system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }], messages: [{ role: 'user', content: user }] }) }).then(r => r.ok ? r.json() : r.text().then(t => Promise.reject(new Error('API ' + r.status + ' ' + t.slice(0, 120))))).then(j => j.content.map(c => c.text || '').join(''));
+    try { const t = await Promise.race([run, new Promise((_, rej) => setTimeout(() => rej(new Error('timed out')), 15000))]); this.calls++; this.fails = 0; this.last = ''; return t; }
+    catch (e) { this.last = String(e && (e.message || e.code) || e); if (++this.fails >= 3) { this.off = performance.now() + 60000; this.fails = 0; } throw e; }
+  } };
+try { LLM.key = localStorage.getItem('spireKey') || ''; } catch (e) { }
+(async () => { try { const f = await Promise.race([window.claude && window.claude.use ? window.claude.use('sample') : null, new Promise(r => setTimeout(() => r(null), 9000))]); if (f) { LLM.sample = f; if (screen === 'title') optRow(); } } catch (e) { } })();
+function optRow() {
+  const w = $('optRow'); w.textContent = '';
+  const seg = el('div', 'seg'); seg.appendChild(el('span', null, 'Players')); for (const n of [4, 6, 8]) { const b = el('button', n === OPT.n ? 'on' : '', String(n)); b.onclick = () => { Snd.play('tick'); OPT.n = n; saveOpt(); optRow(); }; seg.appendChild(b); } w.appendChild(seg);
+  const df = el('div', 'seg'); df.appendChild(el('span', null, 'Difficulty')); const dn = el('button', null, '−'), up = el('button', null, '+'), lab = el('b', null, `${OPT.diff} · ${DIFF[OPT.diff]}`);
+  dn.setAttribute('aria-label', 'Easier'); up.setAttribute('aria-label', 'Harder'); dn.onclick = () => { Snd.play('tick'); OPT.diff = Math.max(1, OPT.diff - 1); saveOpt(); optRow(); }; up.onclick = () => { Snd.play('tick'); OPT.diff = Math.min(5, OPT.diff + 1); saveOpt(); optRow(); };
+  df.appendChild(dn); df.appendChild(lab); df.appendChild(up); w.appendChild(df);
+  const ai = el('button', 'seg aib', LLM.sample || LLM.key ? 'AI players: Haiku' : 'AI players: built-in'); ai.onclick = aiSheet; w.appendChild(ai);
+  $('optNote').textContent = OPT.diff >= 4 && !(LLM.sample || LLM.key) ? 'Difficulty 4 and 5 need Claude Haiku. Until it is connected, your rival plays at Standard.' : '';
+}
+function aiSheet() {
+  let inp = null;
+  openSheet('AI players', b => {
+    b.appendChild(el('p', null, LLM.sample ? 'Claude Haiku is available here through Claude. No key is needed.' : LLM.key ? 'Claude Haiku is set up with your API key.' : 'Claude Haiku is not connected, so the built-in rival drafts and plays.'));
+    b.appendChild(el('p', null, 'With Haiku connected, each other drafter is a separate Haiku player with its own drafting style. It sees the full card list with rarities, its own picks and the pack in front of it. At difficulty 4 Haiku plays your opponent; at 5 it also hears the built-in rival\'s suggestion.'));
+    if (!LLM.sample) { b.appendChild(el('h3', null, 'Anthropic API key')); inp = el('input'); inp.type = 'password'; inp.id = 'keyIn'; inp.placeholder = 'sk-ant-...'; inp.value = LLM.key; inp.autocomplete = 'off'; b.appendChild(inp); b.appendChild(el('p', 'dim', 'Kept only in this browser and sent only to api.anthropic.com. Leave empty to use the built-in rival.')); }
+    if (LLM.calls || LLM.last) b.appendChild(el('p', 'dim', `Haiku calls this session: ${LLM.calls}.${LLM.last ? ' Last problem: ' + LLM.last : ''}`));
+  }, [{ label: inp === null && LLM.sample ? 'Close' : 'Save', primary: true, fn: () => { if (inp) { LLM.key = inp.value.trim(); LLM.off = 0; try { localStorage.setItem('spireKey', LLM.key); } catch (e) { } } if (screen === 'title') optRow(); } }]);
+}
+const NAMES = ['Maren', 'Oskar', 'Ilse', 'Tobin', 'Petra', 'Lucan', 'Wren'];
+const STYLES = [['Tribe chaser', 'Commit early to one tribe or guild and take its members and lords over slightly stronger off-theme cards.'], ['Power picker', 'Take the strongest card in the pack for the first eight picks, then settle into your two best colours.'], ['Removal first', 'Value cards that destroy, damage or bounce creatures above everything else.'], ['Curve builder', 'Want a low, aggressive curve: cheap efficient creatures and combat tricks.'], ['Bomb hunter', 'Prize rares and big finishers, and bend your colours to play them.'], ['Colour purist', 'Pick two colours by your fifth pick and never leave them.'], ['Sky and cards', 'Value flying creatures and card draw highly.']];
+const range = n => Array.from({ length: n }, (_, i) => i);
+const groupOf = cols => { const g = E.SETS[SETK].groups.find(q => q.colors.split('').sort().join('') === cols.slice().sort().join('')); return g ? g.name : cols.map(c => E.COLOR_NAME[c]).join('-'); };
+let TN = null, aiSeq = 0;
+
 // ---------- title ----------
 const showCards = () => Object.values(E.CARDS).filter(d => d.rar === 'r' && d.set === SETK).slice(0, 9);
 function setPicker() { const w = $('setPick'); w.textContent = ''; for (const k of Object.keys(E.SETS)) { const S0 = E.SETS[k], b = el('button', 'chip' + (k === SETK ? ' on' : '')); b.appendChild(el('b', null, S0.name)); b.appendChild(el('span', null, S0.tag)); b.onclick = () => { if (k === SETK) return; Snd.play('card'); SETK = k; try { localStorage.setItem('spireSet', k); } catch (e) { } paintTable(); goTitle(); }; w.appendChild(b); } }
 let SHOWN = [];
 function goTitle() {
-  screen = 'title'; clearTimeout(timer); clearObjs(); S = null; D = null;
+  screen = 'title'; clearTimeout(timer); clearObjs(); S = null; D = null; TN = null; aiSeq++;
   for (const id of ['hudOpp', 'hudMe', 'phase', 'actbar', 'draftbar', 'result', 'deckb', 'labels', 'zoom', 'sheet']) show(id, false);
   show('title', true); for (const p of piles) { p.lib.visible = p.gy.visible = false; }
   let last = null; try { last = JSON.parse(localStorage.getItem('spireDeck') || 'null'); } catch (e) { }
   $('tRematch').hidden = !(last && last.deck && last.deck.length >= 30 && last.deck.every(id => E.CARDS[id]));
-  $('tRematch').onclick = () => { Snd.play('tick'); startMatch(last.deck, null); };
-  setPicker(); SHOWN = showCards(); SHOWN.forEach((d, i) => makeObj('t' + i, d, { pos: new V3(0, 3, -6), scale: 0.2 }));
+  $('tRematch').onclick = () => { Snd.play('tick'); TN = null; startMatch(last.deck, null); };
+  setPicker(); optRow(); SHOWN = showCards(); SHOWN.forEach((d, i) => makeObj('t' + i, d, { pos: new V3(0, 3, -6), scale: 0.2 }));
 }
 $('tDraft').onclick = () => { Snd.play('tick'); startDraft(); };
-$('tQuick').onclick = () => { Snd.play('tick'); const d = botDraft(Math.floor(Math.random() * 1e9)); startMatch(E.autoBuild(d[0]).deck, d); };
+$('tQuick').onclick = () => { Snd.play('tick'); TN = null; const d = botDraft(Math.floor(Math.random() * 1e9)); startMatch(E.autoBuild(d[0]).deck, d); };
 const HOWTO = [['Goal', 'Bring your rival from 20 life to 0.'], ['Your turn', 'Play one land, cast spells by tapping lands for mana, then attack. Creatures can\'t attack the turn they arrive.'], ['Combat', 'Choose attackers. Your rival chooses blockers. Blocked creatures fight; unblocked ones hit the player. Damage wears off at end of turn.'], ['Instants', 'Instants and flash creatures can be cast any time you are asked, including during combat and on your rival\'s turn. You can respond to a spell before it resolves.'], ['Drafting', 'Take one card from each pack and pass the rest. After 30 picks, build a 30-card deck: about 17 spells in two colours, and lands are added for you.']];
 function howTo() { openSheet('How to play', b => { for (const [h, t] of HOWTO) { b.appendChild(el('h3', null, h)); b.appendChild(el('p', null, t)); } const S0 = E.SETS[SETK]; for (const [h, t] of S0.mechs) { b.appendChild(el('h3', null, h)); b.appendChild(el('p', null, t.replace(/^[A-Z][a-z]+: /, m => h === m.slice(0, -2) ? '' : m).replace(/^./, c => c.toUpperCase()))); } b.appendChild(el('h3', null, `${S0.name}: ${S0.groupWord.toLowerCase()}`)); for (const G of S0.groups) { const p = el('p'); p.appendChild(el('b', null, `${G.name} (${G.colors.split('').map(c => E.COLOR_NAME[c]).join(' + ')}) `)); p.appendChild(document.createTextNode(G.text)); b.appendChild(p); } }); }
 $('tHow').onclick = howTo;
@@ -1352,10 +1466,18 @@ $('tHow').onclick = howTo;
 // ---------- draft ----------
 function botDraft(seed) { const packs = E.makePacks(seed, SETK), picks = [[], [], [], []]; for (let r = 0; r < 3; r++) { let cur = [0, 1, 2, 3].map(i => packs[r * 4 + i].slice()); for (let k = 0; k < 10; k++) { cur.forEach((p, s) => picks[s].push(p.splice(E.botPick(p, picks[s], Math.random), 1)[0])); cur = r % 2 ? [cur[1], cur[2], cur[3], cur[0]] : [cur[3], cur[0], cur[1], cur[2]]; } } return picks; }
 function startDraft() {
-  screen = 'draft'; clearObjs(); show('title', false); show('draftbar', true);
-  const packs = E.makePacks(Math.floor(Math.random() * 1e9), SETK);
-  D = { packs: packs.map((cards, i) => ({ id: i, cards })), round: 0, picks: [[], [], [], []], cur: null };
-  D.cur = [0, 1, 2, 3].map(i => D.packs[i]); syncDraft(1);
+  screen = 'draft'; clearObjs(); show('title', false); show('draftbar', true); TN = null;
+  const n = OPT.n, packs = E.makePacks(Math.floor(Math.random() * 1e9), SETK, n), st = STYLES.slice().sort(() => Math.random() - 0.5), nm = NAMES.slice().sort(() => Math.random() - 0.5);
+  D = { n, packs: packs.map((cards, i) => ({ id: i, cards })), round: 0, picks: range(n).map(() => []), cur: null, who: range(n - 1).map(i => ({ name: nm[i], style: st[i] })), llm: LLM.ok(), llmPicks: 0, busy: false, pend: null };
+  D.cur = range(n).map(i => D.packs[i]); aiThink(); syncDraft(1);
+}
+function aiThink() {
+  const my = D;
+  my.pend = Promise.all(range(my.n - 1).map(async k => {
+    const s = k + 1, pack = my.cur[s].cards, bot = () => E.botPick(pack, my.picks[s], Math.random);
+    if (!my.llm || !LLM.ok() || pack.length < 2) return bot();
+    try { const pr = E.draftPrompt(SETK, my.who[k].style[1], my.picks[s], pack, my.picks[s].length + 1, my.n), i = pr.parse(await LLM.ask(pr.system, pr.user, 8)); if (i == null) return bot(); my.llmPicks++; return i; } catch (e) { return bot(); }
+  }));
 }
 function draftSlots(n) {
   let best = null;
@@ -1372,19 +1494,23 @@ function syncDraft(dir) {
   });
   for (const o of [...objs.values()]) if (!want.has(o.key)) { const s = camSlot(dir > 0 ? -1.6 : 1.6, 0, d); killObj(o, { pos: s.pos, quat: s.quat }); }
   $('draftTitle').textContent = `Pack ${D.round + 1} of 3 · Pick ${D.picks[0].length % 10 + 1} of 10`;
+  $('draftWho').textContent = `${D.n} players · ${D.llm ? 'Haiku drafters' : 'built-in drafters'}`;
   const w = {}; for (const id of D.picks[0]) for (const c of E.CARDS[id].colors) w[c] = (w[c] || 0) + 1;
   const dp = $('draftPips'); dp.textContent = ''; for (const c of E.COLORS) if (w[c]) { dp.appendChild(el('i', 'pip p' + c)); dp.appendChild(el('span', null, String(w[c]))); }
   $('draftPicks').textContent = `My picks (${D.picks[0].length})`;
 }
-function draftPick(id) {
-  const pack = D.cur[0], o = objs.get(`d${pack.id}_${id}`); Snd.play('cast');
+async function draftPick(id) {
+  if (!D || D.busy) return; const my = D, n = my.n; my.busy = true;
+  const pack = my.cur[0], o = objs.get(`d${pack.id}_${id}`); Snd.play('cast');
   if (o) { const t = camSlot(0, -1.5, 5); burst(o.g.position, 0xffd24a, 26, 1.5); killObj(o, { pos: t.pos, quat: t.quat, scale: o.ts * 0.5 }); }
-  D.picks[0].push(pack.cards.splice(pack.cards.indexOf(id), 1)[0]);
-  for (let s = 1; s < 4; s++) { const p = D.cur[s]; D.picks[s].push(p.cards.splice(E.botPick(p.cards, D.picks[s], Math.random), 1)[0]); }
-  const left = D.round % 2 === 0;
-  if (!pack.cards.length) { D.round++; if (D.round === 3) { for (const q of [...objs.values()]) killObj(q, null, true); return setTimeout(openDeckBuilder, 500); } D.cur = [0, 1, 2, 3].map(i => D.packs[D.round * 4 + i]); }
-  else D.cur = left ? [D.cur[3], D.cur[0], D.cur[1], D.cur[2]] : [D.cur[1], D.cur[2], D.cur[3], D.cur[0]];
-  setTimeout(() => syncDraft(left ? 1 : -1), 180);
+  my.picks[0].push(pack.cards.splice(pack.cards.indexOf(id), 1)[0]);
+  const wait = setTimeout(() => { if (D === my) $('draftTitle').textContent = 'The other drafters are choosing…'; }, 350);
+  const idx = await my.pend; clearTimeout(wait); if (D !== my) return;
+  for (let s = 1; s < n; s++) { const p = my.cur[s]; my.picks[s].push(p.cards.splice(Math.min(idx[s - 1], p.cards.length - 1), 1)[0]); }
+  const left = my.round % 2 === 0;
+  if (!pack.cards.length) { my.round++; if (my.round === 3) { for (const q of [...objs.values()]) killObj(q, null, true); return setTimeout(openDeckBuilder, 500); } my.cur = range(n).map(i => my.packs[my.round * n + i]); }
+  else my.cur = left ? [my.cur[n - 1], ...my.cur.slice(0, n - 1)] : [...my.cur.slice(1), my.cur[0]];
+  aiThink(); my.busy = false; setTimeout(() => { if (D === my) syncDraft(left ? 1 : -1); }, 180);
 }
 $('draftPicks').onclick = () => openSheet(`My picks (${D.picks[0].length})`, b => { if (!D.picks[0].length) b.appendChild(el('p', null, 'Nothing picked yet. Tap a card, then Draft.')); cardGrid(b, D.picks[0].slice().sort(sortIds), 96); });
 const sortIds = (a, b) => { const x = E.CARDS[a], y = E.CARDS[b], k = d => (d.type === 'land' ? 9 : d.colors.length > 1 ? 6 : d.colors.length ? E.COLORS.indexOf(d.colors[0]) : 7) * 100 + E.cmc(d); return k(x) - k(y) || x.name.localeCompare(y.name); };
@@ -1407,9 +1533,38 @@ function openDeckBuilder() {
     $('deckWarn').textContent = warn; $('deckPlay').disabled = spells.length < 10;
   }
   $('deckAuto').onclick = () => { Snd.play('tick'); inDeck.clear(); const pool = E.autoBuild(picks).spells.slice(); picks.forEach((id, i) => { const k = pool.indexOf(id); if (k >= 0) { pool.splice(k, 1); inDeck.add(i); } }); upd(); };
-  $('deckPlay').onclick = () => { Snd.play('tick'); show('deckb', false); startMatch(built.deck, D.picks); };
+  $('deckPlay').onclick = () => { Snd.play('tick'); show('deckb', false); startTournament(built.deck); };
   upd();
 }
+
+// ---------- tournament: three Swiss rounds ----------
+function startTournament(deck) {
+  try { localStorage.setItem('spireDeck', JSON.stringify({ deck })); } catch (e) { }
+  const spells = deck.filter(id => E.CARDS[id].type !== 'land');
+  TN = { n: D.n, round: 0, llmPicks: D.llmPicks, players: [{ name: 'You', human: true, deck, tag: groupOf(E.deckColors(spells).slice(0, 2)), w: 0, l: 0, met: [] }].concat(D.who.map((w, i) => { const b = E.autoBuild(D.picks[i + 1]); return { name: w.name, style: w.style[0], deck: b.deck, tag: groupOf(b.colors), w: 0, l: 0, met: [] }; })) };
+  nextRound();
+}
+function nextRound() {
+  TN.round++; const ord = range(TN.n).sort((a, b) => TN.players[b].w - TN.players[a].w || Math.random() - 0.5), pairs = [];
+  while (ord.length) { const a = ord.shift(); let k = ord.findIndex(b => !TN.players[a].met.includes(b)); if (k < 0) k = 0; pairs.push([a, ord.splice(k, 1)[0]]); }
+  TN.pairs = pairs; standings();
+}
+function standings() {
+  const done = TN.round > 3, mine = !done && TN.pairs.find(p => p.includes(0)), opp = mine ? TN.players[mine[0] === 0 ? mine[1] : mine[0]] : null;
+  const rank = range(TN.n).sort((a, b) => TN.players[b].w - TN.players[a].w || TN.players[a].l - TN.players[b].l || (TN.players[b].human ? 1 : 0) - (TN.players[a].human ? 1 : 0));
+  openSheet(done ? 'Final standings' : `Round ${TN.round} of 3`, b => {
+    if (done) { const top = TN.players[rank[0]], tie = rank.filter(i => TN.players[i].w === top.w); b.appendChild(el('p', 'note', tie.length > 1 ? `Tied at the top on ${top.w} wins: ${tie.map(i => TN.players[i].name).join(', ')}.` : `${top.name === 'You' ? 'You win' : top.name + ' wins'} the tournament, ${top.w}–${top.l}.`)); }
+    const tb = el('table', 'stand'), hr = el('tr'); for (const h of ['', 'Player', 'Deck', 'Style', 'Record']) hr.appendChild(el('th', null, h)); tb.appendChild(hr);
+    rank.forEach((i, k) => { const P = TN.players[i], tr = el('tr', P.human ? 'me' : ''); for (const v of [k + 1, P.name, P.tag, P.human ? '' : P.style, `${P.w}–${P.l}`]) tr.appendChild(el('td', null, String(v))); tb.appendChild(tr); }); b.appendChild(tb);
+    if (!done) { b.appendChild(el('h3', null, 'This round')); for (const [x, y] of TN.pairs) b.appendChild(el('p', null, `${TN.players[x].name} vs ${TN.players[y].name}`)); b.appendChild(el('p', 'dim', `Your rival plays at difficulty ${OPT.diff} (${DIFF[OPT.diff]}). The other tables are played out by the built-in rival.`)); }
+    else b.appendChild(el('p', 'dim', TN.llmPicks ? `Haiku made ${TN.llmPicks} of the other drafters' picks.` : 'The built-in rival made the other drafters\' picks.'));
+  }, done ? [{ label: 'New draft', primary: true, fn: () => { leaveMatch(); startDraft(); } }, { label: 'Title', fn: goTitle }] : [{ label: `Play ${opp.name}`, primary: true, fn: () => { oppName = opp.name; decks = [TN.players[0].deck, opp.deck]; beginMatch(); } }]);
+}
+function tourneyResult(win) {
+  for (const [x, y] of TN.pairs) { const A = TN.players[x], B = TN.players[y]; let w; if (x === 0 || y === 0) w = (x === 0) === win ? 0 : 1; else w = E.simMatch(A.deck, B.deck, Math.floor(Math.random() * 2e9)); (w === 0 ? A : B).w++; (w === 0 ? B : A).l++; A.met.push(y); B.met.push(x); }
+  TN.recorded = TN.round;
+}
+function leaveMatch() { show('result', false); for (const id of ['hudOpp', 'hudMe', 'phase', 'actbar', 'labels']) show(id, false); clearObjs(); for (const p of piles) p.lib.visible = p.gy.visible = false; S = null; aiSeq++; }
 
 // ---------- match ----------
 function startMatch(deck, picks) {
@@ -1420,7 +1575,7 @@ function startMatch(deck, picks) {
   oppName = g ? 'The ' + g.name : 'Rival'; decks = [deck, ob.deck]; beginMatch();
 }
 function beginMatch() {
-  screen = 'match'; clearObjs(); for (const id of ['title', 'deckb', 'draftbar', 'result', 'sheet', 'zoom']) show(id, false);
+  screen = 'match'; aiSeq++; clearObjs(); for (const id of ['title', 'deckb', 'draftbar', 'result', 'sheet', 'zoom']) show(id, false);
   for (const id of ['hudOpp', 'hudMe', 'phase', 'actbar', 'labels']) show(id, true);
   S = E.newGame(Math.floor(Math.random() * 2e9), decks, ['You', oppName]); $('oppName').textContent = oppName;
   layoutPiles(); drive();
@@ -1530,13 +1685,18 @@ function playEvents() {
 }
 
 // ----- driver -----
+async function aiMove() {
+  const d = S.decision, lvl = OPT.diff, base = E.aiActLevel(S, lvl, Math.random), s0 = S;
+  if (lvl < 4 || !LLM.ok() || d.type === 'choice' || (d.type === 'priority' && E.legalActions(S).length < 2) || (d.type === 'attack' && !d.eligible.length)) return base;
+  try { const pr = E.playPrompt(S, SETK, lvl === 5 ? base : null); $('ticker').textContent = `${oppName} is thinking…`; const a = pr.parse(await LLM.ask(pr.system, pr.user, 30)); return (S === s0 && a) || base; } catch (e) { return base; }
+}
 function drive() {
-  if (screen !== 'match') return;
+  if (screen !== 'match') return; aiSeq++;
   playEvents(); clearTimeout(timer);
   const d = S.decision; ui = { mode: 'wait' };
   if (S.winner != null) { syncMatch(); updateHUD(); controls(); timer = setTimeout(showResult, 1100); return; }
   if (!d) { syncMatch(); updateHUD(); controls(); timer = setTimeout(() => { E.advance(S); drive(); }, 430); return; }
-  if (d.player === AI) { syncMatch(); updateHUD(); controls(); const quick = d.type === 'priority' && E.legalActions(S).length === 1; timer = setTimeout(() => { E.apply(S, E.aiAct(S)); drive(); }, quick ? 120 : 700); return; }
+  if (d.player === AI) { syncMatch(); updateHUD(); controls(); const quick = d.type === 'priority' && E.legalActions(S).length === 1; const tok = aiSeq, t0 = performance.now(); aiMove().then(a => { if (tok !== aiSeq || screen !== 'match') return; timer = setTimeout(() => { if (tok !== aiSeq || screen !== 'match') return; E.apply(S, a); drive(); }, Math.max(0, (quick ? 120 : 700) - (performance.now() - t0))); }); return; }
   if (d.type === 'priority') { const acts = E.legalActions(S); if (acts.length === 1) { syncMatch(); updateHUD(); controls(); timer = setTimeout(() => { E.apply(S, { type: 'pass' }); drive(); }, 240); return; } ui = { mode: 'priority', acts }; }
   else if (d.type === 'attack') ui = { mode: 'attack', atk: new Set() };
   else if (d.type === 'block') ui = { mode: 'block', blocks: {}, sel: null };
@@ -1622,9 +1782,11 @@ function openChoice(d) {
 function showResult() {
   const w = S.winner; $('resTitle').textContent = w === 'draw' ? 'A draw' : w === ME ? 'Victory' : 'Defeat';
   $('resWhy').textContent = S.endReason === 'deck' ? (w === ME ? `${oppName} ran out of cards.` : 'You ran out of cards.') : `${S.players[ME].life} life to ${S.players[AI].life}, on turn ${S.turn}.`;
+  const inT = !!TN; $('resAgain').hidden = $('resDraft').hidden = $('resHome').hidden = inT; $('resNext').hidden = !inT; if (inT && TN.recorded !== TN.round) tourneyResult(w !== AI);
   show('result', true); Snd.play(w === ME ? 'win' : 'lose'); if (w === ME) for (let i = 0; i < 6; i++) setTimeout(() => burst(new V3((Math.random() - 0.5) * 8, 1, (Math.random() - 0.5) * 5 - 1), [0xffd24a, 0x35d6ff, 0xff6a4a, 0x6fe39a][i % 4], 60, 4, 1.6), i * 180);
 }
 $('resAgain').onclick = () => { Snd.play('tick'); beginMatch(); };
+$('resNext').onclick = () => { Snd.play('tick'); leaveMatch(); screen = 'tourney'; nextRound(); };
 $('resDraft').onclick = () => { Snd.play('tick'); show('result', false); for (const id of ['hudOpp', 'hudMe', 'phase', 'actbar', 'labels']) show(id, false); clearObjs(); for (const p of piles) p.lib.visible = p.gy.visible = false; startDraft(); };
 $('resHome').onclick = () => { Snd.play('tick'); goTitle(); };
 $('phase').onclick = () => openSheet('What has happened', b => { const ol = el('ol', 'log'); for (const l of S.log.slice(-60).reverse()) ol.appendChild(el('li', null, `Turn ${l.turn}: ${l.msg}`)); b.appendChild(ol); });
@@ -1675,7 +1837,7 @@ window.claude?.hot?.snapshot?.(() => (screen === 'match' && S ? { S, decks, oppN
 const go = () => window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 const fontsReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 20px Cinzel'), document.fonts.load('600 16px Figtree'), document.fonts.load('800 16px Figtree')]) : Promise.resolve();
 Promise.race([fontsReady, new Promise(r => setTimeout(r, 2500))]).then(go, go);
-window.__spire = { simUntil(cond) { const f = new Function('S', 'return ' + cond); for (let i = 0; i < 5000 && S.winner == null; i++) { E.run(S); if (S.winner != null || (S.decision && f(S))) break; E.apply(S, E.aiAct(S)); } S.ev.length = 0; drive(); }, get S() { return S; }, get D() { return D; }, get ui() { return ui; }, objs, tap, draftPick, toScreen, get screen() { return screen; } };
+window.__spire = { get T() { return TN; }, OPT, LLM, simUntil(cond) { const f = new Function('S', 'return ' + cond); for (let i = 0; i < 5000 && S.winner == null; i++) { E.run(S); if (S.winner != null || (S.decision && f(S))) break; E.apply(S, E.aiAct(S)); } S.ev.length = 0; drive(); }, get S() { return S; }, get D() { return D; }, get ui() { return ui; }, objs, tap, draftPick, toScreen, get screen() { return screen; } };
 }
 
 </script>
