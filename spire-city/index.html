@@ -1455,7 +1455,7 @@ function goTitle() {
   let last = null; try { last = JSON.parse(localStorage.getItem('spireDeck') || 'null'); } catch (e) { }
   $('tRematch').hidden = !(last && last.deck && last.deck.length >= 30 && last.deck.every(id => E.CARDS[id]));
   $('tRematch').onclick = () => { Snd.play('tick'); TN = null; startMatch(last.deck, null); };
-  setPicker(); optRow(); SHOWN = showCards(); SHOWN.forEach((d, i) => makeObj('t' + i, d, { pos: new V3(0, 3, -6), scale: 0.2 }));
+  saveNow(); setPicker(); optRow(); SHOWN = showCards(); SHOWN.forEach((d, i) => makeObj('t' + i, d, { pos: new V3(0, 3, -6), scale: 0.2 }));
 }
 $('tDraft').onclick = () => { Snd.play('tick'); startDraft(); };
 $('tQuick').onclick = () => { Snd.play('tick'); TN = null; const d = botDraft(Math.floor(Math.random() * 1e9)); startMatch(E.autoBuild(d[0]).deck, d); };
@@ -1485,6 +1485,7 @@ function draftSlots(n) {
   return best;
 }
 function syncDraft(dir) {
+  save();
   const pack = D.cur[0], n = pack.cards.length, G = draftSlots(n), want = new Set(), d = 6;
   pack.cards.forEach((id, i) => {
     const key = `d${pack.id}_${id}`, r = Math.floor(i / G.cols), c = i % G.cols, inRow = Math.min(G.cols, n - r * G.cols);
@@ -1517,7 +1518,7 @@ const sortIds = (a, b) => { const x = E.CARDS[a], y = E.CARDS[b], k = d => (d.ty
 
 // ---------- deck builder ----------
 function openDeckBuilder() {
-  screen = 'deck'; show('draftbar', false); show('deckb', true);
+  screen = 'deck'; save(); show('draftbar', false); show('deckb', true);
   const picks = D.picks[0].slice().sort(sortIds), auto = E.autoBuild(picks), inDeck = new Set();
   { const pool = auto.spells.slice(); picks.forEach((id, i) => { const k = pool.indexOf(id); if (k >= 0) { pool.splice(k, 1); inDeck.add(i); } }); }
   const body = $('deckGrid'); body.textContent = ''; const cells = [];
@@ -1550,6 +1551,7 @@ function nextRound() {
   TN.pairs = pairs; standings();
 }
 function standings() {
+  screen = 'tourney'; save();
   const done = TN.round > 3, mine = !done && TN.pairs.find(p => p.includes(0)), opp = mine ? TN.players[mine[0] === 0 ? mine[1] : mine[0]] : null;
   const rank = range(TN.n).sort((a, b) => TN.players[b].w - TN.players[a].w || TN.players[a].l - TN.players[b].l || (TN.players[b].human ? 1 : 0) - (TN.players[a].human ? 1 : 0));
   openSheet(done ? 'Final standings' : `Round ${TN.round} of 3`, b => {
@@ -1691,7 +1693,7 @@ async function aiMove() {
   try { const pr = E.playPrompt(S, SETK, lvl === 5 ? base : null); $('ticker').textContent = `${oppName} is thinking…`; const a = pr.parse(await LLM.ask(pr.system, pr.user, 30)); return (S === s0 && a) || base; } catch (e) { return base; }
 }
 function drive() {
-  if (screen !== 'match') return; aiSeq++;
+  if (screen !== 'match') return; aiSeq++; save();
   playEvents(); clearTimeout(timer);
   const d = S.decision; ui = { mode: 'wait' };
   if (S.winner != null) { syncMatch(); updateHUD(); controls(); timer = setTimeout(showResult, 1100); return; }
@@ -1827,13 +1829,40 @@ function onResize() { fitCamera(); if (screen === 'match' && S) { layoutPiles();
 window.addEventListener('resize', onResize);
 
 // ---------- boot ----------
+function snapshot() {
+  if (screen === 'draft' || screen === 'deck') return D ? { v: 2, screen, set: SETK, D: { n: D.n, packs: D.packs, round: D.round, picks: D.picks, cur: D.cur.map(p => p.id), who: D.who, llm: D.llm, llmPicks: D.llmPicks } } : {};
+  if (screen === 'tourney') return TN ? { v: 2, screen, set: SETK, TN } : {};
+  if (screen === 'match' && S) return { v: 2, screen, set: SETK, S, decks, oppName, TN };
+  return {};
+}
+let saveT = null;
+function saveNow() { clearTimeout(saveT); saveT = null; try { const d = snapshot(); if (d.v) localStorage.setItem('spireSave', JSON.stringify(d)); else localStorage.removeItem('spireSave'); } catch (e) { } }
+function save() { if (!saveT) saveT = setTimeout(saveNow, 250); }
+window.addEventListener('pagehide', saveNow); document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
+function restore(d) {
+  if (!d || d.v !== 2 || !E.SETS[d.set]) return false;
+  const known = ids => ids.every(id => E.CARDS[id]);
+  SETK = d.set; paintTable(); show('title', false);
+  if ((d.screen === 'draft' || d.screen === 'deck') && d.D && d.D.picks.every(known)) {
+    D = Object.assign({}, d.D, { busy: false, pend: null }); D.cur = d.D.cur.map(id => D.packs.find(p => p.id === id)); D.llm = D.llm && LLM.ok();
+    if (D.picks[0].length >= 30 || D.cur.some(p => !p)) { screen = 'deck'; openDeckBuilder(); } else { screen = 'draft'; show('draftbar', true); aiThink(); syncDraft(1); }
+    return true;
+  }
+  if (d.screen === 'tourney' && d.TN && d.TN.players.every(P => known(P.deck))) { TN = d.TN; standings(); return true; }
+  if (d.screen === 'match' && d.S && d.decks && d.decks.every(known)) {
+    S = d.S; S.ev = []; decks = d.decks; oppName = d.oppName || 'Rival'; TN = d.TN || null; screen = 'match';
+    for (const id of ['hudOpp', 'hudMe', 'phase', 'actbar', 'labels']) show(id, true); $('oppName').textContent = oppName; layoutPiles(); drive(); return true;
+  }
+  show('title', true); return false;
+}
 function boot(saved) {
   fitCamera();
-  if (saved && saved.S && saved.decks) { S = saved.S; S.ev = []; decks = saved.decks; oppName = saved.oppName || 'Rival'; screen = 'match'; show('title', false); for (const id of ['hudOpp', 'hudMe', 'phase', 'actbar', 'labels']) show(id, true); $('oppName').textContent = oppName; layoutPiles(); drive(); }
-  else goTitle();
+  let d = saved && saved.v ? saved : null; if (!d) { try { d = JSON.parse(localStorage.getItem('spireSave') || 'null'); } catch (e) { } }
+  let ok = false; try { ok = restore(d); } catch (e) { ok = false; }
+  if (!ok) goTitle();
   requestAnimationFrame(frame);
 }
-window.claude?.hot?.snapshot?.(() => (screen === 'match' && S ? { S, decks, oppName } : {}));
+window.claude?.hot?.snapshot?.(snapshot);
 const go = () => window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 const fontsReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 20px Cinzel'), document.fonts.load('600 16px Figtree'), document.fonts.load('800 16px Figtree')]) : Promise.resolve();
 Promise.race([fontsReady, new Promise(r => setTimeout(r, 2500))]).then(go, go);
