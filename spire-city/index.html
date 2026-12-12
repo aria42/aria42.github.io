@@ -102,6 +102,16 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
 .cell .tag{position:absolute;left:4px;right:4px;bottom:4px;background:#04070be6;border-radius:6px;font-size:13px;font-weight:800;padding:2px 4px;text-align:center}
 .log{margin:0;padding-left:0;list-style:none;display:grid;gap:4px;font-size:14px}
 #deckb .panel{width:min(100%,960px);height:100%}
+.stats{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px 22px;margin-bottom:14px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:#0c1b24}
+.stats h3{margin:0 0 6px}.stats h3:not(:first-child){margin-top:10px}.stats p{margin:6px 0 0}
+.curve{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;height:118px}
+.curve .col{display:grid;grid-template-rows:18px minmax(0,1fr) 18px;justify-items:center;font-size:13px}.curve .col b{font-size:14px}.curve .col span{color:var(--dim)}
+.curve .box{width:100%;display:flex;align-items:flex-end;border-bottom:1px solid var(--line)}
+.curve .bar{width:100%;min-height:0;background:#3f7f9a;border-radius:5px 5px 0 0;display:flex;align-items:flex-end;overflow:hidden}.curve .bar i{display:block;width:100%;background:var(--gold)}
+.srow{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:3px 0;border-bottom:1px solid #ffffff12;font-size:15px}.srow span{flex:1}.srow .pip{flex:none}
+.stats.compact{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);margin:0;padding:6px 12px}.stats.compact .curve{height:96px}.stats.compact>div:last-child{align-self:center}.stats.compact h3,.stats.compact p{display:none}.stats.compact .srow{font-size:13px;padding:1px 0}
+#deckStats{grid-column:1/-1}
+@media(max-width:560px){.stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.stats>div:first-child{grid-column:1/-1}}
 #deckHead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center}
 #deckWarn{color:#ffcf9a;font-weight:600;font-size:14px;min-height:1.4em}
 #draftbar{position:fixed;top:var(--st);left:50%;transform:translateX(-50%);z-index:2;display:flex;gap:12px;align-items:center;background:var(--glass);border:1px solid var(--line);border-radius:99px;padding:5px 6px 5px 18px;white-space:nowrap}
@@ -126,7 +136,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
 <div id="banner"></div><div id="floaters"></div>
 <div id="title" class="overlay"><div><h1>Spire City</h1><p>Draft a deck from three packs, then duel a rival.</p><div id="setPick" class="rowb"></div><div id="optRow" class="rowb"></div><div id="optNote" class="dim"></div><div class="rowb"><button class="btn primary" id="tDraft">Start a draft</button><button class="btn" id="tQuick">Quick match</button><button class="btn" id="tRematch" hidden>Play my last deck</button><button class="btn" id="tHow">How to play</button></div></div></div>
 <div id="zoom" class="overlay" hidden><div><canvas id="zoomCard"></canvas><div id="zoomSide"><div id="zoomInfo" style="display:grid;gap:8px"></div><div id="zoomBtns"></div></div></div></div>
-<div id="deckb" class="overlay" hidden><div class="panel"><div id="deckHead"><h2>Build your deck</h2><div class="rowb"><button class="btn" id="deckAuto">Auto-build</button><button class="btn primary" id="deckPlay">Play</button></div><div><div id="deckCount" style="font-weight:800"></div><div id="deckLands" class="dim"></div></div><div id="deckWarn"></div></div><div id="deckGrid" class="grid"></div><div class="dim">Tap a card to add or remove it. Hold to read it. Lands are chosen for you to match your spells.</div></div></div>
+<div id="deckb" class="overlay" hidden><div class="panel"><div id="deckHead"><h2>Build your deck</h2><div class="rowb"><button class="btn" id="deckAuto">Auto-build</button><button class="btn primary" id="deckPlay">Play</button></div><div><div id="deckCount" style="font-weight:800"></div><div id="deckLands" class="dim"></div></div><div id="deckWarn"></div><div id="deckStats"></div></div><div id="deckGrid" class="grid"></div><div class="dim">Tap a card to add or remove it. Hold to read it. Lands are chosen for you to match your spells.</div></div></div>
 <div id="sheet" class="overlay" hidden><div class="panel"><h2 id="sheetTitle"></h2><div id="sheetBody"></div><div id="sheetBtns" class="rowb"></div></div></div>
 <div id="result" class="overlay" hidden><div class="panel"><h2 id="resTitle"></h2><div id="resWhy"></div><div class="rowb"><button class="btn primary" id="resNext" hidden>Continue</button><button class="btn primary" id="resAgain">Rematch</button><button class="btn" id="resDraft">New draft</button><button class="btn" id="resHome">Title</button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1513,7 +1523,26 @@ async function draftPick(id) {
   else my.cur = left ? [my.cur[n - 1], ...my.cur.slice(0, n - 1)] : [...my.cur.slice(1), my.cur[0]];
   aiThink(); my.busy = false; setTimeout(() => { if (D === my) syncDraft(left ? 1 : -1); }, 180);
 }
-$('draftPicks').onclick = () => openSheet(`My picks (${D.picks[0].length})`, b => { if (!D.picks[0].length) b.appendChild(el('p', null, 'Nothing picked yet. Tap a card, then Draft.')); cardGrid(b, D.picks[0].slice().sort(sortIds), 96); });
+$('draftPicks').onclick = () => openSheet(`My picks (${D.picks[0].length})`, b => { if (!D.picks[0].length) b.appendChild(el('p', null, 'Nothing picked yet. Tap a card, then Draft.')); else b.appendChild(statsEl(D.picks[0])); cardGrid(b, D.picks[0].slice().sort(sortIds), 96); });
+function statsEl(ids, compact) {
+  const w = el('div', 'stats' + (compact ? ' compact' : '')), ds = ids.map(id => E.CARDS[id]), sp = ds.filter(d => d.type !== 'land');
+  const curve = [0, 0, 0, 0, 0, 0], crv = [0, 0, 0, 0, 0, 0]; for (const d of sp) { const k = clamp(E.cmc(d), 1, 6) - 1; curve[k]++; if (d.type === 'creature') crv[k]++; }
+  const mx = Math.max(1, ...curve), c = el('div', 'curve'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Mana curve: ' + curve.map((n, i) => `${n} at cost ${i === 5 ? '6 or more' : i === 0 ? '0 to 1' : i + 1}`).join(', '));
+  curve.forEach((n, i) => { const col = el('div', 'col'); col.appendChild(el('b', null, n ? String(n) : '')); const bar = el('div', 'bar'); bar.style.height = Math.round(n / mx * 100) + '%'; const cr = el('i'); cr.style.height = (n ? Math.round(crv[i] / n * 100) : 0) + '%'; bar.appendChild(cr); const box = el('div', 'box'); box.appendChild(bar); col.appendChild(box); col.appendChild(el('span', null, i === 0 ? '0–1' : i === 5 ? '6+' : String(i + 1))); c.appendChild(col); });
+  const left = el('div'); left.appendChild(el('h3', null, 'Mana curve')); left.appendChild(c); left.appendChild(el('p', 'dim', 'Cards at each mana cost. The lighter part of each bar is creatures.')); w.appendChild(left);
+  const right = el('div'), row = (label, n, cls) => { const r = el('div', 'srow'); r.appendChild(el('span', cls || null, label)); r.appendChild(el('b', null, String(n))); return r; };
+  right.appendChild(el('h3', null, 'Card types'));
+  const ty = t => sp.filter(d => d.type === t).length; right.appendChild(row('Creatures', ty('creature'))); right.appendChild(row('Instants', ty('instant'))); right.appendChild(row('Sorceries', ty('sorcery'))); if (!compact) right.appendChild(row('Lands', ds.length - sp.length));
+  const avg = sp.length ? (sp.reduce((a, d) => a + E.cmc(d), 0) / sp.length).toFixed(1) : '0'; right.appendChild(row('Average cost', avg));
+  w.appendChild(right);
+  if (!compact) {
+    const third = el('div'); third.appendChild(el('h3', null, 'Colours')); for (const k of E.COLORS) { const n = sp.filter(d => d.colors.includes(k)).length; if (n) { const r = row(E.COLOR_NAME[k], n); r.insertBefore(el('i', 'pip p' + k), r.firstChild); third.appendChild(r); } }
+    const tc = {}; for (const d of sp) { const t = d.mimic ? 'Mimic' : d.tribe; if (t) tc[t] = (tc[t] || 0) + 1; }
+    if (Object.keys(tc).length) { third.appendChild(el('h3', null, 'Tribes')); for (const t of Object.keys(tc).sort((a, b) => tc[b] - tc[a])) third.appendChild(row(E.TRIBES[t] ? E.TRIBES[t].plural : 'Mimics', tc[t])); }
+    w.appendChild(third);
+  }
+  return w;
+}
 const sortIds = (a, b) => { const x = E.CARDS[a], y = E.CARDS[b], k = d => (d.type === 'land' ? 9 : d.colors.length > 1 ? 6 : d.colors.length ? E.COLORS.indexOf(d.colors[0]) : 7) * 100 + E.cmc(d); return k(x) - k(y) || x.name.localeCompare(y.name); };
 
 // ---------- deck builder ----------
@@ -1532,6 +1561,7 @@ function openDeckBuilder() {
     $('deckLands').textContent = 'Lands: ' + Object.keys(lc).map(k => `${lc[k]} ${k}`).join(', ');
     const warn = spells.length < 14 ? 'Add more spells: aim for about 17.' : spells.length > 19 ? 'That is a lot of spells; you may run short of lands.' : cols.length > 2 ? `${cols.length} colours: you will often lack the right mana. Two is safest.` : cr < 9 ? 'Few creatures: aim for 10 or more.' : '';
     $('deckWarn').textContent = warn; $('deckPlay').disabled = spells.length < 10;
+    const ds = $('deckStats'); ds.textContent = ''; ds.appendChild(statsEl(spells, true));
   }
   $('deckAuto').onclick = () => { Snd.play('tick'); inDeck.clear(); const pool = E.autoBuild(picks).spells.slice(); picks.forEach((id, i) => { const k = pool.indexOf(id); if (k >= 0) { pool.splice(k, 1); inDeck.add(i); } }); upd(); };
   $('deckPlay').onclick = () => { Snd.play('tick'); show('deckb', false); startTournament(built.deck); };
