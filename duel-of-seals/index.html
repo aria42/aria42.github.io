@@ -29,7 +29,7 @@ select{padding-right:10px}
 .btn.primary{background:linear-gradient(#e2213f,#b50d28);border-color:#ff8093;font-weight:800;box-shadow:0 3px 0 #6d0818,inset 0 1px 0 #ffffff55}
 .btn.primary:hover{background:linear-gradient(#ee2d4b,#c01030)}
 .btn.primary:disabled{background:#3a5a51;border-color:#3a5a51;color:#9fb8ae;cursor:default;box-shadow:none}
-.table{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px;padding-block:8px 28px;max-width:1360px;margin:0 auto;align-items:start}
+.table{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;padding-block:8px 28px;max-width:1360px;margin:0 auto;align-items:start}
 .felt{position:relative;border:12px solid transparent;border-radius:34px;background:repeating-linear-gradient(45deg,#ffffff05 0 2px,#0000 2px 5px) padding-box,radial-gradient(100% 75% at 50% 34%,var(--felt-hi),var(--felt) 60%,#072e25) padding-box,linear-gradient(135deg,#4a2a12,#8b5a2b 22%,#55301a 48%,#93612f 72%,#3f230f) border-box;box-shadow:inset 0 0 0 2px #e9c46a55,inset 0 0 70px #000a,0 14px 40px #000a;padding:clamp(12px,1.8vw,22px);display:grid;gap:14px}
 .arena{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:center}
 .plaque{background:var(--glass);border:1px solid #e9c46a55;border-radius:18px;padding:14px 16px;display:grid;gap:8px;align-content:start;max-width:250px;width:100%}
@@ -51,14 +51,6 @@ select{padding-right:10px}
 .duel figure{margin:0;display:grid;grid-template-rows:1fr auto;gap:6px;justify-items:center}
 .duel figcaption{font-size:13px;font-weight:600;color:var(--dim)}
 #status{font-weight:600;min-height:1.5em;max-width:36ch;position:relative;display:grid;align-items:center}
-.rounds{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start}
-.rl{display:grid;grid-template-rows:70px 20px 70px;gap:3px;font-size:13px;font-weight:600;color:var(--dim);align-items:center;padding-top:6px}
-
-.track{display:flex;flex-wrap:wrap;gap:12px 9px;padding:6px 6px 6px 4px}
-.col{display:grid;gap:3px;justify-items:center;flex:0 0 auto}
-.col .n{font-size:13px;line-height:20px;width:22px;text-align:center;border-radius:99px;color:var(--dim);font-weight:600}
-.col.last .n{background:var(--gold);color:var(--dark)}
-.empty{color:var(--dim);font-size:15px}
 /* ---- cards: number, picture, name and effect all on the card ---- */
 .card{--c:var(--bastion);--w:128px;--a1:color-mix(in srgb,var(--c) 48%,#0a0a12);--a2:var(--c);--a3:color-mix(in srgb,var(--c) 28%,#fff);position:relative;display:flex;flex-direction:column;flex:0 0 auto;width:var(--w);border-radius:calc(var(--w)*.085);background:repeating-linear-gradient(135deg,#ffffff12 0 2px,#0000 2px 7px),linear-gradient(170deg,color-mix(in srgb,var(--c) 78%,#fff),var(--c) 40%,color-mix(in srgb,var(--c) 50%,#000));border:3px solid var(--cream);padding:calc(var(--w)*.045);gap:calc(var(--w)*.04);color:var(--dark);text-align:center;font:inherit;box-shadow:0 3px 0 #0007,0 10px 18px #0006}
 button.card{cursor:pointer}
@@ -109,11 +101,29 @@ button.card{cursor:pointer}
 .side{display:grid;gap:16px;align-content:start}
 .panel{background:#071f18;border:1px solid #e9c46a40;border-radius:20px;padding:16px}
 .panel h2{font:700 20px/1.2 Fraunces,Georgia,serif;margin:0 0 10px}
-#log{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-height:330px;overflow:auto;font-size:15px;line-height:1.35;scrollbar-width:thin;scrollbar-color:#e9c46a55 #0000}
-#log li{border-left:3px solid #ffffff30;padding-left:10px}
-#log li.w0{border-color:var(--good)}#log li.w1{border-color:#ff7a5c}
-#log li.talk{font-style:italic;color:#ffe3c2}
-#log .r{color:var(--dim);font-size:13px}
+#log{list-style:none;margin:0;padding:0 4px 0 0;display:grid;gap:8px;max-height:620px;overflow:auto;font-size:14px;line-height:1.35;scrollbar-width:thin;scrollbar-color:#e9c46a55 #0000}
+#log li.plain{border-left:3px solid #ffffff30;padding-left:10px;color:var(--dim)}
+#log li.plain.talk{font-style:italic;color:#ffe3c2}
+.hrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;width:100%;text-align:left;background:#0a2a21;border:1px solid #e9c46a33;border-radius:14px;padding:10px;cursor:pointer;font-size:14px;line-height:1.35}
+.hrow:hover{border-color:var(--gold);background:#0e372b}
+.hrow:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hpair{display:flex;gap:7px}
+.hpair figure{margin:0;display:grid;gap:3px;justify-items:center;font-size:13px;color:var(--dim)}
+.htx{display:grid;gap:4px;align-content:start}
+.hhd{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-weight:800;font-size:15px}
+.st{font-size:13px;font-weight:800;padding:1px 8px;border-radius:99px;background:#ffffff1f;white-space:nowrap}
+.st.w0{background:var(--good);color:var(--dark)}
+.st.w1{background:#ff8f7e;color:var(--dark)}
+.ev b{color:var(--gold)}
+.ev.talk{font-style:italic;color:#ffe3c2}
+.sheet.round{grid-template-columns:minmax(0,1fr);gap:14px;max-height:calc(100vh - 32px);overflow:auto}
+.sheet.round .duel{justify-content:center}
+.sheet.round ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.sheet.round h3{margin:0;font-size:15px;color:var(--gold)}
+.diff{display:flex;align-items:center;gap:10px;min-height:44px;border-radius:99px;border:1px solid #e9c46a66;background:#0a2a21;padding:0 16px;font-weight:600}
+.diff input{width:110px;accent-color:var(--gold);min-height:28px;cursor:pointer}
+.diff output{min-width:4.600em;color:var(--gold);font-weight:800}
+.diff.off{opacity:.5}
 .over{position:absolute;inset:0;border-radius:22px;background:#03110de6;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;z-index:5}
 .over svg{width:96px;height:96px}
 .over h2{font:900 clamp(36px,6vw,64px)/1.05 Fraunces,Georgia,serif;margin:0;letter-spacing:-.02em}
@@ -127,11 +137,20 @@ button.card{cursor:pointer}
 .sheet .go{grid-column:1/-1;display:grid;grid-template-columns:2fr 1fr;gap:10px}
 .sheet .go .btn{min-height:54px;font-size:18px}
 .sheet .go.one{grid-template-columns:1fr}
-.modal .panel{max-width:520px;width:100%;border:2px solid var(--gold);background:linear-gradient(#0c3329,#071f18)}
-.opts{display:grid;gap:8px;margin-top:12px}
-.opts .btn{text-align:left;padding:10px 16px;border-radius:14px;min-height:48px}
-.opts.cards{display:flex;flex-wrap:wrap;gap:10px}
-.opts.cards .card{--w:118px}
+.modal .panel{max-width:620px;width:100%;max-height:calc(100vh - 32px);overflow:auto;border:2px solid var(--gold);background:linear-gradient(#0c3329,#071f18)}
+.opts{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.opts>.card{--w:118px}
+.pick{display:grid;gap:8px;justify-items:center;background:#0a2a21;border:2px solid #e9c46a55;border-radius:16px;padding:10px 12px 12px;cursor:pointer;flex:1 1 250px;max-width:290px}
+.pick:hover{border-color:var(--gold);background:#0e372b}
+.pick:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pick .hhd{justify-content:center}
+.pick .pair{display:flex;gap:10px;align-items:stretch}
+.pick figure{margin:0;display:grid;grid-template-rows:1fr auto;gap:4px;justify-items:center;font-size:13px;color:var(--dim)}
+.pick .card{--w:112px}
+.pick .card .nm{font-size:13px}
+.pick .card.dim{filter:saturate(.5) brightness(.7)}
+.pick .card.target{outline:3px solid var(--gold);outline-offset:2px}
+.pick .card.void.target{outline:0}
 .rules{background:#020c09;border-top:1px solid #e9c46a33;padding-block:36px 52px}
 .rules-in{max-width:1360px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.5fr);gap:36px}
 .rules h2{font:900 30px/1.1 Fraunces,Georgia,serif;margin:0 0 12px;letter-spacing:-.02em}
@@ -147,7 +166,7 @@ button.card{cursor:pointer}
 .keyrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 @media(max-width:1060px){.table{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.rules-in{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.arena{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.stage{grid-column:1/-1;order:2}.plaque{max-width:none;padding:10px 12px;gap:6px;align-self:stretch}.card.big{--w:140px}.hand .card,.hand.many .card{--w:118px}.ref{grid-template-columns:repeat(2,minmax(0,1fr))}.slots svg{width:26px;height:26px}.who{font-size:19px}}
-@media(max-width:600px){.felt{border-width:8px;border-radius:26px}.over{border-radius:18px}.hand{gap:8px}.hand .card,.hand.many .card{--w:calc((100% - 16px)/3);border-width:2px}.hand .card .nm{font-size:13px}.duel{gap:8px}.card.big{--w:128px}.card.big .tx{font-size:13px;min-height:4.800em}.ref{grid-template-columns:minmax(0,1fr)}.veil{align-items:end;padding:0}.sheet{border-radius:24px 24px 0 0;border-bottom:0;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px));max-width:none;gap:16px}.card.huge{--w:150px}.card.huge .nm{font-size:16px}.card.huge .tx{font-size:13px}.slots svg{width:22px;height:22px}.btn,select{padding:0 14px}.who small{display:none}h1{flex:1 0 100%}.ctrl{flex:1}.ctrl select{flex:1}.hand .card{border-radius:10px;padding:5px;gap:4px}.hand .card .num{width:32px;font-size:18px;left:-6px;top:-6px}.hand .card .art,.hand .card .body{border-radius:6px}.playbar .btn{flex:1}}
+@media(max-width:600px){.felt{border-width:8px;border-radius:26px}.over{border-radius:18px}.hand{gap:8px}.hand .card,.hand.many .card{--w:calc((100% - 16px)/3);border-width:2px}.hand .card .nm{font-size:13px}.duel{gap:8px}.card.big{--w:128px}.card.big .tx{font-size:13px;min-height:4.800em}.ref{grid-template-columns:minmax(0,1fr)}.veil{align-items:end;padding:0}.sheet{border-radius:24px 24px 0 0;border-bottom:0;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px));max-width:none;gap:16px}.card.huge{--w:150px}.card.huge .nm{font-size:16px}.card.huge .tx{font-size:13px}.slots svg{width:22px;height:22px}.btn,select{padding:0 14px}.who small{display:none}h1{flex:1 0 100%}.diff{flex:1 0 100%;order:3}.diff input{flex:1}.pick{flex-basis:100%;max-width:none}.ctrl{flex:1}.ctrl select{flex:1}.hand .card{border-radius:10px;padding:5px;gap:4px}.hand .card .num{width:32px;font-size:18px;left:-6px;top:-6px}.hand .card .art,.hand .card .body{border-radius:6px}.playbar .btn{flex:1}}
 @media(prefers-reduced-motion:reduce){.card,.sheet,.stamp,.flip,.pulse{animation:none;transition:none}}
 </style>
 
@@ -156,10 +175,10 @@ button.card{cursor:pointer}
   <h1><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#c8102e" d="M12 1.500l2 1.600 2.500-.5 1 2.400 2.400 1-.5 2.500 1.600 2-1.600 2 .5 2.500-2.400 1-1 2.400-2.500-.5-2 1.600-2-1.600-2.500.5-1-2.400-2.400-1 .5-2.500L1.500 12l1.600-2-.5-2.500 2.400-1 1-2.400 2.500.5z"/><path fill="#ffd2d2" d="M7.400 15l-1-5.400 3.200 2.300L12 7.600l2.400 4.300 3.200-2.300-1 5.400z"/></svg>Duel of Seals</h1>
   <div class="ctrl">
     <select id="opp" aria-label="Rival">
-      <option value="apprentice">Rival: Apprentice bot</option>
-      <option value="master" selected>Rival: Master bot</option>
+      <option value="bot" selected>Rival: Computer</option>
       <option value="claude">Rival: Claude Haiku</option>
     </select>
+    <label class="diff" for="diff">Difficulty <input type="range" id="diff" min="1" max="5" step="1" value="3"><output id="diffName" for="diff">Medium</output></label>
     <button class="btn icon" id="snd" aria-label="Sound on" aria-pressed="true"></button>
     <button class="btn" id="new">New game</button>
   </div>
@@ -178,8 +197,7 @@ button.card{cursor:pointer}
   </section>
   <aside class="side">
     <div class="panel" id="keyPanel" hidden><h2>Claude API</h2><label for="apiKey" class="note">Your API key stays in this browser and is sent only to api.anthropic.com.</label><input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"><div class="keyrow"><button class="btn" id="saveKey">Use key</button><button class="btn" id="forgetKey">Forget key</button></div><p class="note" id="spend">No key yet. Add one, then pick Claude Haiku as your rival.</p></div>
-    <div class="panel"><h2>Rounds</h2><div class="rounds"><div class="rl" id="rl"><span>Rival</span><i></i><span>You</span></div><div class="track" id="track"></div></div></div>
-    <div class="panel"><h2>Table talk</h2><ol id="log"></ol></div>
+    <div class="panel"><h2>Game log</h2><p class="note" style="margin:-4px 0 10px">Tap a round to see both cards and what they did.</p><ol id="log"></ol></div>
   </aside>
 </main>
 
@@ -194,7 +212,7 @@ button.card{cursor:pointer}
         <li>Abilities can flip earlier rounds, and seals move with them. First to five seals, ahead of the rival, wins.</li>
         <li>If someone runs out of cards, most seals wins.</li>
       </ol>
-      <p class="note" id="claudeNote">The bots run in your browser. The Claude rival asks Claude Haiku 5.5 for each move<span id="planNote"> on your own Claude plan</span>; target choices for its abilities use the Master bot.</p>
+      <p class="note" id="claudeNote">The computer rival runs in your browser. The Claude rival asks Claude Haiku 5.5 for each move<span id="planNote"> on your own Claude plan</span>; target choices for its abilities are made by the computer.</p>
     </div>
     <div class="ref" id="ref"></div>
   </div>
@@ -388,6 +406,7 @@ window.DUEL_API = true;
     if (cands.length === 1) return cands[0];
     const o = 1 - me, Q = s.players[o];
     const R = level.rng || Math.random;
+    if (level.blunder && R() < level.blunder) return cands[Math.floor(R() * cands.length)];
     const scores = cands.map(() => 0);
     const forced = knownOpp != null ? knownOpp : (Q.mustPlay != null && Q.hand.includes(Q.mustPlay) ? Q.mustPlay : null);
     for (let k = 0; k < level.samples; k++) {
@@ -432,6 +451,14 @@ window.DUEL_API = true;
     return best;
   }
   const LEVELS = { apprentice: { samples: 6, noise: 5 }, master: { samples: 10, rolls: 4, noise: 0 } };
+  // Difficulty slider, 1 (easiest) to 5. blunder = chance of playing a random card.
+  const DIFF = [
+    { name: 'Beginner', samples: 3, noise: 12, blunder: 0.6 },
+    { name: 'Easy', samples: 4, noise: 8, blunder: 0.3 },
+    { name: 'Medium', samples: 5, noise: 6, blunder: 0.12 },
+    { name: 'Hard', samples: 10, noise: 1 },
+    { name: 'Expert', samples: 10, rolls: 4, noise: 0 },
+  ];
 
   // ---------- Claude prompt (same text for the page and the API harness) ----------
   const RULES_TEXT = [
@@ -476,7 +503,7 @@ window.DUEL_API = true;
   }
 
   root.DuelEngine = { HOUSES, CARDS, houseOf, SEALS_TO_WIN, newGame, legal, beginRound, abilityOptions, applyAbility, endRound,
-    encWinner, seals, eff, evaluate, greedyChoice, playRoundAuto, aiPick, LEVELS, unseen, clone, claudePrompt, RULES_TEXT, describeState };
+    encWinner, seals, eff, evaluate, greedyChoice, playRoundAuto, aiPick, LEVELS, DIFF, unseen, clone, claudePrompt, RULES_TEXT, describeState };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -513,7 +540,7 @@ const RULE = { 1: "Steal a random card from the rival's hand.", 2: 'Draw 2 cards
 const SEALP = '<path fill="#c8102e" d="M12 1.500l2 1.600 2.500-.5 1 2.400 2.400 1-.5 2.500 1.600 2-1.600 2 .5 2.500-2.400 1-1 2.400-2.500-.5-2 1.600-2-1.600-2.500.5-1-2.400-2.400-1 .5-2.500L1.500 12l1.600-2-.5-2.500 2.400-1 1-2.400 2.500.5z"/><path fill="#ffd2d2" d="M7.400 15l-1-5.400 3.200 2.300L12 7.600l2.400 4.300 3.200-2.300-1 5.400z"/>';
 const SLOT = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="#00000040" stroke="#e9c46a80" stroke-width="1.500" stroke-dasharray="2.500 2.500"/></svg>';
 const API = !!window.DUEL_API, HAIKU = 'claude-haiku-5-5';
-let S, mode = 'master', sel = null, busy = false, sample = null, apiKey = '', fresh = false;
+let S, mode = 'bot', diff = 3, sel = null, busy = false, sample = null, apiKey = '', fresh = false;
 const spend = { moves: 0, inTok: 0, outTok: 0 };
 
 // ---- sound: small synthesised effects, no files ----
@@ -564,7 +591,7 @@ if (API) {
   $('keyPanel').hidden = false; $('planNote').textContent = ' through your Claude API key';
   try { apiKey = localStorage.getItem('duelKey') || ''; } catch (e) {}
   $('apiKey').value = apiKey; showSpend();
-  $('saveKey').onclick = () => { apiKey = $('apiKey').value.trim(); try { localStorage.setItem('duelKey', apiKey); } catch (e) {} if (apiKey) { mode = 'claude'; $('opp').value = 'claude'; } showSpend(); };
+  $('saveKey').onclick = () => { apiKey = $('apiKey').value.trim(); try { localStorage.setItem('duelKey', apiKey); } catch (e) {} if (apiKey) { mode = 'claude'; $('opp').value = 'claude'; diffUI(); } showSpend(); };
   $('forgetKey').onclick = () => { apiKey = ''; $('apiKey').value = ''; try { localStorage.removeItem('duelKey'); } catch (e) {} showSpend(); };
 }
 
@@ -578,7 +605,13 @@ function cardHTML(v, o = {}) {
   const seal = o.seal ? `<svg class="seal ${o.stamp ? 'stamp' : ''}" viewBox="0 0 24 24" aria-hidden="true">${SEALP}</svg>` : '';
   return `<${tag} class="card h-${h} ${sz} ${o.cls || ''}" ${o.attrs || ''} aria-label="${v} ${c.name}"><span class="art"><svg viewBox="0 0 48 48" aria-hidden="true">${ICON[v]}</svg></span><span class="num">${v}</span><span class="body"><span class="nm">${c.name}</span><span class="tx">${RULE[v]}</span></span>${mod}${seal}</${tag}>`;
 }
-function say(who, msg, talk) { S.log.push({ r: S.round, who, msg, talk: !!talk }); }
+// next: the line belongs to the round about to be played
+function say(who, msg, talk, next) { S.log.push({ r: S.round + (next ? 1 : 0), who, msg, talk: !!talk }); }
+const tidy = m => esc(m).replace(/encounter/g, 'round');
+const whoTag = w => w === HUMAN ? '<b>You</b> · ' : w === AI ? '<b>Rival</b> · ' : '';
+const evHTML = l => `<span class="ev ${l.talk ? 'talk' : ''}">${whoTag(l.who)}${tidy(l.msg)}</span>`;
+function holder(i) { const e = S.enc[i], w = E.encWinner(S, i); return e.void ? ['Void', ''] : w === HUMAN ? ['Your seal', 'w0'] : w === AI ? ["Rival's seal", 'w1'] : ['Tie', '']; }
+function diffUI() { $('diff').value = diff; $('diffName').textContent = E.DIFF[diff - 1].name; $('diff').disabled = mode === 'claude'; $('diff').parentNode.classList.toggle('off', mode === 'claude'); }
 const info = v => v == null ? '' : `data-info="${v}"`;
 
 function render() {
@@ -589,13 +622,6 @@ function render() {
   const plaque = (name, k, p, backs) => `<div class="who">${name}<small>${k} of ${E.SEALS_TO_WIN} seals</small></div><div class="slots">${slots(k)}</div><div class="meta">${backs ? `<span class="backs">${p.hand.map(() => '<i></i>').join('')}</span>` : ''}<span>${p.hand.length} in hand · ${p.deck.length} in deck</span></div>${p.discard.length ? `<div class="meta">Discarded ${p.discard.join(', ')}</div>` : ''}${chips(p) ? `<div class="chips">${chips(p)}</div>` : ''}`;
   $('rival').innerHTML = plaque('Rival', b, Q, true);
   $('you').innerHTML = plaque('You', a, P, false);
-  // finished rounds
-  $('rl').hidden = !n;
-  $('track').innerHTML = S.enc.map((e, i) => {
-    const w = E.encWinner(S, i), vc = e.void ? 'void' : '';
-    const c = k => cardHTML(e.c[k], { size: 'mini', mod: e.mod[k], seal: w === k, cls: vc, attrs: info(e.c[k]) });
-    return `<div class="col ${i === n - 1 ? 'last' : ''}">${c(AI)}<span class="n">${i + 1}</span>${c(HUMAN)}</div>`;
-  }).join('') || '<span class="empty">Finished rounds line up here, with a seal on each winner.</span>';
   // centre stage
   let top, bot, title = `Round ${n + 1}`;
   if (S.reveal) { top = cardHTML(S.reveal[AI], { size: 'big', cls: 'flip' }); bot = cardHTML(S.reveal[HUMAN], { size: 'big', cls: 'flip' }); }
@@ -617,7 +643,16 @@ function render() {
   const pb = $('playBtn');
   pb.disabled = sel == null || busy || S.winner != null;
   pb.textContent = busy ? 'Playing…' : sel != null ? `Play ${sel} · ${E.CARDS[sel].name}` : 'Choose a card';
-  $('log').innerHTML = S.log.slice(-14).reverse().map(l => `<li class="${l.talk ? 'talk' : 'w' + l.who}"><span class="r">${l.r ? 'Round ' + l.r : 'Start'}${l.who === HUMAN ? ' · you' : l.who === AI ? ' · rival' : ''}</span><br>${esc(l.msg)}</li>`).join('');
+  // game log: one tappable row per finished round, newest first
+  const plain = l => `<li class="plain ${l.talk ? 'talk' : ''}">${whoTag(l.who)}${tidy(l.msg)}</li>`;
+  const rows = S.log.filter(l => l.r > n).map(plain).reverse();
+  for (let i = n - 1; i >= 0; i--) {
+    const e = S.enc[i], w = E.encWinner(S, i), [st, sc] = holder(i);
+    const c = k => cardHTML(e.c[k], { size: 'mini', mod: e.mod[k], seal: w === k, cls: e.void ? 'void' : '' });
+    rows.push(`<li><button class="hrow" data-round="${i}"><span class="hpair"><figure>${c(AI)}<figcaption>Rival</figcaption></figure><figure>${c(HUMAN)}<figcaption>You</figcaption></figure></span><span class="htx"><span class="hhd">Round ${i + 1}<span class="st ${sc}">${st}</span></span>${S.log.filter(l => l.r === i + 1).map(evHTML).join('')}</span></button></li>`);
+  }
+  rows.push(...S.log.filter(l => l.r === 0).map(plain));
+  $('log').innerHTML = rows.join('');
   // game over
   const ov = $('over');
   if (S.winner != null) {
@@ -636,6 +671,16 @@ function openSheet(v) {
   $('sheetVeil').hidden = false; Snd.play('open');
   $('sheetVeil').querySelector('[data-close]').focus();
 }
+// Everything about one finished round: both cards as they stand now, and what happened.
+function openRound(i) {
+  const e = S.enc[i], w = E.encWinner(S, i), [st, sc] = holder(i), N = i + 1;
+  const c = k => cardHTML(e.c[k], { size: 'big', mod: e.mod[k], seal: w === k, cls: e.void ? 'void' : '' });
+  const own = S.log.filter(l => l.r === N), later = S.log.filter(l => l.r > N && new RegExp('encounter ' + N + '\\b').test(l.msg));
+  const li = (l, pre) => `<li>${pre || ''}${whoTag(l.who)}${tidy(l.msg)}</li>`;
+  $('sheetVeil').innerHTML = `<div class="sheet round" role="dialog" aria-label="Round ${N}"><h2>Round ${N} <span class="st ${sc}" style="vertical-align:middle">${st}</span></h2><div class="duel"><figure>${c(AI)}<figcaption>Rival</figcaption></figure><span class="vs">vs</span><figure>${c(HUMAN)}<figcaption>You${e.c[HUMAN] == null ? ' (taken back)' : ''}</figcaption></figure></div><h3>What happened</h3><ul>${own.map(l => li(l)).join('')}</ul>${later.length ? `<h3>Changed later</h3><ul>${later.map(l => li(l, `Round ${l.r}: `)).join('')}</ul>` : ''}<div class="go one"><button class="btn" data-close>Close</button></div></div>`;
+  $('sheetVeil').hidden = false; Snd.play('open');
+  $('sheetVeil').querySelector('[data-close]').focus();
+}
 function closeSheet() { $('sheetVeil').hidden = true; }
 $('sheetVeil').onclick = ev => { if (ev.target === $('sheetVeil') || ev.target.closest('[data-close]')) { Snd.play('tick'); closeSheet(); } };
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('sheetVeil').hidden) closeSheet(); });
@@ -649,16 +694,16 @@ async function aiChoose(knownHuman) {
       const prompt = E.claudePrompt(S, AI, knownHuman);
       const out = API ? await callApi(prompt) : await sample.json(prompt, { model: HAIKU, modelTier: 'quick', cache: false });
       const v = Number(out && out.card);
-      if (E.legal(S, AI).includes(v)) { if (out.why) say(AI, `“${String(out.why).slice(0, 160)}”`, true); return v; }
-      say(-1, 'Claude named a card it does not hold; the Master bot played instead.');
+      if (E.legal(S, AI).includes(v)) { if (out.why) say(AI, `“${String(out.why).slice(0, 160)}”`, true, true); return v; }
+      say(-1, 'Claude named a card it does not hold; the computer played instead.', false, true);
     } catch (e) {
-      say(-1, e && e.code === 'not_granted' ? 'Claude was not allowed here; the Master bot is playing.' : e && e.code === 'bad_key' ? 'The API key was refused; the Master bot played this round.' : e && e.code === 'no_credit' ? 'The API account is out of credit; the Master bot played this round.' : 'Claude did not answer; the Master bot played this round.');
-      if (e && (e.code === 'not_granted' || e.code === 'sampling_disabled' || e.code === 'bad_key')) { mode = 'master'; $('opp').value = 'master'; }
+      say(-1, e && e.code === 'not_granted' ? 'Claude was not allowed here; the computer is playing.' : e && e.code === 'bad_key' ? 'The API key was refused; the computer played this round.' : e && e.code === 'no_credit' ? 'The API account is out of credit; the computer played this round.' : 'Claude did not answer; the computer played this round.', false, true);
+      if (e && (e.code === 'not_granted' || e.code === 'sampling_disabled' || e.code === 'bad_key')) { mode = 'bot'; $('opp').value = 'bot'; diffUI(); }
     }
   }
   status('Rival is thinking…');
   await wait(30);
-  return E.aiPick(S, AI, E.LEVELS[mode === 'claude' ? 'master' : mode], knownHuman);
+  return E.aiPick(S, AI, E.DIFF[mode === 'claude' ? 4 : diff - 1], knownHuman);
 }
 
 // ---- Claude API (only in the copy you open in your own browser) ----
@@ -694,7 +739,7 @@ async function startRound() {
     busy = true; render();
     S.aiShown = await aiChoose(null);
     busy = false; Snd.play('place');
-    say(AI, `The rival must show first and lays down a ${S.aiShown}.`);
+    say(AI, `Had to show first and laid down ${S.aiShown} ${E.CARDS[S.aiShown].name}.`, false, true);
   }
   const P = S.players[HUMAN], n = S.enc.length;
   let res = '';
@@ -718,7 +763,7 @@ async function play() {
     if (opts && !opts.length) say(pend.owner, `${E.CARDS[pend.card].name} has no target.`);
     else {
       if (opts && pend.owner === HUMAN) { sel = null; render(); pick = await ask(pend, opts); }
-      else if (opts) pick = E.greedyChoice(S, AI, pend.key, opts);
+      else if (opts) pick = mode === 'bot' && diff === 1 ? opts[Math.floor(Math.random() * opts.length)] : E.greedyChoice(S, AI, pend.key, opts);
       E.applyAbility(S, pend.owner, pend.key, pick); fired = true;
     }
   }
@@ -730,12 +775,17 @@ async function play() {
   startRound();
 }
 
+// Choosing a target: earlier rounds are shown as the cards themselves, not as text.
 function ask(pend, opts) {
   const keyCard = Object.keys(E.CARDS).find(v => E.CARDS[v].key === pend.key);
-  const title = { boost: 'Put a +3 coin on one of your cards', arson: 'Void a round the rival is winning', recall: 'Take back one of your earlier cards', decree: 'Choose the card the rival must play next' }[pend.key];
+  const title = { boost: 'Choose one of your cards to get +3.', arson: 'Choose a round the rival is winning. It becomes void.', recall: 'Choose one of your earlier cards to take back. That round becomes void.', decree: 'Choose the card the rival must play next.' }[pend.key];
   const m = $('modal');
-  const lbl = o => { const e = S.enc[o.enc], w = E.encWinner(S, o.enc); return `Round ${o.enc + 1}: your ${e.c[HUMAN] ?? '—'} vs rival ${e.c[AI] ?? '—'} (${e.void ? 'void' : w === HUMAN ? 'yours' : w === AI ? 'rival’s' : 'tie'})`; };
-  m.innerHTML = `<div class="panel"><h2>${E.CARDS[keyCard].name}${pend.via ? ' (via Mimic)' : ''}</h2><div>${title}</div><div class="opts ${pend.key === 'decree' ? 'cards' : ''}">${opts.map((o, i) => pend.key === 'decree' ? cardHTML(o.val, { attrs: `data-i="${i}"` }) : `<button class="btn" data-i="${i}">${esc(lbl(o))}</button>`).join('')}</div></div>`;
+  const pick = (o, i) => {
+    const e = S.enc[o.enc], w = E.encWinner(S, o.enc), [st, sc] = holder(o.enc), mine = pend.key !== 'arson';
+    const c = (k, t) => cardHTML(e.c[k], { mod: e.mod[k], seal: w === k, cls: (e.void ? 'void ' : '') + (t ? 'target' : 'dim') });
+    return `<button class="pick" data-i="${i}"><span class="hhd">Round ${o.enc + 1}<span class="st ${sc}">${st}</span></span><span class="pair"><figure>${c(AI, !mine)}<figcaption>Rival</figcaption></figure><figure>${c(HUMAN, mine)}<figcaption>You</figcaption></figure></span></button>`;
+  };
+  m.innerHTML = `<div class="panel"><h2>${E.CARDS[keyCard].name}${pend.via ? ' (via Mimic)' : ''}</h2><div>${title}</div><div class="opts">${opts.map((o, i) => pend.key === 'decree' ? cardHTML(o.val, { attrs: `data-i="${i}"` }) : pick(o, i)).join('')}</div></div>`;
   m.hidden = false; Snd.play('magic');
   return new Promise(res => { m.onclick = ev => { const b = ev.target.closest('[data-i]'); if (!b) return; m.hidden = true; m.onclick = null; Snd.play('tick'); res(opts[+b.dataset.i]); }; });
 }
@@ -743,7 +793,7 @@ function ask(pend, opts) {
 function newGame() {
   S = E.newGame(Math.floor(Math.random() * 2e9)); S.aiShown = null; S.reveal = null;
   sel = null; busy = false; $('modal').hidden = true; $('sheetVeil').hidden = true;
-  say(-1, `New game against the ${$('opp').selectedOptions[0].textContent.replace('Rival: ', '')}.`);
+  say(-1, mode === 'claude' ? 'New game against Claude Haiku.' : `New game against the computer on ${E.DIFF[diff - 1].name}.`);
   startRound();
 }
 
@@ -755,19 +805,22 @@ $('hand').onclick = ev => {
   status(sel != null ? `${E.CARDS[v].name} chosen. Press Play, or tap another card.` : 'Tap a card in your hand.');
 };
 $('playBtn').onclick = play;
-document.addEventListener('click', ev => { const b = ev.target.closest('[data-info]'); if (b) openSheet(+b.dataset.info); });
+document.addEventListener('click', ev => { const r = ev.target.closest('[data-round]'); if (r) { openRound(+r.dataset.round); return; } const b = ev.target.closest('[data-info]'); if (b) openSheet(+b.dataset.info); });
 $('new').onclick = () => { Snd.play('flip'); newGame(); };
-$('opp').onchange = () => { mode = $('opp').value; if (mode === 'claude' && !(API ? apiKey : sample)) status(API ? 'Add your API key first; until then the Master bot plays.' : 'Claude is not available in this view; the Master bot will play.'); };
+$('diff').oninput = () => { diff = +$('diff').value; try { localStorage.setItem('duelDiff', diff); } catch (e) {} diffUI(); if (S && S.winner == null && !busy) status(`Difficulty: ${E.DIFF[diff - 1].name}, from the next card.`); };
+$('opp').onchange = () => { mode = $('opp').value; diffUI(); if (mode === 'claude' && !(API ? apiKey : sample)) status(API ? 'Add your API key first; until then the computer plays.' : 'Claude is not available in this view; the computer will play.'); };
 $('ref').innerHTML = Object.keys(E.HOUSES).map(h => `<div><h3>${E.HOUSES[h].name}</h3><p class="hb">${E.HOUSES[h].blurb}</p>${Object.keys(E.CARDS).filter(v => E.houseOf(+v) === h).map(v => `<div class="row">${cardHTML(+v, { size: 'mini', attrs: info(+v) })}<div><b>${E.CARDS[v].name}</b>${E.CARDS[v].text}</div></div>`).join('')}</div>`).join('');
 
+try { const d = +localStorage.getItem('duelDiff'); if (d >= 1 && d <= 5) diff = d; } catch (e) {}
+diffUI();
 function start(saved) {
-  if (saved && saved.S) { S = saved.S; mode = saved.mode || 'master'; $('opp').value = mode; S.reveal = null; busy = false; startRound(); }
+  if (saved && saved.S) { S = saved.S; mode = saved.mode === 'claude' ? 'claude' : 'bot'; $('opp').value = mode; diffUI(); S.reveal = null; busy = false; startRound(); }
   else newGame();
 }
 window.claude?.hot?.snapshot?.(() => ({ S, mode }));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 if (!API && !window.claude?.use) { for (const o of $('opp').options) if (o.value === 'claude') o.disabled = true; }
-if (!API) window.claude?.use?.('sample').then(fn => { sample = fn; if (!fn) { for (const o of $('opp').options) if (o.value === 'claude') o.disabled = true; $('claudeNote').textContent = 'The bots run in your browser. The Claude rival works when this page is opened inside Claude.'; } }).catch(() => {});
+if (!API) window.claude?.use?.('sample').then(fn => { sample = fn; if (!fn) { for (const o of $('opp').options) if (o.value === 'claude') o.disabled = true; $('claudeNote').textContent = 'The computer rival runs in your browser. The Claude rival works when this page is opened inside Claude.'; } }).catch(() => {});
 }
 </script>
 
