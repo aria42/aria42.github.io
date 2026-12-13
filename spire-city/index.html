@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Spire City</title>
-<meta name="claude:search" content="A 3D card-battle game with booster drafting, in the style of Magic: The Gathering. You pick a card set, draft 30 cards from packs against three computer drafters, build a two-colour deck, then duel a computer rival with lands, mana, creatures, combat, instants and a stack. Two original sets: a city of five guilds with Ravnica-style mechanics, and Hollowmere, a Lorwyn-style tribal set with Kin, Mimic, Wager and Fleeting. Rendered on a three.js table and laid out for a wide foldable phone screen.">
+<meta name="claude:search" content="A 3D card-battle game with booster drafting, in the style of Magic: The Gathering. You pick one of five original card sets, draft 30 cards against three to seven other drafters (Claude Haiku or a built-in rival), build a two-colour deck, then play a three-round tournament with lands, mana, creatures, combat, instants, a stack and creature abilities. Sets borrow mechanics from Ravnica, Lorwyn, Shadowmoor, Innistrad and Zendikar. Rendered on a three.js table and laid out for a wide foldable phone screen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -55,17 +55,17 @@ button{font:inherit;color:inherit}
 .floater.bad{color:#ff6a55}.floater.good{color:#6fe39a}
 @keyframes fl{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.25)}100%{opacity:0;transform:translate(-50%,-230%)}}
 #labels span{position:fixed;transform:translate(-50%,-50%);z-index:1;background:#04070be0;border:1px solid var(--line);border-radius:99px;min-width:30px;padding:1px 8px;text-align:center;font-weight:800;font-size:14px}
-#lbl0g,#lbl1g{cursor:pointer;padding:6px 10px}
+#lbl0g,#lbl1g{cursor:pointer;padding:6px 10px}#lbl0g.can{color:#1a1405;background:var(--gold);border-radius:99px;font-weight:800}
 .overlay{position:fixed;inset:0;z-index:10;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);place-items:center;padding:max(14px,var(--st)) var(--sr) max(14px,var(--sb)) var(--sl);background:#020406c9}
 #title{background:linear-gradient(#02040600 30%,#020406e6 72%);align-items:end;z-index:6;pointer-events:none}
 #title>div{pointer-events:auto;text-align:center;padding-bottom:3vh}
 #title h1{font:900 clamp(44px,9vw,84px)/1 Cinzel,Georgia,serif;margin:0;letter-spacing:.01em;text-shadow:0 4px 0 #000,0 0 50px #e9c46a88}
 #title p{margin:6px 0 16px;color:var(--dim);font-size:17px}
 .rowb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.chip{display:grid;gap:1px;text-align:left;padding:8px 16px;border-radius:14px;border:1px solid var(--line);background:#0c1b24cc;cursor:pointer;min-width:190px}
-.chip b{font:700 17px/1.2 Cinzel,Georgia,serif}.chip span{font-size:13px;color:var(--dim)}
+.chip{display:grid;gap:1px;text-align:left;padding:6px 13px;border-radius:14px;border:1px solid var(--line);background:#0c1b24cc;cursor:pointer;color:var(--ink)}
+.chip b{font:700 15px/1.2 Cinzel,Georgia,serif}.chip span{display:none}#setTag{font-size:13px;color:var(--dim);margin:-2px 0 8px}
 .chip.on{border-color:var(--gold);background:#1c2a1ccc;box-shadow:0 0 0 2px var(--gold) inset}
-#setPick{margin-bottom:8px}#optRow{margin-bottom:10px;gap:8px}#optNote{font-size:13px;min-height:0;margin:-4px 0 8px}
+#setPick{margin-bottom:8px}@media(max-width:560px){#title p{display:none}#title h1{font-size:40px;margin-bottom:8px}#setPick{gap:6px}}#optRow{margin-bottom:10px;gap:8px}#optNote{font-size:13px;min-height:0;margin:-4px 0 8px}
 .seg{display:inline-flex;align-items:center;gap:4px;padding:4px 6px 4px 14px;border-radius:99px;border:1px solid var(--line);background:#0c1b24cc;font-size:14px;font-weight:600;min-height:44px;color:var(--ink)}
 .seg span{color:var(--dim);margin-right:4px}.seg b{min-width:132px;text-align:center}
 .seg button{min-width:38px;min-height:36px;border-radius:99px;border:1px solid transparent;background:#16303d;font-weight:800;font-size:15px;cursor:pointer;color:var(--ink)}
@@ -134,7 +134,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
 <div id="labels" hidden><span id="lbl1l"></span><span id="lbl1g" role="button"></span><span id="lbl0l"></span><span id="lbl0g" role="button"></span></div>
 <div id="draftbar" hidden><span id="draftTitle"></span><span id="draftPips"></span><span id="draftWho" class="dim"></span><button class="btn" id="draftPicks">My picks</button></div>
 <div id="banner"></div><div id="floaters"></div>
-<div id="title" class="overlay"><div><h1>Spire City</h1><p>Draft a deck from three packs, then duel a rival.</p><div id="setPick" class="rowb"></div><div id="optRow" class="rowb"></div><div id="optNote" class="dim"></div><div class="rowb"><button class="btn primary" id="tDraft">Start a draft</button><button class="btn" id="tQuick">Quick match</button><button class="btn" id="tRematch" hidden>Play my last deck</button><button class="btn" id="tHow">How to play</button></div></div></div>
+<div id="title" class="overlay"><div><h1>Spire City</h1><p>Draft a deck from three packs, then duel a rival.</p><div id="setPick" class="rowb"></div><div id="setTag"></div><div id="optRow" class="rowb"></div><div id="optNote" class="dim"></div><div class="rowb"><button class="btn primary" id="tDraft">Start a draft</button><button class="btn" id="tQuick">Quick match</button><button class="btn" id="tRematch" hidden>Play my last deck</button><button class="btn" id="tHow">How to play</button></div></div></div>
 <div id="zoom" class="overlay" hidden><div><canvas id="zoomCard"></canvas><div id="zoomSide"><div id="zoomInfo" style="display:grid;gap:8px"></div><div id="zoomBtns"></div></div></div></div>
 <div id="deckb" class="overlay" hidden><div class="panel"><div id="deckHead"><h2>Build your deck</h2><div class="rowb"><button class="btn" id="deckAuto">Auto-build</button><button class="btn primary" id="deckPlay">Play</button></div><div><div id="deckCount" style="font-weight:800"></div><div id="deckLands" class="dim"></div></div><div id="deckWarn"></div><div id="deckStats"></div></div><div id="deckGrid" class="grid"></div><div class="dim">Tap a card to add or remove it. Hold to read it. Lands are chosen for you to match your spells.</div></div></div>
 <div id="sheet" class="overlay" hidden><div class="panel"><h2 id="sheetTitle"></h2><div id="sheetBody"></div><div id="sheetBtns" class="rowb"></div></div></div>
@@ -251,6 +251,15 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     mimic: 'Mimic: this creature counts as every tribe.',
     wager: 'Wager: each player reveals the top card of their deck. You win if yours costs more. Revealed lands go to the bottom of the deck.',
     fleet: 'Fleeting: you may cast this for its Fleeting cost instead. If you do, it is sacrificed right after its enter effect.',
+    wilt: 'Wilt: damage this deals to creatures stays, as -1/-1 counters.',
+    unquiet: 'Unquiet: when this dies with no -1/-1 counters on it, it returns to the battlefield with one.',
+    act: 'Ability: written as "cost: effect". Tap the creature on the table to use it, any time you could cast an instant. A tap ability needs the creature untapped and not newly arrived.',
+    kick: 'Bolster: you may pay the extra cost as you cast this for the extra effect.',
+    echo: 'Echo: you may cast this from your graveyard for its Echo cost. Then it is removed from the game.',
+    grim: 'Grim: this part works only if a creature died this turn.',
+    feral: 'Feral: this bonus is on during any turn that follows a turn in which no spells were cast.',
+    trail: 'Trailblaze: triggers whenever a land enters under your control.',
+    company: 'Company: triggers whenever this or another Company creature enters under your control.',
   };
 
   // ================= Set 2: Hollowmere (tribes) =================
@@ -354,14 +363,226 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   // Lands
   for (const [k, nm] of [['WB', 'Lantern Hollow'], ['BG', 'Thornveil Glade'], ['GU', 'Reedbank Crossing'], ['UR', 'Kilnwater Springs'], ['RW', 'Giant\'s Causeway']]) add({ name: nm, type: 'land', produces: k.split(''), tapped: true, rar: 'c', r: 2.2, art: 'gate', kw: [] });
 
+  // ================= Set 3: Hollowmere Eclipsed (wilt, unquiet, abilities) =================
+  _set = 'eclipse';
+  const lands5 = list => { for (const [k, nm] of list) add({ name: nm, type: 'land', produces: k.split(''), tapped: true, rar: 'c', r: 2.2, art: 'gate', kw: [] }); };
+  const A = (cost, tap, ...fx) => ({ cost, tap, fx });
+  ct('Ashen Hob', 'W', 1, 1, 'c', 2.9, 'hob', 'Hob', { kw: ['unquiet'] });
+  ct('Curfew Hob', '1W', 2, 2, 'u', 3.6, 'hob', 'Hob', { act: A('W', true, { k: 'tap', tg: 'creature' }) });
+  ct('Gravestone Giant', '3W', 3, 5, 'c', 3.1, 'giant', 'Stonekin', { kw: ['vigilance'] });
+  ct('Pale Mimic', '2W', 2, 2, 'c', 3.2, 'mimic', 'Mimic', { kw: ['unquiet'] });
+  ct('Eclipse Warder', '2W', 2, 3, 'u', 3.6, 'shield', 'Hob', { kw: ['wilt', 'first strike'] });
+  ct('Mourning Elder', '4W', 4, 4, 'u', 3.7, 'giant', 'Stonekin', { kw: ['unquiet', 'vigilance'] });
+  cr('Last Light', '3WW', 4, 5, 'r', 4.8, 'angel', { kw: ['flying', 'unquiet'] });
+  sp('Hold the Line', 'W', 'instant', 'c', 2.6, 'shield', [{ k: 'pump', tg: 'creature', p: 2, t: 2 }]);
+  sp('Snuff the Proud', '1W', 'instant', 'u', 3.5, 'gavel', [{ k: 'destroy', tg: 'creature', cond: 'big' }]);
+  sp('Vigil of Ashes', '2W', 'sorcery', 'c', 3.1, 'banner', [{ k: 'token', n: 2, tok: HOBT }]);
+  ct('Drowned Trader', 'U', 1, 2, 'c', 2.8, 'tide', 'Tidefolk', { kw: ['unquiet'] });
+  ct('Murk Poler', '1U', 1, 3, 'u', 3.5, 'tide', 'Tidefolk', { act: A('2', true, { k: 'draw', n: 1 }) });
+  ct('Gloom Mimic', '2U', 2, 2, 'c', 3.3, 'mimic', 'Mimic', { kw: ['flying'] });
+  ct('Guttering Wanderer', '2U', 3, 1, 'c', 3, 'ember', 'Emberkin', { kw: ['flash'] });
+  ct('Undertow Witch', '3U', 2, 4, 'u', 3.6, 'tide', 'Tidefolk', { etb: [{ k: 'bounce', tg: 'creature' }] });
+  ct('Sunken Oracle', '3UU', 3, 5, 'r', 4.8, 'tide', 'Tidefolk', { etb: [{ k: 'draw', n: 1 }], act: A('U', true, { k: 'wilt', n: 1, tg: 'creature' }) });
+  sp('Wash Out', '1U', 'instant', 'c', 3, 'wave', [{ k: 'bounce', tg: 'creature' }]);
+  sp('Deny', '1UU', 'instant', 'u', 3.4, 'eye', [{ k: 'counter', tg: 'spell' }]);
+  sp('Cold Reckoning', '2U', 'sorcery', 'c', 3, 'scroll', [{ k: 'draw', n: 2 }]);
+  sp('Sap Strength', '1U', 'instant', 'c', 3.2, 'wave', [{ k: 'wilt', n: 1, tg: 'creature' }, { k: 'draw', n: 1 }]);
+  ct('Cellar Lurker', 'B', 1, 1, 'c', 3, 'hob', 'Hob', { kw: ['wilt'] });
+  ct('Nettle Assassin', '1B', 2, 1, 'c', 3.2, 'warden', 'Warden', { kw: ['deathtouch'] });
+  cr('Bog Revenant', '2B', 2, 2, 'c', 3.3, 'skull', { kw: ['unquiet'] });
+  ct('Hob Corpse-Picker', '2B', 2, 2, 'c', 3.3, 'hob', 'Hob', { dies: [{ k: 'token', n: 1, tok: HOBT }] });
+  ct('Blight Huntress', '3B', 3, 3, 'u', 3.9, 'warden', 'Warden', { kw: ['wilt'], etb: [{ k: 'wilt', n: 1, tg: 'oppCreature' }] });
+  ct('Carrion Mimic', '3B', 3, 2, 'u', 3.4, 'mimic', 'Mimic', { kw: ['unquiet'] });
+  ct('Queen of Ashes', '3BB', 4, 4, 'r', 5, 'crown', 'Hob', { kw: ['lifelink'], act: A('1B', false, { k: 'wilt', n: 1, tg: 'creature' }) });
+  sp('Wither', '1B', 'instant', 'c', 3.5, 'dagger', [{ k: 'wilt', n: 2, tg: 'creature' }]);
+  sp('Put Under', '3B', 'sorcery', 'u', 4, 'skull', [{ k: 'destroy', tg: 'creature' }]);
+  sp('Black Bargain', '1B', 'sorcery', 'c', 2.6, 'eye', [{ k: 'discard' }, { k: 'ping', n: 1 }]);
+  ct('Cinder Stray', 'R', 1, 1, 'c', 2.7, 'ember', 'Emberkin', { kw: ['haste'] });
+  ct('Ashfall Dancer', '1R', 2, 1, 'c', 3.2, 'ember', 'Emberkin', { kw: ['wilt'] });
+  ct('Scorched Mimic', '2R', 3, 2, 'c', 3, 'mimic', 'Mimic');
+  ct('Smolder Giant', '3R', 3, 3, 'c', 3.4, 'giant', 'Stonekin', { act: A('R', false, { k: 'pumpSelf', p: 1, t: 0 }) });
+  ct('Rubble Thrower', '4R', 4, 4, 'u', 3.9, 'giant', 'Stonekin', { act: A('1R', true, { k: 'dmg', n: 2, tg: 'any' }) });
+  ct('Kiln Revenant', '2R', 2, 2, 'u', 3.6, 'ember', 'Emberkin', { kw: ['haste', 'unquiet'] });
+  ct('Dimsun Tyrant', '4RR', 6, 5, 'r', 4.8, 'giant', 'Stonekin', { kw: ['trample', 'wilt'] });
+  sp('Singe', 'R', 'instant', 'c', 3.4, 'bolt', [{ k: 'dmg', n: 2, tg: 'any' }]);
+  sp('Scour', '2R', 'sorcery', 'c', 3.3, 'flame', [{ k: 'dmg', n: 4, tg: 'creature' }]);
+  sp('Ashfall', '2RR', 'sorcery', 'u', 3.4, 'flame', [{ k: 'sweep', n: 2 }]);
+  ct('Thorn Scout', 'G', 1, 1, 'c', 3, 'warden', 'Warden', { mana: 'G' });
+  ct('Mire Tidefolk', '1G', 2, 2, 'c', 3, 'tide', 'Tidefolk', { kin: { p: 0, t: 2 } });
+  ct('Bramble Mimic', '2G', 3, 3, 'c', 3.4, 'mimic', 'Mimic');
+  ct('Barbed Archer', '2G', 2, 3, 'u', 3.7, 'warden', 'Warden', { kw: ['reach', 'wilt'] });
+  cr('Rotwood Stag', '4G', 5, 4, 'c', 3.3, 'stag', { kw: ['trample'] });
+  cr('Unquiet Oak', '3G', 3, 4, 'u', 3.7, 'tree', { kw: ['reach', 'unquiet'] });
+  ct('Heart of the Dusk', '4GG', 6, 6, 'r', 4.8, 'stag', 'Mimic', { kw: ['trample', 'unquiet'] });
+  sp('Dusk Surge', '1G', 'instant', 'c', 2.7, 'tree', [{ k: 'pump', tg: 'creature', p: 3, t: 3 }]);
+  sp('Roots Recall', '1G', 'sorcery', 'c', 2.6, 'sprout', [{ k: 'regrow' }, { k: 'gain', n: 2 }]);
+  sp('Briar Growth', '1G', 'sorcery', 'u', 3, 'sprout', [{ k: 'counters', tg: 'mine', n: 2 }]);
+  ct('Hob Undertaker', 'WB', 2, 2, 'u', 4.2, 'hob', 'Hob', { lord: { tribe: 'Hob', p: 1, t: 1 } });
+  ct('Dirge Matron', '1WB', 3, 3, 'r', 4.9, 'crown', 'Hob', { kw: ['unquiet'], dies: [{ k: 'token', n: 2, tok: HOBT }] });
+  ct('Blightwood Tracker', 'BG', 3, 2, 'u', 4.1, 'warden', 'Warden', { kw: ['wilt'] });
+  ct('Warden of Endings', '2BG', 4, 4, 'r', 5, 'warden', 'Warden', { kw: ['deathtouch', 'reach'], act: A('2', true, { k: 'regrow' }) });
+  ct('Silted Ferrymaster', 'GU', 2, 2, 'u', 4.2, 'tide', 'Tidefolk', { lord: { tribe: 'Tidefolk', p: 1, t: 1 } });
+  sp('Rising Murk', '1GU', 'instant', 'u', 3.9, 'wave', [{ k: 'bounce', tg: 'creature' }, { k: 'draw', n: 1 }]);
+  ct('Dim Torchbearer', 'UR', 2, 2, 'u', 4.2, 'ember', 'Emberkin', { lord: { tribe: 'Emberkin', p: 1, t: 0, kw: ['haste'] } });
+  ct('Soul of Cinders', '2UR', 4, 3, 'r', 5, 'ember', 'Emberkin', { kw: ['flying', 'haste', 'unquiet'] });
+  ct('Stonekin Warlord', '1RW', 3, 3, 'u', 4.2, 'giant', 'Stonekin', { lord: { tribe: 'Stonekin', p: 1, t: 1 } });
+  ct('Mountain of Ash', '4RW', 7, 7, 'r', 5, 'giant', 'Stonekin', { kw: ['vigilance', 'trample', 'wilt'] });
+  ct('Hollow Mimic', '3', 2, 2, 'c', 2.6, 'mimic', 'Mimic');
+  cr('Scarecrow Sentry', '4', 2, 4, 'c', 2.8, 'gear', { act: A('2', false, { k: 'pumpSelf', p: 1, t: 1 }) });
+  cr('Scarecrow King', '5', 4, 5, 'u', 3, 'crown', { kw: ['unquiet'] });
+  lands5([['WB', 'Ashen Hollow'], ['BG', 'Blightwood'], ['GU', 'Silted Crossing'], ['UR', 'Dimwater Springs'], ['RW', 'Broken Causeway']]);
+
+  // ================= Set 4: Graveshire (echo, grim, feral) =================
+  _set = 'grave';
+  const HUMT = tok('Villager', 1, 1, 'soldier', [], 'Human'), RISENT = tok('Risen', 2, 2, 'skull', [], 'Risen');
+  ct('Village Watch', 'W', 2, 1, 'c', 2.8, 'soldier', 'Human');
+  ct('Mourner', '1W', 2, 2, 'c', 3, 'mage', 'Human', { etb: [{ k: 'gain', n: 3, ifGrim: true }] });
+  ct('Lantern Spirit', '2W', 2, 1, 'c', 3.2, 'wisp', 'Spirit', { kw: ['flying'] });
+  ct('Town Elder', '2W', 1, 4, 'c', 3, 'mage', 'Human', { act: A('W', true, { k: 'pump', tg: 'creature', p: 1, t: 1 }) });
+  ct('Gallows Warden', '3W', 3, 3, 'u', 3.8, 'wisp', 'Spirit', { kw: ['flying'] });
+  ct('Dawn Inquisitor', '3WW', 4, 4, 'r', 4.8, 'shield', 'Human', { kw: ['first strike'], etb: [{ k: 'destroy', tg: 'oppCreature', cond: 'small' }] });
+  sp('Rally the Village', '2W', 'sorcery', 'u', 3.6, 'banner', [{ k: 'token', n: 2, tok: HUMT }], { echo: '4W' });
+  sp('Smite the Wicked', '1W', 'instant', 'u', 3.4, 'gavel', [{ k: 'destroy', tg: 'creature', cond: 'tapped' }]);
+  sp('Steadfast', 'W', 'instant', 'c', 2.6, 'shield', [{ k: 'pump', tg: 'creature', p: 2, t: 2 }]);
+  sp('Blessed Rest', '1W', 'instant', 'c', 2.4, 'angel', [{ k: 'gain', n: 4 }], { echo: '2W' });
+  ct('Fog Wisp', 'U', 1, 1, 'c', 2.7, 'wisp', 'Spirit', { kw: ['flying'] });
+  ct('Drowned Scholar', '1U', 1, 3, 'c', 3, 'skull', 'Risen', { etb: [{ k: 'mill', n: 2 }] });
+  ct('Corpse Reader', '2U', 2, 2, 'u', 3.6, 'skull', 'Risen', { act: A('1U', true, { k: 'draw', n: 1 }, { k: 'mill', n: 1 }) });
+  ct('Tower Geist', '3U', 2, 3, 'u', 3.7, 'wisp', 'Spirit', { kw: ['flying'], etb: [{ k: 'draw', n: 1 }] });
+  ct('Stitched Hulk', '4U', 5, 5, 'c', 3.3, 'beast', 'Risen', { etb: [{ k: 'mill', n: 3 }] });
+  ct('Mirror Phantom', '2UU', 3, 3, 'r', 4.7, 'wisp', 'Spirit', { kw: ['flying', 'flash'], etb: [{ k: 'bounce', tg: 'creature' }] });
+  sp('Second Thought', '1U', 'instant', 'c', 3, 'scroll', [{ k: 'draw', n: 1 }], { echo: '2U' });
+  sp('Dispel', '1UU', 'instant', 'u', 3.4, 'eye', [{ k: 'counter', tg: 'spell' }]);
+  sp('Chill of the Grave', '1U', 'instant', 'c', 3, 'wave', [{ k: 'bounce', tg: 'creature' }]);
+  sp('Forbidden Lore', '2U', 'sorcery', 'c', 3, 'scroll', [{ k: 'mill', n: 2 }, { k: 'draw', n: 2 }]);
+  cr('Crypt Rat', 'B', 1, 1, 'c', 3, 'rat', { kw: ['deathtouch'] });
+  ct('Blood Page', '1B', 2, 1, 'c', 3, 'bat', 'Noble', { kw: ['lifelink'] });
+  ct('Shambling Risen', '2B', 3, 2, 'c', 3, 'skull', 'Risen');
+  ct('Ghoulcaller', '2B', 2, 2, 'c', 3.4, 'mage', 'Human', { etb: [{ k: 'token', n: 1, tok: RISENT, ifGrim: true }] });
+  ct('Morgue Keeper', '3B', 3, 3, 'u', 3.6, 'skull', 'Risen', { etb: [{ k: 'regrow' }] });
+  ct('Night Countess', '3BB', 4, 4, 'r', 5, 'bat', 'Noble', { kw: ['flying', 'lifelink'], act: A('1B', false, { k: 'drain', n: 1 }) });
+  sp('Dead of Night', '1B', 'instant', 'c', 3.5, 'dagger', [{ k: 'destroy', tg: 'creature', cond: 'small' }]);
+  sp('Final Rest', '3B', 'sorcery', 'u', 4, 'skull', [{ k: 'destroy', tg: 'creature' }]);
+  sp('Grim Harvest', '1B', 'sorcery', 'c', 2.8, 'eye', [{ k: 'discard' }, { k: 'ping', n: 2, ifGrim: true }]);
+  sp('Raise the Risen', '2B', 'sorcery', 'u', 3.7, 'skull', [{ k: 'token', n: 1, tok: RISENT }], { echo: '3B' });
+  ct('Torch Mob', 'R', 1, 1, 'c', 2.7, 'flame', 'Human', { kw: ['haste'] });
+  ct('Village Firebrand', '1R', 2, 1, 'c', 3, 'soldier', 'Human', { kw: ['first strike'] });
+  ct('Moon Howler', '2R', 2, 2, 'c', 3.3, 'beast', 'Beastfolk', { feral: { p: 2, t: 1 } });
+  ct('Hill Prowler', '3R', 3, 3, 'c', 3.4, 'beast', 'Beastfolk', { feral: { p: 2, t: 2, kw: ['trample'] } });
+  ct('Blood Duelist', '2R', 3, 2, 'u', 3.5, 'dagger', 'Noble', { kw: ['haste'] });
+  ct('Pyre Tender', '2R', 2, 2, 'u', 3.8, 'flame', 'Human', { act: A('R', true, { k: 'dmg', n: 1, tg: 'any' }) });
+  ct('Alpha of the Red Moon', '3RR', 4, 4, 'r', 4.9, 'beast', 'Beastfolk', { kw: ['trample'], feral: { p: 3, t: 3 } });
+  sp('Brand', 'R', 'instant', 'u', 3.7, 'bolt', [{ k: 'dmg', n: 2, tg: 'any' }], { echo: '3R' });
+  sp('Burn the Witch', '2R', 'instant', 'c', 3.5, 'flame', [{ k: 'dmg', n: 4, tg: 'creature' }]);
+  sp('Mob Justice', '2RR', 'sorcery', 'u', 3.4, 'flame', [{ k: 'sweep', n: 2 }]);
+  ct('Woodland Hermit', 'G', 1, 1, 'c', 3, 'sprout', 'Human', { mana: 'G' });
+  ct('Night Stalker', '1G', 2, 2, 'c', 3.2, 'beast', 'Beastfolk', { feral: { p: 1, t: 1 } });
+  ct('Orchard Keeper', '2G', 2, 3, 'c', 3, 'soldier', 'Human', { kw: ['reach'] });
+  ct('Moonlit Brute', '3G', 4, 3, 'c', 3.4, 'beast', 'Beastfolk', { feral: { p: 2, t: 2 } });
+  cr('Grave Moss', '2G', 2, 2, 'u', 3.5, 'tree', { etb: [{ k: 'grow', n: 2, ifGrim: true }] });
+  cr('Old Growth Stag', '4G', 5, 4, 'c', 3.3, 'stag', { kw: ['trample'] });
+  ct('Deepwood Matriarch', '4GG', 5, 5, 'r', 4.8, 'beast', 'Beastfolk', { kw: ['reach'], feral: { p: 3, t: 3, kw: ['trample'] } });
+  sp('Feral Strength', '1G', 'instant', 'c', 2.7, 'tree', [{ k: 'pump', tg: 'creature', p: 3, t: 3 }]);
+  sp('Spider\'s Net', '1G', 'instant', 'c', 2.5, 'spider', [{ k: 'dmg', n: 4, tg: 'flyer' }]);
+  sp('Dig Up', '1G', 'sorcery', 'c', 2.8, 'sprout', [{ k: 'mill', n: 2 }, { k: 'regrow' }]);
+  ct('Parish Captain', 'GW', 2, 2, 'u', 4.2, 'banner', 'Human', { lord: { tribe: 'Human', p: 1, t: 1 } });
+  sp('Gather the Faithful', '2GW', 'sorcery', 'u', 4, 'banner', [{ k: 'token', n: 3, tok: HUMT }], { echo: '4GW' });
+  ct('Chapel Haunt', 'WU', 2, 2, 'u', 4, 'wisp', 'Spirit', { kw: ['flying'] });
+  ct('Saint of Graveshire', '2WU', 3, 4, 'r', 5, 'angel', 'Spirit', { kw: ['flying'], lord: { tribe: 'Spirit', p: 1, t: 1 } });
+  ct('Stitcher\'s Apprentice', 'UB', 2, 2, 'u', 4, 'skull', 'Risen', { etb: [{ k: 'mill', n: 3 }, { k: 'regrow' }] });
+  ct('Lich of the Mere', '2UB', 3, 4, 'r', 5, 'skull', 'Risen', { kw: ['deathtouch'], act: A('2', true, { k: 'regrow' }) });
+  ct('Scarlet Heir', 'BR', 2, 2, 'u', 4.1, 'bat', 'Noble', { kw: ['lifelink', 'haste'] });
+  sp('Feast of Blood', '1BR', 'sorcery', 'r', 4.6, 'bat', [{ k: 'dmg', n: 3, tg: 'any' }, { k: 'gain', n: 3 }], { echo: '3BR' });
+  ct('Pack Runner', 'RG', 2, 2, 'u', 4.1, 'beast', 'Beastfolk', { feral: { p: 2, t: 2, kw: ['haste'] } });
+  ct('Lord of the Howl', '2RG', 4, 4, 'r', 5, 'crown', 'Beastfolk', { kw: ['trample'], lord: { tribe: 'Beastfolk', p: 1, t: 1 }, feral: { p: 2, t: 2 } });
+  cr('Field Scarecrow', '3', 2, 3, 'c', 2.6, 'gear');
+  cr('Gravedigger\'s Cart', '4', 3, 3, 'u', 3, 'gear', { etb: [{ k: 'regrow' }] });
+  cr('Silver Golem', '5', 4, 4, 'c', 2.8, 'gear', { kw: ['first strike'] });
+  lands5([['GW', 'Parish Fields'], ['WU', 'Chapel Shore'], ['UB', 'Sunken Crypt'], ['BR', 'Blood Manor'], ['RG', 'Howling Wood']]);
+
+  // ================= Set 5: Farreach (trailblaze, bolster, company) =================
+  _set = 'far';
+  const SCOUTT = tok('Scout', 1, 1, 'soldier'), CO = 'Company';
+  ct('Trail Guide', 'W', 1, 2, 'c', 3, 'banner', CO, { company: [{ k: 'gain', n: 1 }] });
+  ct('Stalwart Recruit', '1W', 2, 1, 'c', 3.2, 'soldier', CO, { company: [{ k: 'grow', n: 1 }] });
+  cr('Skyline Scout', '2W', 2, 2, 'c', 3.3, 'bird', { kw: ['flying'] });
+  cr('Cliff Shepherd', '2W', 2, 3, 'c', 3, 'mage', { landfall: [{ k: 'gain', n: 2 }] });
+  ct('Rope Bridge Captain', '3W', 3, 3, 'u', 3.7, 'shield', CO, { kw: ['vigilance'], company: [{ k: 'gain', n: 2 }] });
+  cr('Shieldmate', '3W', 2, 4, 'u', 3.5, 'shield', { kick: '2', etb: [{ k: 'token', n: 2, tok: SCOUTT, ifKick: true }] });
+  cr('Sun Herald', '3WW', 4, 4, 'r', 4.8, 'angel', { kw: ['flying'], landfall: [{ k: 'grow', n: 1 }] });
+  sp('Safe Passage', 'W', 'instant', 'c', 2.6, 'shield', [{ k: 'pump', tg: 'creature', p: 2, t: 2 }]);
+  sp('Bind Fast', '1W', 'instant', 'u', 3.4, 'gavel', [{ k: 'destroy', tg: 'creature', cond: 'tapped' }]);
+  sp('Muster the Camp', '2W', 'sorcery', 'c', 3.3, 'banner', [{ k: 'token', n: 2, tok: SCOUTT }, { k: 'token', n: 2, tok: SCOUTT, ifKick: true }], { kick: '2W' });
+  cr('Reef Diver', 'U', 1, 1, 'c', 2.8, 'serpent', { landfall: [{ k: 'pumpSelf', p: 1, t: 1 }] });
+  ct('Map Maker', '1U', 1, 3, 'u', 3.5, 'scroll', CO, { company: [{ k: 'tap', tg: 'oppCreature' }] });
+  cr('Cloud Skimmer', '2U', 2, 2, 'c', 3.3, 'bird', { kw: ['flying'] });
+  cr('Ruin Diver', '3U', 2, 4, 'u', 3.6, 'mage', { kick: '1U', etb: [{ k: 'draw', n: 1 }, { k: 'draw', n: 1, ifKick: true }] });
+  cr('Tide Strider', '3U', 3, 3, 'c', 3.2, 'serpent', { landfall: [{ k: 'pumpSelf', p: 1, t: 1, kw: ['flying'] }] });
+  cr('Kraken of the Deeps', '4UU', 6, 6, 'r', 4.8, 'serpent', { kick: '2', etb: [{ k: 'bounce', tg: 'creature', ifKick: true }] });
+  sp('Into the Mist', '1U', 'instant', 'c', 3.2, 'wave', [{ k: 'bounce', tg: 'creature' }, { k: 'draw', n: 1, ifKick: true }], { kick: '2' });
+  sp('Refuse', '1UU', 'instant', 'u', 3.4, 'eye', [{ k: 'counter', tg: 'spell' }]);
+  sp('Chart the Course', '2U', 'sorcery', 'c', 3, 'scroll', [{ k: 'draw', n: 2 }]);
+  cr('Bog Leech', 'B', 1, 1, 'c', 2.8, 'bat', { kw: ['lifelink'] });
+  cr('Cave Stalker', '1B', 2, 1, 'c', 3.2, 'spider', { kw: ['deathtouch'] });
+  ct('Tomb Raider', '2B', 2, 2, 'c', 3.3, 'dagger', CO, { company: [{ k: 'ping', n: 1 }] });
+  cr('Pit Crawler', '2B', 3, 2, 'u', 3.7, 'rat', { landfall: [{ k: 'ping', n: 1 }] });
+  cr('Grave Guide', '3B', 3, 3, 'u', 3.6, 'skull', { etb: [{ k: 'regrow' }] });
+  cr('Dread Explorer', '3B', 3, 2, 'u', 3.7, 'dagger', { kick: '1B', etb: [{ k: 'destroy', tg: 'oppCreature', cond: 'small', ifKick: true }] });
+  cr('Lord of the Pit Roads', '3BB', 5, 4, 'r', 4.9, 'bat', { kw: ['flying'], landfall: [{ k: 'drain', n: 1 }] });
+  sp('Cut Down', '1B', 'instant', 'c', 3.5, 'dagger', [{ k: 'destroy', tg: 'creature', cond: 'small' }]);
+  sp('Dark Descent', '3B', 'sorcery', 'u', 4, 'skull', [{ k: 'destroy', tg: 'creature' }, { k: 'discard', ifKick: true }], { kick: '2' });
+  sp('Bleed Dry', '1B', 'sorcery', 'c', 3, 'bat', [{ k: 'drain', n: 2 }, { k: 'drain', n: 2, ifKick: true }], { kick: '3' });
+  cr('Scree Runner', 'R', 1, 1, 'c', 2.7, 'goblin', { kw: ['haste'] });
+  cr('Ledge Raider', '1R', 2, 1, 'c', 3.2, 'goblin', { landfall: [{ k: 'pumpSelf', p: 2, t: 0 }] });
+  ct('Fire Guide', '2R', 2, 2, 'u', 3.8, 'flame', CO, { company: [{ k: 'dmg', n: 1, tg: 'any' }] });
+  cr('Canyon Brute', '3R', 4, 2, 'c', 3.2, 'beast', { kw: ['trample'] });
+  cr('Lava Walker', '3R', 3, 3, 'u', 3.9, 'flame', { landfall: [{ k: 'dmg', n: 1, tg: 'any' }] });
+  cr('Magma Titan', '4RR', 6, 5, 'r', 4.8, 'giant', { kw: ['trample'], kick: '2', etb: [{ k: 'dmg', n: 3, tg: 'any', ifKick: true }] });
+  sp('Rock Shot', 'R', 'instant', 'c', 3.5, 'rock', [{ k: 'dmg', n: 2, tg: 'any' }, { k: 'dmg', n: 2, tg: 'any', ifKick: true }], { kick: '3' });
+  sp('Landslide', '2R', 'sorcery', 'c', 3.3, 'rock', [{ k: 'dmg', n: 4, tg: 'creature' }]);
+  sp('Eruption', '2RR', 'sorcery', 'r', 4.3, 'flame', [{ k: 'sweepOpp', n: 2 }, { k: 'sweepOpp', n: 2, ifKick: true }], { kick: '2' });
+  cr('Seed Carrier', 'G', 1, 1, 'c', 3, 'sprout', { mana: 'G' });
+  cr('Vine Climber', '1G', 2, 2, 'c', 3.3, 'spider', { landfall: [{ k: 'pumpSelf', p: 2, t: 2 }] });
+  ct('Camp Cook', '2G', 2, 3, 'c', 3.1, 'mage', CO, { company: [{ k: 'gain', n: 2 }] });
+  cr('Canopy Tracker', '2G', 2, 3, 'c', 3, 'spider', { kw: ['reach'] });
+  cr('Baloth Rider', '3G', 4, 4, 'u', 3.9, 'beast', { kick: '2G', etb: [{ k: 'grow', n: 2, ifKick: true }] });
+  cr('Trailblazer Wurm', '5G', 6, 6, 'u', 3.7, 'serpent', { kw: ['trample'] });
+  cr('Heart of the Wilds', '3GG', 4, 4, 'r', 4.9, 'stag', { kw: ['trample'], landfall: [{ k: 'grow', n: 1 }] });
+  sp('Wild Growth', '1G', 'instant', 'c', 2.7, 'tree', [{ k: 'pump', tg: 'creature', p: 3, t: 3 }]);
+  sp('Forage', '1G', 'sorcery', 'c', 2.6, 'sprout', [{ k: 'regrow' }, { k: 'gain', n: 2 }]);
+  sp('Tangle', '1G', 'instant', 'c', 2.5, 'spider', [{ k: 'dmg', n: 4, tg: 'flyer' }]);
+  ct('Expedition Leader', 'GW', 2, 2, 'u', 4.2, 'banner', CO, { kw: ['vigilance'], company: [{ k: 'grow', n: 1 }] });
+  ct('Captain of the Long Road', '2GW', 3, 4, 'r', 5, 'crown', CO, { lord: { tribe: CO, p: 1, t: 1 }, company: [{ k: 'gain', n: 1 }] });
+  cr('Sky Courier', 'WU', 2, 2, 'u', 4, 'bird', { kw: ['flying'], landfall: [{ k: 'pumpSelf', p: 1, t: 1 }] });
+  sp('Windfall Charts', '1WU', 'instant', 'u', 3.9, 'scroll', [{ k: 'bounce', tg: 'creature' }, { k: 'draw', n: 1 }]);
+  cr('Deep Delver', 'UB', 2, 2, 'u', 4, 'eye', { kick: '2', etb: [{ k: 'draw', n: 2, ifKick: true }] });
+  cr('Abyss Cartographer', '2UB', 3, 4, 'r', 5, 'scroll', { landfall: [{ k: 'drain', n: 1 }], act: A('2', true, { k: 'draw', n: 1 }) });
+  cr('Road Bandit', 'BR', 2, 2, 'u', 4.1, 'dagger', { kw: ['haste'], landfall: [{ k: 'ping', n: 1 }] });
+  sp('Ambush at the Pass', '1BR', 'instant', 'u', 4, 'dagger', [{ k: 'dmg', n: 3, tg: 'creature' }, { k: 'ping', n: 3, ifKick: true }], { kick: '2' });
+  cr('Trail Burner', 'RG', 3, 2, 'u', 4.1, 'flame', { landfall: [{ k: 'pumpSelf', p: 2, t: 2, kw: ['trample'] }] });
+  cr('Avalanche Beast', '3RG', 5, 5, 'r', 5, 'beast', { kw: ['trample'], landfall: [{ k: 'dmg', n: 2, tg: 'any' }] });
+  cr('Pack Mule', '2', 1, 3, 'c', 2.4, 'beast');
+  cr('Stone Idol', '4', 3, 4, 'c', 2.6, 'gear');
+  cr('Ruin Guardian', '5', 4, 5, 'u', 3, 'gear', { landfall: [{ k: 'pumpSelf', p: 2, t: 0 }] });
+  lands5([['GW', 'Sunlit Camp'], ['WU', 'Sky Ruin'], ['UB', 'Drowned Road'], ['BR', 'Bandit Pass'], ['RG', 'Wild Trail']]);
+
   const SETS = {
     spire: { key: 'spire', name: 'Guilds of the Spire', tag: 'Five guilds of a great city', groupWord: 'The five guilds',
-      groups: Object.keys(GUILDS).map(k => ({ name: GUILDS[k].name, colors: k, text: GUILDS[k].hint })), mechs: [] },
+      groups: Object.keys(GUILDS).map(k => ({ name: GUILDS[k].name, colors: k, text: GUILDS[k].hint })), mechs: Object.keys(GUILDS).map(k => [GUILDS[k].mech, GUILDS[k].hint]) },
     hollow: { key: 'hollow', name: 'Hollowmere', tag: 'Five tribes of a storybook countryside', groupWord: 'The five tribes',
       groups: Object.keys(TRIBES).map(k => ({ name: TRIBES[k].plural, colors: TRIBES[k].colors, text: TRIBES[k].blurb })),
       mechs: [['Tribes', 'Most creatures belong to a tribe. Lords strengthen the rest of their tribe, and some cards count how many of a tribe you control.'], ['Kin', MECH.kin], ['Mimic', MECH.mimic], ['Wager', MECH.wager], ['Fleeting', MECH.fleet]] },
+    eclipse: { key: 'eclipse', name: 'Hollowmere Eclipsed', tag: 'The same tribes after the sun goes out', groupWord: 'The five tribes',
+      groups: [['Hobs', 'WB', 'Swarm and come back. Unquiet bodies and tokens.'], ['Wardens', 'BG', 'Wilt and deathtouch: every scratch is permanent.'], ['Tidefolk', 'GU', 'Card advantage from abilities.'], ['Emberkin', 'UR', 'Fast, hasty, and hard to keep down.'], ['Stonekin', 'RW', 'Huge, with mana-hungry abilities.']].map(g => ({ name: g[0], colors: g[1], text: g[2] })),
+      mechs: [['Wilt', MECH.wilt], ['Unquiet', MECH.unquiet], ['Abilities', MECH.act], ['Kin', MECH.kin], ['Mimic', MECH.mimic]] },
+    grave: { key: 'grave', name: 'Graveshire', tag: 'Villagers against the night', groupWord: 'The five factions',
+      groups: [['Humans', 'GW', 'Go wide with villagers and a lord.'], ['Spirits', 'WU', 'Flyers and tempo.'], ['Risen', 'UB', 'Fill your graveyard, then use it.'], ['Nobles', 'BR', 'Lifelink, haste and drain.'], ['Beastfolk', 'RG', 'Feral: huge whenever a turn passes with no spells.']].map(g => ({ name: g[0], colors: g[1], text: g[2] })),
+      mechs: [['Echo', MECH.echo], ['Grim', MECH.grim], ['Feral', MECH.feral], ['Abilities', MECH.act]] },
+    far: { key: 'far', name: 'Farreach', tag: 'Expeditions on a wild frontier', groupWord: 'The five expeditions',
+      groups: [['The Company', 'GW', 'A party that grows with each member who joins.'], ['Skyfarers', 'WU', 'Flyers that swell when you play a land.'], ['Delvers', 'UB', 'Bolster for cards and removal.'], ['Raiders', 'BR', 'Haste, and life loss from your land drops.'], ['Trailblazers', 'RG', 'Every land is a combat trick.']].map(g => ({ name: g[0], colors: g[1], text: g[2] })),
+      mechs: [['Trailblaze', MECH.trail], ['Bolster', MECH.kick], ['Company', MECH.company], ['Abilities', MECH.act]] },
   };
-  const plural = t => (TRIBES[t] ? TRIBES[t].plural : t + 's');
+  const plural = t => (TRIBES[t] ? TRIBES[t].plural : /folk$|kin$|Company$|Risen$/.test(t) ? t : t + 's');
 
   const parseCost = str => { const o = { n: 0, W: 0, U: 0, B: 0, R: 0, G: 0 }; for (const m of (str || '').match(/\d+|[WUBRG]/g) || []) { if (/\d/.test(m)) o.n += +m; else o[m]++; } return o; };
   const cmc = d => { const c = parseCost(d.cost); return c.n + c.W + c.U + c.B + c.R + c.G; };
@@ -369,12 +590,16 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   const typeLine = d => d.type === 'land' ? 'Land' : d.type !== 'creature' ? cap(d.type) : 'Creature' + (d.mimic ? ' \u2014 Mimic' : d.tribe ? ' \u2014 ' + d.tribe : '');
   const TG = { any: 'any target', creature: 'target creature', oppCreature: 'target creature an opponent controls', mine: 'target creature you control', flyer: 'target creature with flying', spell: 'target spell' };
   function fxText(f) {
-    const X = f.per ? `, where X is the number of ${plural(f.per)} you control` : '', n = f.per ? 'X' : f.n, kin = f.ifKin ? 'Kin \u2014 ' : '';
+    const X = f.per ? `, where X is the number of ${plural(f.per)} you control` : '', n = f.per ? 'X' : f.n, kin = f.ifKin ? 'Kin \u2014 ' : f.ifGrim ? 'Grim \u2014 ' : '';
     return kin + fxText1(f, n, X);
   }
   function fxText1(f, n, X) {
     switch (f.k) {
       case 'dmg': return `Deal ${n} damage to ${TG[f.tg]}${X}.`;
+      case 'wilt': return `Put ${f.n === 1 ? 'a -1/-1 counter' : f.n + ' -1/-1 counters'} on ${TG[f.tg]}.`;
+      case 'tap': return `Tap ${TG[f.tg]}.`;
+      case 'mill': return `Put the top ${f.n === 1 ? 'card' : f.n + ' cards'} of your deck into your graveyard.`;
+      case 'pumpSelf': return `This creature gets +${f.p}/+${f.t}${f.kw ? ' and gains ' + f.kw.join(', ') : ''} until end of turn.`;
       case 'sweepOpp': return `Deal ${f.n} damage to each creature your opponent controls.`;
       case 'grow': return `Put ${f.n === 1 ? 'a +1/+1 counter' : f.n + ' +1/+1 counters'} on this creature.`;
       case 'wager': return `Wager. If you win: ${f.win.map(fxText).join(' ')}`;
@@ -408,9 +633,16 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     if (d.rally) L.push('Rally');
     if (d.alt) L.push('Bloodprice ' + d.alt);
     if (d.mana) L.push(`Tap: add ${COLOR_NAME[d.mana]} mana.`);
-    if (d.etb) L.push('When this enters: ' + d.etb.map(fxText).join(' '));
+    const nk = a => (a || []).filter(f => !f.ifKick), kk = [].concat(d.etb || [], d.fx || []).filter(f => f.ifKick), bon = (o, verb) => [o.p || o.t ? `${verb}s +${o.p}/+${o.t}` : '', o.kw ? (verb === 'get' ? 'has ' : 'have ') + o.kw.join(', ') : ''].filter(Boolean).join(' and ');
+    if (d.feral) L.push('Feral: ' + bon(d.feral, 'get') + '.');
+    if (nk(d.etb).length) L.push('When this enters: ' + nk(d.etb).map(fxText).join(' '));
     if (d.dies) L.push('When this dies: ' + d.dies.map(fxText).join(' '));
-    if (d.fx) L.push(d.fx.map(fxText).join(' '));
+    if (d.landfall) L.push('Trailblaze: ' + d.landfall.map(fxText).join(' '));
+    if (d.company) L.push('Company: ' + d.company.map(fxText).join(' '));
+    if (d.act) L.push(`${[d.act.cost, d.act.tap ? 'Tap' : ''].filter(Boolean).join(', ')}: ${d.act.fx.map(fxText).join(' ')}`);
+    if (nk(d.fx).length) L.push(nk(d.fx).map(fxText).join(' '));
+    if (d.kick) L.push(`Bolster ${d.kick}: ${d.type === 'creature' ? 'when this enters, ' : 'also, '}${kk.map(fxText).join(' ').replace(/^./, c => c.toLowerCase())}`);
+    if (d.echo) L.push('Echo ' + d.echo);
     return L;
   }
   function mechHints(d) {
@@ -419,6 +651,8 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     if (all.some(f => f.k === 'arrest')) H.push(GUILDS.WU.hint); if (all.some(f => f.k === 'sift')) H.push(GUILDS.UB.hint);
     if (d.mimic) H.push(MECH.mimic); if (d.kin || all.some(f => f.ifKin)) H.push(MECH.kin); if (d.fleet) H.push(MECH.fleet);
     if (all.some(f => f.k === 'wager')) H.push(MECH.wager);
+    if ((d.kw || []).includes('wilt')) H.push(MECH.wilt); if ((d.kw || []).includes('unquiet')) H.push(MECH.unquiet); if (d.act) H.push(MECH.act); if (d.kick) H.push(MECH.kick); if (d.echo) H.push(MECH.echo);
+    if (all.some(f => f.ifGrim)) H.push(MECH.grim); if (d.feral) H.push(MECH.feral); if (d.landfall) H.push(MECH.trail); if (d.company) H.push(MECH.company);
     return H;
   }
 
@@ -446,13 +680,14 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
       const a = { p: 0, t: 0, kw: [] }, d = defOf(x);
       for (const y of cs) { const l = defOf(y).lord; if (l && y !== x && y.ctrl === x.ctrl && isTribe(x, l.tribe)) { a.p += l.p; a.t += l.t; if (l.kw) a.kw.push(...l.kw); } }
       if (d.kin && hasKin(s, x)) { a.p += d.kin.p; a.t += d.kin.t; if (d.kin.kw) a.kw.push(...d.kin.kw); }
+      if (d.feral && s.quiet) { a.p += d.feral.p; a.t += d.feral.t; if (d.feral.kw) a.kw.push(...d.feral.kw); }
       x.aura = a.p || a.t || a.kw.length ? a : null;
     }
   }
 
   function newGame(seed, decks, names, first) {
     const s = { seed: (Math.abs(seed) % 2147483646) + 1, turn: 0, active: 0, phase: 'main1', players: [], bf: [], stack: [], todo: [], win: [], decision: null,
-      prio: 0, passCount: 0, winner: null, log: [], ev: [], nid: 1, names: names || ['You', 'Rival'], beat: false, dmgStep: 0 };
+      prio: 0, passCount: 0, winner: null, log: [], ev: [], nid: 1, names: names || ['You', 'Rival'], beat: false, dmgStep: 0, died: 0, spells: 0, quiet: false, exile: [] };
     for (let p = 0; p < 2; p++) {
       const lib = decks[p].map(c => ({ iid: s.nid++, c, owner: p }));
       shuffle(s, lib);
@@ -477,9 +712,10 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     }
     return out.sort((a, b) => a.pref - b.pref);
   }
-  function effCost(s, p, d, fleet) { return parseCost(fleet ? d.fleet : d.alt && s.players[1 - p].lostLife ? d.alt : d.cost); }
-  function payPlan(s, p, d, fleet) {
-    const cost = effCost(s, p, d, fleet), src = sources(s, p, d.rally), pips = [];
+  function effCost(s, p, d, m) { m = m === true ? { fleet: true } : (m || {}); return parseCost((m.fleet ? d.fleet : m.echo ? d.echo : d.alt && s.players[1 - p].lostLife ? d.alt : d.cost) + (m.kick ? d.kick : '')); }
+  function payPlan(s, p, d, m) { return planFor(s, p, effCost(s, p, d, m), d.rally); }
+  function planFor(s, p, cost, rally, skip) {
+    const src = sources(s, p, rally).filter(q => q.id !== skip), pips = [];
     for (const c of COLORS) for (let i = 0; i < cost[c]; i++) pips.push(c);
     if (pips.length + cost.n > src.length) return null;
     const used = new Set();
@@ -520,24 +756,27 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
       const c = P.lib.shift(); P.hand.push(c); ev(s, { t: 'draw', p, iid: c.iid });
     }
   }
-  function enter(s, card, ctrl, tk) {
+  function enter(s, card, ctrl, tk, kick) {
     const x = { iid: card ? card.iid : s.nid++, c: card ? card.c : null, owner: card ? card.owner : ctrl, tok: tk || null, ctrl, tapped: false, sick: true, dmg: 0, counters: 0, eot: null, detain: null, haste: false, dt: false, attacking: false, blocking: null, blocked: false };
     const d = defOf(x);
     if (d.type === 'land' && d.tapped) x.tapped = true;
     s.bf.push(x); ev(s, { t: 'enter', id: x.iid });
     if (d.uproar) s.todo.push({ fx: { k: 'uproar' }, ctrl, src: x.iid });
-    for (const f of d.etb || []) s.todo.push({ fx: f, ctrl, src: x.iid, name: d.name });
+    for (const f of d.etb || []) s.todo.push({ fx: f, ctrl, src: x.iid, name: d.name, kick: !!kick });
+    if (d.type === 'land') for (const y of s.bf) { const dy = defOf(y); if (y.ctrl === ctrl && dy.landfall) for (const f of dy.landfall) s.todo.push({ fx: f, ctrl, src: y.iid, name: dy.name }); }
+    if (d.tribe === 'Company') for (const y of s.bf) { const dy = defOf(y); if (y.ctrl === ctrl && dy.company) for (const f of dy.company) s.todo.push({ fx: f, ctrl, src: y.iid, name: dy.name }); }
     return x;
   }
   function leave(s, x) { s.bf.splice(s.bf.indexOf(x), 1); for (const y of s.bf) if (y.blocking === x.iid) y.blocking = null; }
   function die(s, x) {
     const d = defOf(x); leave(s, x); ev(s, { t: 'die', id: x.iid });
-    if (!x.tok) s.players[x.owner].gy.push({ iid: x.iid, c: x.c, owner: x.owner });
-    log(s, `${d.name} dies.`);
+    s.died = (s.died || 0) + 1;
+    if (!x.tok && d.kw.includes('unquiet') && x.counters >= 0) { log(s, `${d.name} dies and returns (Unquiet).`); const y = enter(s, { iid: s.nid++, c: x.c, owner: x.owner }, x.owner); y.counters = -1; }
+    else { if (!x.tok) s.players[x.owner].gy.push({ iid: x.iid, c: x.c, owner: x.owner }); log(s, `${d.name} dies.`); }
     for (const f of d.dies || []) s.todo.push({ fx: f, ctrl: x.ctrl, src: x.iid, name: d.name });
   }
   function damagePerm(s, x, n, srcPerm) {
-    if (n <= 0) return; x.dmg += n; ev(s, { t: 'dmg', id: x.iid, n });
+    if (n <= 0) return; if (srcPerm && has(srcPerm, 'wilt')) x.counters -= n; else x.dmg += n; ev(s, { t: 'dmg', id: x.iid, n });
     if (srcPerm && has(srcPerm, 'deathtouch')) x.dt = true;
     if (srcPerm && has(srcPerm, 'lifelink')) gainLife(s, srcPerm.ctrl, n);
   }
@@ -549,14 +788,19 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   }
 
   // ---------- effects ----------
+  const condOK = (s, it) => { const f = it.fx, src = it.src != null ? perm(s, it.src) : null; return !(f.ifKin && !(src && hasKin(s, src))) && !(f.ifKick && !it.kick) && !(f.ifGrim && !s.died); };
   const tgName = (s, t) => t.p != null ? who(s, t.p) : t.id != null ? (perm(s, t.id) ? defOf(perm(s, t.id)).name : 'a creature') : 'a spell';
   function exec(s, it) {
     const f = it.fx, me = it.ctrl, opp = 1 - me, P = s.players[me], t = it.target, x = t && t.id != null ? perm(s, t.id) : null;
     const src = it.src != null ? perm(s, it.src) : null;
-    if (f.ifKin && !(src && hasKin(s, src))) return;
+    if (!condOK(s, it)) return;
     if (f.tg && !targetOK(s, me, f, t)) return;
     const n = num(s, f, me);
     switch (f.k) {
+      case 'wilt': x.counters -= f.n; ev(s, { t: 'dmg', id: x.iid, n: f.n }); log(s, `${tgName(s, t)} gets ${f.n} -1/-1 counter${f.n > 1 ? 's' : ''}.`); break;
+      case 'tap': x.tapped = true; ev(s, { t: 'arrest', id: x.iid }); log(s, `${tgName(s, t)} is tapped.`); break;
+      case 'mill': { const k = Math.min(f.n, P.lib.length); for (let i = 0; i < k; i++) P.gy.push(P.lib.shift()); if (k) { ev(s, { t: 'sift', p: me, k }); log(s, `${who(s, me)} put${me === 0 && s.names[0] === 'You' ? '' : 's'} ${k} card${k > 1 ? 's' : ''} from the deck into the graveyard.`); } } break;
+      case 'pumpSelf': if (src) { src.eot = src.eot || { p: 0, t: 0, kw: [] }; src.eot.p += f.p; src.eot.t += f.t; if (f.kw) src.eot.kw.push(...f.kw); ev(s, { t: 'buff', id: src.iid }); log(s, `${defOf(src).name} gets +${f.p}/+${f.t}.`); } break;
       case 'sweepOpp': for (const y of creatures(s, opp)) damagePerm(s, y, f.n); log(s, `${it.name} deals ${f.n} damage to each of ${who(s, opp)}'s creatures.`); break;
       case 'grow': if (src) { src.counters += f.n; ev(s, { t: 'buff', id: src.iid }); log(s, `${defOf(src).name} gets ${f.n} +1/+1 counter${f.n > 1 ? 's' : ''}.`); } break;
       case 'fleetSac': if (src) { log(s, `${defOf(src).name} was Fleeting.`); die(s, src); } break;
@@ -572,7 +816,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
       case 'sweep': for (const y of creatures(s)) damagePerm(s, y, f.n); log(s, `${it.name} deals ${f.n} damage to each creature.`); break;
       case 'destroy': log(s, `${it.name} destroys ${tgName(s, t)}.`); ev(s, { t: 'zap', from: it.src, to: t, me, dark: true }); die(s, x); break;
       case 'bounce': log(s, `${tgName(s, t)} returns to hand.`); leave(s, x); ev(s, { t: 'bounce', id: x.iid }); if (!x.tok) s.players[x.owner].hand.push({ iid: x.iid, c: x.c, owner: x.owner }); break;
-      case 'counter': { const i = s.stack.findIndex(q => q.sid === t.sid), q = s.stack.splice(i, 1)[0]; s.players[q.card.owner].gy.push(q.card); ev(s, { t: 'countered', sid: q.sid, iid: q.card.iid }); log(s, `${CARDS[q.card.c].name} is countered.`); } break;
+      case 'counter': { const i = s.stack.findIndex(q => q.sid === t.sid), q = s.stack.splice(i, 1)[0]; if (q.echo) (s.exile = s.exile || []).push(q.card); else s.players[q.card.owner].gy.push(q.card); ev(s, { t: 'countered', sid: q.sid, iid: q.card.iid }); log(s, `${CARDS[q.card.c].name} is countered.`); } break;
       case 'pump': x.eot = x.eot || { p: 0, t: 0, kw: [] }; x.eot.p += f.p; x.eot.t += f.t; if (f.kw) x.eot.kw.push(...f.kw); ev(s, { t: 'buff', id: x.iid }); log(s, `${tgName(s, t)} gets +${f.p}/+${f.t}.`); break;
       case 'counters': x.counters += f.n; ev(s, { t: 'buff', id: x.iid }); log(s, `${tgName(s, t)} gets ${f.n} +1/+1 counter${f.n > 1 ? 's' : ''}.`); break;
       case 'draw': if (n > 0) { drawCards(s, me, n); log(s, `${who(s, me)} draw${me === 0 && s.names[0] === 'You' ? '' : 's'} ${n}.`); } break;
@@ -589,7 +833,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   }
   function runTodo(s) {
     const it = s.todo[0], f = it.fx;
-    if (f.ifKin && !(perm(s, it.src) && hasKin(s, perm(s, it.src)))) { s.todo.shift(); return; }
+    if (!condOK(s, it)) { s.todo.shift(); return; }
     if (f.tg && it.target === undefined) {
       const opts = targetsFor(s, it.ctrl, f);
       if (!opts.length) { s.todo.shift(); return; }
@@ -616,11 +860,11 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   function resolveTop(s) {
     const it = s.stack.pop(), d = CARDS[it.card.c];
     ev(s, { t: 'resolve', sid: it.sid, iid: it.card.iid });
-    if (d.type === 'creature') { const x = enter(s, it.card, it.ctrl); log(s, `${d.name} enters.`); if (it.fleet) s.todo.push({ fx: { k: 'fleetSac' }, ctrl: it.ctrl, src: x.iid, name: d.name }); return; }
-    const tf = d.fx.find(f => f.tg);
+    if (d.type === 'creature') { const x = enter(s, it.card, it.ctrl, null, it.kick); log(s, `${d.name} enters.`); if (it.fleet) s.todo.push({ fx: { k: 'fleetSac' }, ctrl: it.ctrl, src: x.iid, name: d.name }); return; }
+    const tf = d.fx.find(f => f.tg && !f.ifKick);
     if (tf && !targetOK(s, it.ctrl, tf, it.target)) log(s, `${d.name} has no legal target and does nothing.`);
-    else for (const f of d.fx) s.todo.push({ fx: f, ctrl: it.ctrl, target: f.tg ? it.target : undefined, name: d.name, spell: true });
-    s.players[it.card.owner].gy.push(it.card);
+    else for (const f of d.fx) s.todo.push({ fx: f, ctrl: it.ctrl, target: f.tg && tf && f.tg === tf.tg ? it.target : undefined, name: d.name, spell: true, kick: it.kick });
+    if (it.echo) (s.exile = s.exile || []).push(it.card); else s.players[it.card.owner].gy.push(it.card);
   }
 
   // ---------- combat ----------
@@ -686,6 +930,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
         for (const x of s.bf) { x.eot = null; x.dmg = 0; x.dt = false; }
         s.active = D; s.turn++;
         for (const P of s.players) { P.landPlayed = false; P.lostLife = false; }
+        s.quiet = !s.spells; s.spells = 0; s.died = 0;
         for (const x of s.bf) { if (x.ctrl === D) { x.tapped = false; x.sick = false; } if (x.detain === D) x.detain = null; }
         log(s, `Turn ${s.turn}: ${who(s, D)}.`); ev(s, { t: 'turn', p: D });
         drawCards(s, D, 1);
@@ -725,13 +970,25 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
       const def = CARDS[c.c];
       if (def.type === 'land') { if (sorc && !P.landPlayed) acts.push({ type: 'land', iid: c.iid }); continue; }
       if (!(sorc || def.type === 'instant' || def.kw.includes('flash'))) continue;
-      if (def.fleet && payPlan(s, p, def, true)) acts.push({ type: 'cast', iid: c.iid, fleet: true });
-      if (!payPlan(s, p, def)) continue;
-      const tf = def.fx && def.fx.find(f => f.tg);
-      if (tf) for (const t of targetsFor(s, p, tf)) acts.push({ type: 'cast', iid: c.iid, target: t });
-      else acts.push({ type: 'cast', iid: c.iid });
+      if (def.fleet) pushCast(c, def, { fleet: true });
+      pushCast(c, def, {}); if (def.kick) pushCast(c, def, { kick: true });
+    }
+    seen.clear();
+    for (const c of P.gy) { const def = CARDS[c.c]; if (!def.echo || seen.has(c.c) || !(sorc || def.type === 'instant')) continue; seen.add(c.c); pushCast(c, def, { echo: true }); }
+    for (const x of s.bf) {
+      const A = x.ctrl === p && defOf(x).act; if (!A || x.detain != null) continue;
+      if (A.tap && (x.tapped || (x.sick && !has(x, 'haste')))) continue;
+      if (!planFor(s, p, parseCost(A.cost || ''), false, A.tap ? x.iid : null)) continue;
+      const tf = A.fx.find(f => f.tg);
+      if (tf) for (const t of targetsFor(s, p, tf)) acts.push({ type: 'act', id: x.iid, target: t }); else acts.push({ type: 'act', id: x.iid });
     }
     return acts;
+    function pushCast(c, def, m) {
+      if (!payPlan(s, p, def, m)) return;
+      const base = { type: 'cast', iid: c.iid }; if (m.fleet) base.fleet = true; if (m.kick) base.kick = true; if (m.echo) base.gy = true;
+      const tf = def.fx && def.fx.find(f => f.tg && !f.ifKick);
+      if (tf) for (const t of targetsFor(s, p, tf)) acts.push(Object.assign({ target: t }, base)); else acts.push(base);
+    }
   }
   // Why a card in hand can't be played right now (for the UI), or null if it can.
   function whyNot(s, p, iid) {
@@ -742,7 +999,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     if (def.type === 'land') return !sorc ? 'Lands can only be played in your own main phase.' : P.landPlayed ? 'You already played a land this turn.' : null;
     if (!(sorc || def.type === 'instant' || def.kw.includes('flash'))) return 'Only in your own main phase, with nothing waiting to resolve.';
     if (!payPlan(s, p, def) && !(def.fleet && payPlan(s, p, def, true))) return 'Not enough mana of the right colours.';
-    const tf = def.fx && def.fx.find(f => f.tg);
+    const tf = def.fx && def.fx.find(f => f.tg && !f.ifKick);
     if (tf && !targetsFor(s, p, tf).length) return 'No legal target.';
     return null;
   }
@@ -757,17 +1014,26 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
         P.landPlayed = true; enter(s, c, p); log(s, `${who(s, p)} play${p === 0 && s.names[0] === 'You' ? '' : 's'} ${CARDS[c.c].name}.`); break;
       }
       case 'cast': {
-        const i = P.hand.findIndex(c => c.iid === a.iid), c = P.hand[i], def = CARDS[c.c], plan = payPlan(s, p, def, a.fleet && !!def.fleet);
-        if (!plan) throw new Error('cannot pay ' + def.name);
-        const tf = def.fx && def.fx.find(f => f.tg);
+        const zone = a.gy ? P.gy : P.hand, i = zone.findIndex(c => c.iid === a.iid), c = zone[i], def = CARDS[c.c], m = { fleet: !!(a.fleet && def.fleet), kick: !!(a.kick && def.kick), echo: !!(a.gy && def.echo) }, plan = payPlan(s, p, def, m);
+        if (!plan || (a.gy && !def.echo)) throw new Error('cannot pay ' + def.name);
+        const tf = def.fx && def.fx.find(f => f.tg && !f.ifKick);
         if (tf && !targetOK(s, p, tf, a.target)) throw new Error('bad target');
         const tapped = [];
         for (const id of plan) { const x = perm(s, id); x.tapped = true; if (isCreature(x) && !defOf(x).mana) tapped.push(defOf(x).name); }
-        P.hand.splice(i, 1);
-        const it = { sid: s.nid++, kind: 'spell', card: c, ctrl: p, target: tf ? a.target : undefined, fleet: !!(a.fleet && def.fleet) };
+        zone.splice(i, 1); s.spells = (s.spells || 0) + 1;
+        const it = { sid: s.nid++, kind: 'spell', card: c, ctrl: p, target: tf ? a.target : undefined, fleet: m.fleet, kick: m.kick, echo: m.echo };
         s.stack.push(it); s.prio = 1 - p; s.passCount = 1;
         ev(s, { t: 'cast', sid: it.sid, iid: c.iid, p });
-        log(s, `${who(s, p)} cast${p === 0 && s.names[0] === 'You' ? '' : 's'} ${def.name}${tf ? ' on ' + tgName(s, a.target) : ''}${it.fleet ? ' as Fleeting' : ''}${tapped.length ? ' (Rally: tapped ' + tapped.join(', ') + ')' : ''}.`);
+        log(s, `${who(s, p)} cast${p === 0 && s.names[0] === 'You' ? '' : 's'} ${def.name}${tf ? ' on ' + tgName(s, a.target) : ''}${it.fleet ? ' as Fleeting' : ''}${it.kick ? ' with Bolster' : ''}${it.echo ? ' from the graveyard (Echo)' : ''}${tapped.length ? ' (Rally: tapped ' + tapped.join(', ') + ')' : ''}.`);
+        break;
+      }
+      case 'act': {
+        const x = perm(s, a.id), A = x && x.ctrl === p && defOf(x).act; if (!A) throw new Error('no ability');
+        const plan = planFor(s, p, parseCost(A.cost || ''), false, A.tap ? x.iid : null), tf = A.fx.find(f => f.tg);
+        if (!plan || (A.tap && x.tapped) || (tf && !targetOK(s, p, tf, a.target))) throw new Error('cannot use ability');
+        for (const id of plan) perm(s, id).tapped = true; if (A.tap) x.tapped = true;
+        log(s, `${who(s, p)} use${p === 0 && s.names[0] === 'You' ? '' : 's'} ${defOf(x).name}'s ability${tf ? ' on ' + tgName(s, a.target) : ''}.`); ev(s, { t: 'buff', id: x.iid });
+        for (const f of A.fx) s.todo.push({ fx: f, ctrl: p, src: x.iid, name: defOf(x).name, target: f.tg ? a.target : undefined, spell: true });
         break;
       }
       case 'attack': {
@@ -811,6 +1077,8 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
         return mine ? -50 : (f.n >= tough(x) - x.dmg ? val(x) * 3 + 5 : -1);
       case 'destroy': return mine ? -50 : val(x) >= 5 || x.attacking ? val(x) * 3 + 4 : val(x);
       case 'bounce': return mine ? -50 : (x.attacking ? val(x) * 1.5 : x.counters || val(x) >= 10 ? val(x) : 2);
+      case 'wilt': return mine ? -50 : (f.n >= tough(x) - x.dmg ? val(x) * 3 + 5 : val(x) * 0.4 + 1);
+      case 'tap': return mine || x.tapped ? -5 : s.active === me && s.phase === 'main1' ? val(x) * 0.7 : s.active !== me && s.phase === 'main1' && canAttack(x) ? val(x) * 0.7 : -1;
       case 'arrest': return mine ? -50 : x.detain != null ? -1 : x.attacking ? val(x) * 2 : val(x) * (x.tapped ? 0.3 : 1);
       case 'counters': return mine ? 6 + val(x) * 0.3 : -50;
       case 'pump': {
@@ -832,7 +1100,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     return 0;
   }
   function scoreCast(s, a, me) {
-    const c = s.players[me].hand.find(x => x.iid === a.iid), d = CARDS[c.c], opp = 1 - me, O = s.players[opp], P = s.players[me];
+    const c = (a.gy ? s.players[me].gy : s.players[me].hand).find(x => x.iid === a.iid), d = CARDS[c.c], opp = 1 - me, O = s.players[opp], P = s.players[me];
     const myTurnMain = s.active === me && !s.stack.length && (s.phase === 'main1' || s.phase === 'main2');
     if (d.type === 'creature' && a.fleet) {
       const lands = s.bf.filter(x => x.ctrl === me && defOf(x).type === 'land').length, f = d.etb[0];
@@ -842,13 +1110,15 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     }
     if (d.type === 'creature') {
       if (d.kw.includes('flash') && !myTurnMain) return 12;
-      return myTurnMain ? 10 + cmc(d) * 3 + d.r * 2 : -1;
+      return myTurnMain ? 10 + cmc(d) * 3 + d.r * 2 + (a.kick ? 3 : 0) : -1;
     }
     let sc = 0, any = false;
     for (let f of d.fx) {
       let v;
+      if (f.ifKick && !a.kick) continue; if (f.ifGrim && !s.died) continue;
       if (f.per) f = Object.assign({}, f, { n: num(s, f, me) });
       switch (f.k) {
+        case 'mill': v = P.lib.length < 9 ? -9 : 0.5; break;
         case 'wager': v = 1.5; break;
         case 'sweepOpp': v = 6; break;
         case 'counter': v = -1; break;
@@ -860,7 +1130,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
         case 'discard': v = O.hand.length ? 6 : -1; break;
         case 'regrow': v = P.gy.some(g => CARDS[g.c].type === 'creature') ? 7 : (d.fx.length > 1 ? 0 : -5); break;
         case 'sweep': { let m = 0, t = 0; for (const x of creatures(s)) if (f.n >= tough(x) - x.dmg) { if (x.ctrl === me) m += val(x); else t += val(x); } v = t - m > 4 ? (t - m) * 2 : -5; break; }
-        default: v = scoreFx(s, f, a.target, me, d.name);
+        default: v = f.tg && !a.target ? 2 : scoreFx(s, f, a.target, me, d.name);
       }
       if (v <= -5) return v;
       if (v > 0) any = true;
@@ -934,7 +1204,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
         const threat = cmc(td) >= 3 || (top.target && top.target.id != null && perm(s, top.target.id) && perm(s, top.target.id).ctrl === me && val(perm(s, top.target.id)) >= 6) || (top.target && top.target.p === me);
         if (threat) { const c = acts.find(a => a.type === 'cast' && a.target && a.target.sid === top.sid); if (c) return c; }
         // answer a trick or removal with one of our own if it clearly pays
-        let best = null, bv = 5; for (const a of acts) if (a.type === 'cast' && !(a.target && a.target.sid)) { const v = scoreCast(s, a, me); if (v > bv && CARDS[P.hand.find(h => h.iid === a.iid).c].type === 'instant') { bv = v; best = a; } }
+        let best = null, bv = 5; for (const a of acts) if (a.type === 'cast' && !a.gy && !(a.target && a.target.sid)) { const v = scoreCast(s, a, me); if (v > bv && CARDS[P.hand.find(h => h.iid === a.iid).c].type === 'instant') { bv = v; best = a; } }
         if (best) return best;
       }
       return { type: 'pass' };
@@ -948,6 +1218,22 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     }
     let best = null, bv = 3;
     for (const a of acts) if (a.type === 'cast') { const v = scoreCast(s, a, me); if (v > bv) { bv = v; best = a; } }
+    if (best) return best;
+    const mainNow = s.active === me && (s.phase === 'main1' || s.phase === 'main2');
+    for (const a of acts) if (a.type === 'act') {
+      const x = perm(s, a.id), A = defOf(x).act; let v = 0;
+      for (const f of A.fx) switch (f.k) {
+        case 'draw': v += P.lib.length < 7 ? -9 : s.phase === 'end' || s.phase === 'main2' ? 5 : -1; break;
+        case 'mill': v += P.lib.length < 9 ? -9 : 0; break;
+        case 'gain': v += 1; break; case 'drain': case 'ping': v += f.n >= s.players[opp].life ? 1000 : s.phase === 'end' || s.phase === 'main2' ? 4 : -1; break;
+        case 'token': v += mainNow && s.phase === 'main2' ? 5 : -1; break; case 'regrow': v += P.gy.some(g => CARDS[g.c].type === 'creature') && (s.phase === 'end' || s.phase === 'main2') ? 5 : -5; break;
+        case 'grow': v += s.phase === 'end' || s.phase === 'main2' ? 4 : -1; break;
+        case 'pumpSelf': v += x.attacking && !x.blocked && s.phase === 'afterBlock' ? 4 : -1; break;
+        default: v += scoreFx(s, f, a.target, me);
+      }
+      if (A.tap && s.active === me && s.phase === 'main1' && canAttack(x) && v < 8) v -= 3;
+      if (v > bv) { bv = v; best = a; }
+    }
     return best || { type: 'pass' };
   }
 
@@ -1043,7 +1329,8 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     const P = s.players[s.decision.player], name = iid => CARDS[P.hand.find(h => h.iid === iid).c].name, tg = t => t.p != null ? (t.p === s.decision.player ? 'yourself' : 'the opponent') : t.id != null ? (perm(s, t.id) ? (perm(s, t.id).ctrl === s.decision.player ? 'your ' : "opponent's ") + defOf(perm(s, t.id)).name + ' ' + power(perm(s, t.id)) + '/' + tough(perm(s, t.id)) : 'a creature') : 'the spell ' + CARDS[s.stack.find(i => i.sid === t.sid).card.c].name;
     if (a.type === 'pass') return s.stack.length ? 'Pass (let the top spell resolve)' : 'Pass (move to the next step)';
     if (a.type === 'land') return 'Play land ' + name(a.iid);
-    if (a.type === 'cast') return `Cast ${name(a.iid)}${a.fleet ? ' for its Fleeting cost' : ''}${a.target ? ' targeting ' + tg(a.target) : ''}`;
+    if (a.type === 'cast') return `Cast ${a.gy ? CARDS[P.gy.find(h => h.iid === a.iid).c].name + ' from your graveyard (Echo)' : name(a.iid)}${a.fleet ? ' for its Fleeting cost' : ''}${a.kick ? ' with Bolster' : ''}${a.target ? ' targeting ' + tg(a.target) : ''}`;
+    if (a.type === 'act') return `Use the ability of ${defOf(perm(s, a.id)).name}${a.target ? ' on ' + tg(a.target) : ''}`;
     if (a.type === 'target') return 'Target ' + tg(s.decision.options[a.i]);
     if (a.type === 'attack') return a.ids.length ? 'Attack with ' + a.ids.map(id => defOf(perm(s, id)).name).join(', ') : 'No attack';
     if (a.type === 'block') { const k = Object.keys(a.map); return k.length ? k.map(b => `${defOf(perm(s, +b)).name} blocks ${defOf(perm(s, a.map[b])).name}`).join('; ') : 'No blocks'; }
@@ -1073,7 +1360,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     return { system, user, parse };
   }
 
-  root.Spire = { aiActLevel, simMatch, setPrimer, draftPrompt, playPrompt, actText, cardLine, CARDS, COLORS, COLOR_NAME, GUILDS, SETS, TRIBES, MECH, typeLine, isTribe, hasKin, countTribe, refresh, BASICS, parseCost, cmc, rulesText, mechHints, fxText, newGame, advance, run, apply, legalActions, whyNot, aiAct, payPlan, effCost, targetsFor,
+  root.Spire = { planFor, aiActLevel, simMatch, setPrimer, draftPrompt, playPrompt, actText, cardLine, CARDS, COLORS, COLOR_NAME, GUILDS, SETS, TRIBES, MECH, typeLine, isTribe, hasKin, countTribe, refresh, BASICS, parseCost, cmc, rulesText, mechHints, fxText, newGame, advance, run, apply, legalActions, whyNot, aiAct, payPlan, effCost, targetsFor,
     defOf, perm, power, tough, has, isCreature, creatures, canBlockThis, makePacks, botPick, autoBuild, finishAny, deckColors, val };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -1136,11 +1423,13 @@ const Art = (() => {
   function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   const CUR = { set: 'spire' };
   function scenery(g, d, x, y, w, h, rnd) {
-    const cs = d.colors || [], k0 = cs[0] || 'C', k1 = cs[cs.length - 1] || 'C', S0 = SC[k0], S1 = SC[k1], city = (d.set === 'all' || !d.set ? CUR.set : d.set) !== 'hollow';
+    const cs = d.colors || [], k0 = cs[0] || 'C', k1 = cs[cs.length - 1] || 'C', S0 = SC[k0], S1 = SC[k1], setk = d.set === 'all' || !d.set ? CUR.set : d.set, city = setk === 'spire', dusk = setk === 'eclipse' || setk === 'grave';
     const sky = g.createLinearGradient(0, y, 0, y + h * 0.8); sky.addColorStop(0, S0[0]); sky.addColorStop(1, S0[1]); g.fillStyle = sky; g.fillRect(x, y, w, h);
     const sx = x + w * (0.2 + rnd() * 0.6), sy = y + h * (0.2 + rnd() * 0.14), sr = h * 0.13;
     const gl = g.createRadialGradient(sx, sy, sr * 0.4, sx, sy, sr * 4.5); gl.addColorStop(0, 'rgba(255,255,255,.55)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gl; g.fillRect(x, y, w, h);
     g.fillStyle = S0[2]; g.beginPath(); g.arc(sx, sy, sr, 0, 7); g.fill();
+    if (setk === 'eclipse') { g.fillStyle = '#120a1e'; g.beginPath(); g.arc(sx, sy, sr * 0.88, 0, 7); g.fill(); }
+    if (setk === 'far') { g.fillStyle = S1[5]; for (let i = 0; i < 2; i++) { const fx = x + w * (0.15 + rnd() * 0.7), fy = y + h * (0.18 + rnd() * 0.2), fw = w * (0.08 + rnd() * 0.08); g.globalAlpha = 0.75; g.beginPath(); g.moveTo(fx - fw, fy); g.lineTo(fx + fw, fy); g.lineTo(fx + fw * 0.3, fy + fw * 0.9); g.lineTo(fx - fw * 0.4, fy + fw * 0.6); g.fill(); g.globalAlpha = 1; } }
     if (k0 === 'B') { g.fillStyle = S0[0]; g.beginPath(); g.arc(sx + sr * 0.45, sy - sr * 0.2, sr * 0.85, 0, 7); g.fill(); g.fillStyle = '#fff'; for (let i = 0; i < 26; i++) { g.globalAlpha = 0.3 + rnd() * 0.6; g.fillRect(x + rnd() * w, y + rnd() * h * 0.5, h * 0.008, h * 0.008); } g.globalAlpha = 1; }
     g.fillStyle = '#fff'; for (let i = 0; i < 3; i++) { const cx = x + rnd() * w, cy = y + h * (0.1 + rnd() * 0.3), cw = w * (0.12 + rnd() * 0.14); g.globalAlpha = k0 === 'B' ? 0.08 : 0.3; for (let q = 0; q < 3; q++) { g.beginPath(); g.ellipse(cx + q * cw * 0.45, cy + (q % 2) * cw * 0.06, cw * 0.5, cw * 0.17, 0, 0, 7); g.fill(); } } g.globalAlpha = 1;
     for (let L = 0; L < 3; L++) {
@@ -1160,6 +1449,7 @@ const Art = (() => {
       }
     }
     if (!city) { g.fillStyle = k1 === 'B' ? '#c9f5a0' : '#fffbe0'; for (let i = 0; i < 14; i++) { g.globalAlpha = 0.25 + rnd() * 0.5; g.beginPath(); g.arc(x + rnd() * w, y + h * (0.35 + rnd() * 0.6), h * (0.006 + rnd() * 0.008), 0, 7); g.fill(); } g.globalAlpha = 1; }
+    if (dusk) { g.fillStyle = setk === 'eclipse' ? 'rgba(38,16,70,.4)' : 'rgba(20,28,40,.42)'; g.fillRect(x, y, w, h); if (setk === 'grave') { g.fillStyle = 'rgba(220,230,240,.16)'; for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(x + rnd() * w, y + h * (0.6 + rnd() * 0.3), w * 0.3, h * 0.05, 0, 0, 7); g.fill(); } } }
     const vg = g.createRadialGradient(x + w / 2, y + h * 0.5, h * 0.35, x + w / 2, y + h * 0.5, w * 0.72); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); g.fillStyle = vg; g.fillRect(x, y, w, h);
   }
   function drawGlyph(g, key, ox, oy, s, light, mid, acc, shade) {
@@ -1217,14 +1507,14 @@ const Art = (() => {
     drawArt(g, d, 6 * u, 18 * u, 88 * u, 56 * u); g.lineWidth = 0.9 * u; g.strokeStyle = '#0b0a0f'; g.strokeRect(6 * u, 18 * u, 88 * u, 56 * u); g.lineWidth = 0.35 * u; g.strokeStyle = 'rgba(255,255,255,.5)'; g.strokeRect(6.7 * u, 18.7 * u, 86.6 * u, 54.6 * u);
     // type bar
     plate(5 * u, 76 * u, 90 * u, 9 * u, 2 * u);
-    const guild = d.set !== 'hollow' && d.colors.length === 2 && E.GUILDS[d.colors.join('')] ? E.GUILDS[d.colors.join('')].name : '';
+    const guild = d.set === 'spire' && d.colors.length === 2 && E.GUILDS[d.colors.join('')] ? E.GUILDS[d.colors.join('')].name : '';
     g.fillStyle = '#17130f'; g.font = `700 ${4.600 * u}px Figtree, system-ui, sans-serif`;
     g.fillText((d.token ? 'Token c' + E.typeLine(d).slice(1) : E.typeLine(d)) + (guild && d.type !== 'land' ? ' · ' + guild : ''), 7.500 * u, 80.700 * u);
-    if (d.rar && d.rar !== 'b') { const cx = 89.500 * u, cy = 80.500 * u, r = 3 * u; g.beginPath(); if (d.set === 'hollow') { g.moveTo(cx, cy - r); g.quadraticCurveTo(cx + r * 1.2, cy - r * 0.2, cx, cy + r); g.quadraticCurveTo(cx - r * 1.2, cy - r * 0.2, cx, cy - r); } else { g.moveTo(cx, cy - r); g.lineTo(cx + r * 0.8, cy); g.lineTo(cx, cy + r); g.lineTo(cx - r * 0.8, cy); g.closePath(); } g.fillStyle = d.rar === 'r' ? '#e9b62a' : d.rar === 'u' ? '#8fb2d6' : '#3b3b3b'; g.fill(); g.lineWidth = 0.500 * u; g.strokeStyle = '#17130f'; g.stroke(); }
+    if (d.rar && d.rar !== 'b') { const cx = 89.500 * u, cy = 80.500 * u, r = 3 * u; g.beginPath(); if (d.set !== 'spire') { g.moveTo(cx, cy - r); g.quadraticCurveTo(cx + r * 1.2, cy - r * 0.2, cx, cy + r); g.quadraticCurveTo(cx - r * 1.2, cy - r * 0.2, cx, cy - r); } else { g.moveTo(cx, cy - r); g.lineTo(cx + r * 0.8, cy); g.lineTo(cx, cy + r); g.lineTo(cx - r * 0.8, cy); g.closePath(); } g.fillStyle = d.rar === 'r' ? '#e9b62a' : d.rar === 'u' ? '#8fb2d6' : '#3b3b3b'; g.fill(); g.lineWidth = 0.500 * u; g.strokeStyle = '#17130f'; g.stroke(); }
     // text box
     const ty = 87 * u, th = H - ty - 5.500 * u;
     plate(5 * u, ty, 90 * u, th, 2 * u);
-    { const wm = d.mimic ? 'mimic' : d.tribe ? ({ Hob: 'hob', Warden: 'warden', Tidefolk: 'tide', Emberkin: 'ember', Stonekin: 'giant' })[d.tribe] : null; if (wm) { const ws = th * 0.86 / 48; g.save(); g.globalAlpha = 0.09; g.translate(50 * u - 24 * ws, ty + th / 2 - 24 * ws); g.scale(ws, ws); g.fillStyle = '#000'; for (const [dd, k] of GL[wm]) if (k === 'f') g.fill(new Path2D(dd)); g.restore(); } }
+    { const wm = d.mimic ? 'mimic' : d.tribe ? ({ Hob: 'hob', Warden: 'warden', Tidefolk: 'tide', Emberkin: 'ember', Stonekin: 'giant', Human: 'soldier', Spirit: 'wisp', Risen: 'skull', Noble: 'bat', Beastfolk: 'beast', Company: 'banner' })[d.tribe] : null; if (wm) { const ws = th * 0.86 / 48; g.save(); g.globalAlpha = 0.09; g.translate(50 * u - 24 * ws, ty + th / 2 - 24 * ws); g.scale(ws, ws); g.fillStyle = '#000'; for (const [dd, k] of GL[wm]) if (k === 'f') g.fill(new Path2D(dd)); g.restore(); } }
     const paras = E.rulesText(d), maxW = 84 * u, room = th - 4 * u - (isC ? 9 * u : 0);
     let size = 6 * u, lines;
     for (; size >= 3.900 * u; size -= 0.300 * u) { g.font = `600 ${size}px Figtree, system-ui, sans-serif`; lines = []; paras.forEach((p, i) => { if (i) lines.push(null); lines.push(...wrap(g, p, maxW)); }); const hh = lines.reduce((a, l) => a + (l === null ? size * 0.45 : size * 1.220), 0); if (hh <= room) break; }
@@ -1303,8 +1593,8 @@ const tableTex = new THREE.CanvasTexture(tableCv); tableTex.encoding = THREE.sRG
 { const m = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), new THREE.MeshBasicMaterial({ map: tableTex })); m.rotation.x = -Math.PI / 2; m.position.set(0, 0, -1); scene.add(m); }
 function paintTable() {
   Art.CUR.set = SETK;
-  const g = tableCv.getContext('2d'), hollow = SETK === 'hollow', gold = hollow ? '#f2d98a' : '#e9c46a'; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
-  const bg = g.createRadialGradient(512, 512, 40, 512, 512, 720); const C = hollow ? ['#3f6b3a', '#1f3d27', '#07130c'] : ['#1d4a5c', '#102c3a', '#050b12']; bg.addColorStop(0, C[0]); bg.addColorStop(0.5, C[1]); bg.addColorStop(1, C[2]); g.fillStyle = bg; g.fillRect(0, 0, 1024, 1024);
+  const g = tableCv.getContext('2d'), hollow = SETK !== 'spire', gold = hollow ? '#f2d98a' : '#e9c46a'; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+  const bg = g.createRadialGradient(512, 512, 40, 512, 512, 720); const C = ({ hollow: ['#3f6b3a', '#1f3d27', '#07130c'], eclipse: ['#4a3a66', '#251c3a', '#0a0714'], grave: ['#3d4652', '#1e252e', '#07090c'], far: ['#8a5a2c', '#4a2c16', '#140a05'] })[SETK] || ['#1d4a5c', '#102c3a', '#050b12']; bg.addColorStop(0, C[0]); bg.addColorStop(0.5, C[1]); bg.addColorStop(1, C[2]); g.fillStyle = bg; g.fillRect(0, 0, 1024, 1024);
   let sd = 9; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   g.globalAlpha = 0.05; for (let i = 0; i < 2600; i++) { g.fillStyle = rnd() < 0.5 ? '#fff' : '#000'; g.fillRect(rnd() * 1024, rnd() * 1024, 2 + rnd() * 3, 1); } g.globalAlpha = 1;
   g.translate(512, 512); g.strokeStyle = gold;
@@ -1456,7 +1746,7 @@ let TN = null, aiSeq = 0;
 
 // ---------- title ----------
 const showCards = () => Object.values(E.CARDS).filter(d => d.rar === 'r' && d.set === SETK).slice(0, 9);
-function setPicker() { const w = $('setPick'); w.textContent = ''; for (const k of Object.keys(E.SETS)) { const S0 = E.SETS[k], b = el('button', 'chip' + (k === SETK ? ' on' : '')); b.appendChild(el('b', null, S0.name)); b.appendChild(el('span', null, S0.tag)); b.onclick = () => { if (k === SETK) return; Snd.play('card'); SETK = k; try { localStorage.setItem('spireSet', k); } catch (e) { } paintTable(); goTitle(); }; w.appendChild(b); } }
+function setPicker() { const w = $('setPick'); w.textContent = ''; $('setTag').textContent = E.SETS[SETK].tag + '. ' + E.SETS[SETK].mechs.map(m => m[0]).join(', ') + '.'; for (const k of Object.keys(E.SETS)) { const S0 = E.SETS[k], b = el('button', 'chip' + (k === SETK ? ' on' : '')); b.appendChild(el('b', null, S0.name)); b.appendChild(el('span', null, S0.tag)); b.onclick = () => { if (k === SETK) return; Snd.play('card'); SETK = k; try { localStorage.setItem('spireSet', k); } catch (e) { } paintTable(); goTitle(); }; w.appendChild(b); } }
 let SHOWN = [];
 function goTitle() {
   screen = 'title'; clearTimeout(timer); clearObjs(); S = null; D = null; TN = null; aiSeq++;
@@ -1538,7 +1828,7 @@ function statsEl(ids, compact) {
   if (!compact) {
     const third = el('div'); third.appendChild(el('h3', null, 'Colours')); for (const k of E.COLORS) { const n = sp.filter(d => d.colors.includes(k)).length; if (n) { const r = row(E.COLOR_NAME[k], n); r.insertBefore(el('i', 'pip p' + k), r.firstChild); third.appendChild(r); } }
     const tc = {}; for (const d of sp) { const t = d.mimic ? 'Mimic' : d.tribe; if (t) tc[t] = (tc[t] || 0) + 1; }
-    if (Object.keys(tc).length) { third.appendChild(el('h3', null, 'Tribes')); for (const t of Object.keys(tc).sort((a, b) => tc[b] - tc[a])) third.appendChild(row(E.TRIBES[t] ? E.TRIBES[t].plural : 'Mimics', tc[t])); }
+    if (Object.keys(tc).length) { third.appendChild(el('h3', null, 'Creature types')); for (const t of Object.keys(tc).sort((a, b) => tc[b] - tc[a])) third.appendChild(row(t === 'Mimic' ? 'Mimics' : E.TRIBES[t] ? E.TRIBES[t].plural : t, tc[t])); }
     w.appendChild(third);
   }
   return w;
@@ -1741,13 +2031,15 @@ const sameT = (a, b) => a.p === b.p && a.id === b.id && a.sid === b.sid;
 function glows() {
   for (const o of objs.values()) {
     let k = null; const id = o.key;
-    if (ui.mode === 'priority' && o.zone === 'hand') { const c = S.players[ME].hand.find(h => h.iid === id); if (c && ui.acts.some(a => a.iid != null && S.players[ME].hand.find(h => h.iid === a.iid).c === c.c)) k = 'play'; }
+    if (ui.mode === 'priority' && o.zone === 'hand') { const c = S.players[ME].hand.find(h => h.iid === id); if (c && ui.acts.some(a => a.iid != null && !a.gy && S.players[ME].hand.find(h => h.iid === a.iid).c === c.c)) k = 'play'; }
+    if (ui.mode === 'priority' && o.zone === 'bf' && ui.acts.some(a => a.type === 'act' && a.id === id)) k = 'play';
     if (ui.mode === 'target' || ui.mode === 'targetCast') { if (ui.options.some(t => t.id === id || (t.sid != null && S.stack.some(i => i.sid === t.sid && i.card.iid === id)))) k = 'target'; }
     if (ui.mode === 'attack' && S.decision.eligible.includes(id)) k = ui.atk.has(id) ? 'atk' : 'canAtk';
     if (ui.mode === 'block') { if (S.decision.eligible.includes(id)) k = ui.sel === id ? 'sel' : ui.blocks[id] != null ? 'blk' : 'canBlk'; else if (ui.sel != null && S.decision.attackers.includes(id)) k = 'target'; }
     if (o.perm && o.perm.attacking && !k) k = 'atk';
     setGlow(o, k);
   }
+  $('lbl0g').classList.toggle('can', ui.mode === 'priority' && ui.acts.some(a => a.gy));
   const pt = (ui.mode === 'target' || ui.mode === 'targetCast') ? ui.options : [];
   $('hudOpp').classList.toggle('tgt', pt.some(t => t.p === AI)); $('hudMe').classList.toggle('tgt', pt.some(t => t.p === ME));
 }
@@ -1779,7 +2071,7 @@ function controls() {
 }
 function chooseTarget(t) {
   if (ui.mode === 'target') { const i = ui.options.findIndex(o => sameT(o, t)); if (i >= 0) act({ type: 'target', i }); }
-  else if (ui.mode === 'targetCast') { const a = ui.casts.find(a => sameT(a.target, t)); if (a) act(Object.assign({}, a, { iid: ui.iid })); }
+  else if (ui.mode === 'targetCast') { const a = ui.casts.find(a => sameT(a.target, t)); if (a) act(ui.iid == null ? a : Object.assign({}, a, { iid: ui.iid })); }
 }
 $('hudOpp').onclick = () => { if ($('hudOpp').classList.contains('tgt')) chooseTarget({ p: AI }); };
 $('hudMe').onclick = () => { if ($('hudMe').classList.contains('tgt')) chooseTarget({ p: ME }); };
@@ -1795,14 +2087,20 @@ function tapMatch(key) {
   if (o.zone === 'hand') {
     const c = S.players[ME].hand.find(h => h.iid === key), def = E.CARDS[c.c]; let buttons = [], note = null;
     if (ui.mode === 'priority') {
-      const acts = ui.acts.filter(a => a.iid != null && S.players[ME].hand.find(h => h.iid === a.iid).c === c.c);
-      const fl = acts.find(a => a.fleet), full = acts.filter(a => !a.fleet);
+      const acts = ui.acts.filter(a => a.iid != null && !a.gy && S.players[ME].hand.find(h => h.iid === a.iid).c === c.c);
+      const fl = acts.find(a => a.fleet), kicked = acts.filter(a => a.kick), full = acts.filter(a => !a.fleet && !a.kick);
+      const go = (list, id) => () => { if (list[0].target) { ui = { mode: 'targetCast', iid: id, casts: list, options: list.map(a => a.target), name: def.name }; syncMatch(); controls(); } else act(Object.assign({}, list[0], { iid: id })); };
       if (full.length) { const cheap = def.alt && S.players[AI].lostLife;
         buttons = [{ label: def.type === 'land' ? 'Play land' : cheap ? `Cast for Bloodprice` : 'Cast', primary: true, fn: () => { if (full[0].target) { ui = { mode: 'targetCast', iid: key, casts: full, options: full.map(a => a.target), name: def.name }; syncMatch(); controls(); } else act(Object.assign({}, full[0], { iid: key })); } }]; }
+      if (kicked.length) buttons.push({ label: `Cast with Bolster (+${def.kick})`, primary: !full.length, fn: go(kicked, key) });
       if (fl) buttons.push({ label: 'Cast as Fleeting', primary: !full.length, fn: () => act({ type: 'cast', iid: key, fleet: true }) });
       if (!buttons.length) note = E.whyNot(S, ME, key); else if (fl && !full.length) note = 'You can only afford the Fleeting cost: it will be sacrificed after its enter effect.';
     } else note = ui.mode === 'wait' ? 'Wait for your turn to act.' : null;
     return openZoom(def, { buttons, note });
+  }
+  if (ui.mode === 'priority' && o.zone === 'bf') {
+    const ab = ui.acts.filter(a => a.type === 'act' && a.id === key);
+    if (ab.length) return openZoom(o.def, { buttons: [{ label: 'Use ability', primary: true, fn: () => { if (ab[0].target) { ui = { mode: 'targetCast', iid: undefined, casts: ab, options: ab.map(a => a.target), name: o.def.name }; syncMatch(); controls(); } else act(ab[0]); } }] });
   }
   inspect(key);
 }
@@ -1822,7 +2120,13 @@ $('resNext').onclick = () => { Snd.play('tick'); leaveMatch(); screen = 'tourney
 $('resDraft').onclick = () => { Snd.play('tick'); show('result', false); for (const id of ['hudOpp', 'hudMe', 'phase', 'actbar', 'labels']) show(id, false); clearObjs(); for (const p of piles) p.lib.visible = p.gy.visible = false; startDraft(); };
 $('resHome').onclick = () => { Snd.play('tick'); goTitle(); };
 $('phase').onclick = () => openSheet('What has happened', b => { const ol = el('ol', 'log'); for (const l of S.log.slice(-60).reverse()) ol.appendChild(el('li', null, `Turn ${l.turn}: ${l.msg}`)); b.appendChild(ol); });
-for (const [id, p, gy] of [['lbl0g', 0, 1], ['lbl1g', 1, 1]]) $(id).onclick = () => openSheet(p ? "Rival's graveyard" : 'Your graveyard', b => cardGrid(b, S.players[p].gy.map(c => c.c).reverse(), 96));
+for (const [id, p, gy] of [['lbl0g', 0, 1], ['lbl1g', 1, 1]]) $(id).onclick = () => openSheet(p ? "Rival's graveyard" : 'Your graveyard', b => {
+  const G = S.players[p].gy.slice().reverse(), can = p === ME && ui.mode === 'priority' ? ui.acts.filter(a => a.gy) : [];
+  if (can.length) b.appendChild(el('p', 'note', 'Cards with a gold outline can be cast from here with Echo. Tap one.'));
+  const gr = cardGrid(b, G.map(c => c.c), 96, (i, t, d) => { const list = can.filter(a => S.players[ME].gy.find(h => h.iid === a.iid).c === G[i].c); if (!list.length) return openZoom(d);
+    show('sheet', false); openZoom(d, { buttons: [{ label: `Cast with Echo (${d.echo})`, primary: true, fn: () => { if (list[0].target) { ui = { mode: 'targetCast', iid: undefined, casts: list, options: list.map(a => a.target), name: d.name }; syncMatch(); controls(); } else act(list[0]); } }] }); });
+  [...gr.children].forEach((t, i) => { if (can.some(a => S.players[ME].gy.find(h => h.iid === a.iid).c === G[i].c)) t.style.outline = '3px solid #e9c46a'; });
+});
 $('menuBtn').onclick = () => openSheet('Menu', b => { b.appendChild(el('p', null, screen === 'match' ? 'Leaving ends this match.' : 'Spire City')); }, [{ label: 'How to play', fn: howTo }, { label: Snd.on ? 'Sound: on' : 'Sound: off', fn: () => { Snd.on = !Snd.on; try { localStorage.setItem('spireSnd', Snd.on ? '1' : '0'); } catch (e) { } Snd.play('tick'); } }, { label: 'Quit to title', fn: goTitle }, { label: 'Close' }]);
 try { Snd.on = localStorage.getItem('spireSnd') !== '0'; } catch (e) { }
 
