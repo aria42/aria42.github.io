@@ -1655,6 +1655,42 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     rl('Scalpel Set', '1', 'c', 2.9, 'dagger', { act: A('2', true, { k: 'counters', tg: 'mine', n: 1 }) }); rl('Gene Vat', '3', 'u', 3.7, 'gear', { turn: [{ k: 'counters', tg: 'mine', n: 1 }] }); rl('Wing Graft Kit', '2', 'c', 3.1, 'bird', { act: A('3', true, tr('flying')) }); rl('Adrenal Pump', '2', 'u', 3.5, 'flame', { act: A('2', true, tr('haste', 1)) }); rl('The Master Genome', '4', 'r', 4.4, 'scroll', { turn: [tr('trample', 1)], act: A('3', true, dr(1)) }); rl('Feeding Trough', '1', 'c', 2.8, 'coin', { act: A('1', true, gn(1)) });
   }
 
+  // ----- top-ups: bring the five new sets to about 200 cards each -----
+  { const HT = f => Object.assign({ ifHit: true }, f), MX = f => Object.assign({ ifMax: true }, f), trn = n => ({ k: 'train', n, tg: 'mine' }), tr = (kw, n) => ({ k: 'trait', kw, tg: 'mine', n }), UM = (cost, ...fx) => ({ cost, fx }), SERVO = tok('Servo', 1, 1, 'gear'), SPI = tok('Spirit', 1, 1, 'wisp', ['flying'], 'Spirit'), GUEST = tok('Guest', 1, 1, 'soldier');
+    const K1 = [['vigilance'], ['flying'], ['deathtouch'], ['first strike'], ['trample']], col = i => 'WUBRG'[i];
+    _set = 'brass';
+    C5('c', 3.2, ['Switchboard Operator', 'Pressure Diver', 'Coal Thief', 'Rivet Gunner', 'Hothouse Hand'], '3*', [[2, 4], [2, 4], [3, 3], [4, 2], [3, 4]], HA, i => ({ act: AC('', true, 1, [{ k: 'tap', tg: 'oppCreature' }, sf(2), pg(2), dm(2, 'creature'), cn(1)][i]) }));
+    S5('u', 3.7, ['Blackout Order', 'Patent Dispute', 'Sabotage', 'Runaway Engine', 'Overgrow the Works'], '3*', 'sorcery', ['gavel', 'scroll', 'dagger', 'gear', 'tree'], [[ar(), chg(3)], [dr(2), chg(2)], [xx(), chg(2)], [dm(3, 'any'), asm(2)], [asm(3), chg(2)]]);
+    C5('u', 3.7, ['Brass Chaplain', 'Mercury Sprite', 'Tar Golem', 'Blast Furnace Imp', 'Clockwork Stag'], '2*', [[2, 3], [2, 1], [3, 3], [3, 1], [3, 3]], 'gear', i => ({ kw: K1[i], dies: [chg(2)] }));
+    _set = 'neon';
+    C5('c', 3.2, ['Rooftop Courier', 'Fog Slider', 'Back-Alley Fixer', 'Wire Dancer', 'Moss Runner'], '3*', [[3, 3], [2, 4], [3, 3], [4, 2], [4, 3]], 'dagger', i => ({ kw: K1[i], etb: [HT([gn(3), dr(1), pg(2), dm(2, 'any'), cn(1)][i])] }));
+    S5('c', 3.2, ['Strike at Dawn', 'Slip the Net', 'Knife Debt', 'Flashfire', 'Ambush from the Leaves'], '2*', 'instant', ['shield', 'wave', 'dagger', 'flame', 'tree'], [[tk(1, SPI), HT(gn(3))], [bo(), sf(1)], [dn(2), HT(dc())], [dm(3, 'creature'), HT(pg(2))], [pu(2, 2), HT(cn(1))]]);
+    C5('c', 3.1, ['Shrine Sweeper', 'Signal Kami', 'Debt Kami', 'Spark Kami', 'Bamboo Kami'], '2*', [[2, 2], [1, 3], [2, 2], [3, 1], [2, 3]], 'wisp', i => ({ tribe: 'Spirit', dies: [[tk(1, SPI)], [sf(2)], [pg(2)], [dm(1, 'any')], [gn(3)]][i] }));
+    C5('u', 3.7, ['Gate-Court Blade', 'Net Phantom', 'Debt Reaper', 'Red-Wire Striker', 'Grove Stalker'], '4*', [[4, 4], [3, 5], [5, 3], [5, 4], [5, 5]], 'dagger', i => ({ kw: K1[i], etb: [HT([tk(2, SPI), dr(2), xx('small'), dm(3, 'any'), cn(2)][i])] }));
+    ['The Lamplit Vigil', 'The Flooded Line', 'The Collector\'s Round', 'The Wire Fire', 'The Bamboo Spring'].forEach((n, i) => rl(n, '1' + col(i), 'c', 3.2, ['shield', 'wave', 'coin', 'flame', 'sprout'][i], { saga: [[[gn(2)], [sf(1)], [pg(1)], [dm(1, 'any')], [gn(2)]][i], [[tk(1, SPI)], [dr(1)], [dc()], [dm(1, 'any')], [cn(1)]][i], [[gn(3)], [sf(2)], [pg(2)], [dm(2, 'any')], [cn(1)]][i]] }));
+    S5('u', 3.7, ['Edict of the Gate', 'Total Recall', 'Foreclosure', 'Riot Fire', 'Stampede of Boars'], '3*', 'sorcery', ['gavel', 'scroll', 'coin', 'flame', 'beast'], [[ar(), tk(2, SPI)], [dr(3)], [xx(), dc()], [dm(4, 'any'), HT(dm(2, 'any'))], [tk(2, BEAST)]]);
+    _set = 'asc';
+    C5('c', 3.2, ['Stair Sweeper', 'Rain Counter', 'Tomb Keeper', 'Ash Raker', 'Goat Herd'], '3*', [[2, 4], [2, 4], [3, 3], [4, 2], [3, 4]], HA, i => ({ kw: K1[i], etb: [trn(1)] }));
+    S5('c', 3.2, ['Lesson of Patience', 'Lesson of Water', 'Lesson of Loss', 'Lesson of Fire', 'Lesson of Stone'], '3*', 'sorcery', ['shield', 'wave', 'skull', 'flame', 'tree'], [[trn(2), tk(1, tok('Monk', 2, 2, 'soldier'))], [trn(1), dr(2)], [trn(1), xx()], [trn(1), dm(4, 'creature')], [trn(3), gn(3)]]);
+    ['Student of the Bell', 'Student of the Tide', 'Student of the Grave', 'Student of the Forge', 'Student of the Pine'].forEach((n, i) => cr(n, '2' + col(i), 2, 2, 'c', 3.3, 'soldier', { lv: { cost: '2', max: 3, tiers: [[1, 3, 3], [3, 5, 4, K1[i]]] }, act: A('2', false, { k: 'lvl' }) }));
+    C5('u', 3.7, ['Master of the Open Hand', 'Master of Mist', 'Master of Shadows', 'Master of Embers', 'Master of Roots'], '4*', [[4, 5], [3, 5], [5, 3], [5, 4], [5, 6]], 'mage', i => ({ kw: K1[i], etb: [MX([tk(2, tok('Monk', 2, 2, 'soldier')), dr(2), xx('small'), dm(4, 'any'), cn(3)][i])] }));
+    S5('u', 3.7, ['Breath of Dawn', 'Still Water', 'Cold Resolve', 'Inner Fire', 'Mountain Stance'], '*', 'instant', ['shield', 'wave', 'skull', 'flame', 'tree'], [[trn(1), gn(3)], [trn(1), sf(2)], [trn(1), wi(1)].slice(0, 1).concat([pg(2)]), [trn(1), pu(2, 0, ['first strike'])], [trn(2)]]);
+    _set = 'mask';
+    ['Hooded Verger', 'Hooded Clerk', 'Hooded Mourner', 'Hooded Fire-Breather', 'Hooded Groom'].forEach((n, i) => cr(n, '2' + col(i), [2, 2, 3, 3, 3][i], [3, 3, 2, 2, 3][i], 'c', 3.3, 'dagger', { unmask: UM(col(i), [gn(2), sf(2), pg(2), dm(1, 'any'), ps(1, 1)][i]) }));
+    S5('c', 3.2, ['Spilled Wine', 'Loose Floorboard', 'Laced Cup', 'Spark in the Curtains', 'Bramble Gate'], '1*', 'instant', ['shield', 'wave', 'skull', 'flame', 'tree'], [[gn(4)], [tp(), sf(1)], [pg(2), dc()].slice(0, 1).concat([wi(1)]), [dm(2, 'creature')], [pu(1, 4)]], { trap: 1 });
+    ['The Stranger in White', 'The Stranger in Blue', 'The Stranger in Black', 'The Stranger in Red', 'The Stranger in Green'].forEach((n, i) => cr(n, '4' + col(i), [4, 3, 5, 5, 6][i], [5, 5, 4, 4, 5][i], 'c', 3.4, 'crown', { kw: K1[i], unmask: UM('2' + col(i), [tk(1, GUEST), dr(1), dc(), dm(2, 'any'), cn(1)][i]) }));
+    C5('c', 3.1, ['Cloakroom Attendant', 'Ice Sculptor', 'Grave Robber', 'Torch Juggler', 'Hedge Trimmer'], '1*', [[2, 2], [1, 3], [2, 1], [2, 1], [2, 2]], HA, i => ({ etb: [[gn(2)], [sf(1)], [pg(1)], [dm(1, 'any')], [gn(2)]][i] }));
+    ['Duchess of Smiles', 'Count of Whispers', 'Baron of Daggers', 'Marquis of Sparks', 'Earl of Hounds'].forEach((n, i) => cr(n, '3' + col(i), [3, 3, 4, 4, 4][i], [4, 4, 3, 3, 4][i], 'u', 3.8, 'crown', { kw: K1[i], unmask: UM('1' + col(i), [ar(), bo(), xx('small'), dm(3, 'creature'), cn(2)][i]) }));
+    S5('u', 3.7, ['Exposed at Last', 'Secret Door', 'The Last Toast', 'Bonfire of Masks', 'Unleash the Kennels'], '2*', 'sorcery', ['eye', 'wave', 'skull', 'flame', 'beast'], [[ar(), gn(3)], [dr(2), bo()].slice(0, 1).concat([sf(2)]), [xx()], [{ k: 'sweep', n: 2 }], [tk(1, BEAST), cn(1)]]);
+    C5('u', 3.6, ['Sentinel of the Stairs', 'Lurker on the Balcony', 'Shadow in the Cellar', 'Brawler in the Yard', 'Prowler in the Maze'], '2*', [[2, 4], [2, 2], [3, 2], [3, 2], [3, 3]], 'dagger', i => ({ kw: K1[i], craft: [ps(1, 1)] }));
+    _set = 'chim';
+    C5('c', 3.3, ['Stitch-Winged Dove', 'Gill-Graft Cat', 'Fang-Graft Toad', 'Spur-Graft Rooster', 'Bark-Graft Hound'], '2*', [[2, 2], [2, 2], [2, 2], [3, 1], [3, 2]], ['bird', 'beast', 'serpent', 'bird', 'beast'], i => ({ ect: [['flying'], ['hexproof'], ['deathtouch'], ['first strike'], ['reach']][i], ecp: 1 }));
+    S5('c', 3.2, ['Suture', 'Rinse the Tanks', 'Drain the Specimen', 'Cauterise', 'Fertilise'], '1*', 'sorcery', ['shield', 'wave', 'skull', 'flame', 'tree'], [[{ k: 'counters', tg: 'mine', n: 1 }, gn(3)], [dr(1), sf(2)], [dn(2)], [dm(3, 'creature')], [{ k: 'counters', tg: 'mine', n: 2 }]]);
+    C5('u', 3.7, ['Hybrid of Mercy', 'Hybrid of the Deep', 'Hybrid of Rot', 'Hybrid of Flame', 'Hybrid of Bark'], '4*', [[3, 4], [3, 4], [4, 3], [5, 3], [4, 5]], 'beast', i => ({ tribe: 'Beastfolk', evolve: true, ecp: 1, ect: [K1[i][0]] }));
+    S5('u', 3.7, ['Transplant', 'Wing Harvest', 'Venom Harvest', 'Rage Graft', 'Titan Graft'], '2*', 'instant', ['shield', 'bird', 'serpent', 'flame', 'beast'], [[tr('lifelink', 2)], [tr('flying', 1), dr(1)].slice(0, 1), [tr('deathtouch', 1)], [tr('haste', 2)], [tr('trample', 3)]]);
+    C5('c', 3.1, ['Kennel Runt', 'Tank Fry', 'Gutter Grub', 'Ash Cub', 'Root Pup'], '*', [[1, 1], [1, 1], [1, 1], [1, 1], [1, 1]], 'beast', i => ({ ecp: 1, evolve: true }));
+  }
+
   // ---------- flavour text (shown when there is room in the text box) ----------
   const FLV = (set, o) => { for (const n of Object.keys(o)) { const d = Object.values(CARDS).find(c => c.set === set && c.name === n); if (d) d.flavor = o[n]; } };
   FLV('hollow', {
@@ -2989,6 +3025,31 @@ const Art = (() => {
       g.strokeStyle = `rgba(${Math.min(255, D[k] * j) | 0},${Math.min(255, D[k + 1] * j) | 0},${Math.min(255, D[k + 2] * j) | 0},${a})`; g.lineWidth = L * (0.26 + rnd() * 0.22); g.beginPath(); g.moveTo(x + px - dx, y + py - dy); g.lineTo(x + px + dx, y + py + dy); g.stroke(); }
     g.restore();
   }
+  // Sculpted-relief figures (relief.js + relief-*.js): the figure type, kind, item, crown, pose flags, size and position decided by drawFigure
+  // become a Relief spec. Returns false when the type is not registered or fails, so the flat FIG drawing below takes over.
+  let scratch2 = null;
+  function reliefFigure(RL, g, c, d, x, y, w, h, rnd, sun, q) {
+    const { key, kind, v, fly, close, cx, gy, sc } = q, kw = d.kw || [], nm = d.name.toLowerCase(), seed = Math.floor(rnd() * 2147483646);
+    let item = v.item, off = null;
+    if (key === 'human') { if (kind === 'herald') item = 'banner'; else if (kind === 'royal') item = 'sceptre'; else if (kind === 'villager' && item === 'spear') item = 'fork'; else if (item === 'none' && (kind === 'noble' || kind === 'explorer')) item = null;
+      if (d.art === 'scroll') off = /clerk|scribe|archiv|librar/.test(nm) ? 'book' : 'scroll'; if (d.art === 'shield') off = 'shield'; if (d.art === 'gavel') item = 'club'; }
+    const fem = /countess|queen|lady|matron|mother|sister|witch|maiden|duchess|baroness|priestess|huntress|widow|bride|daughter|empress|princess|seamstress|abbess|\bnun\b|girl|woman|wife|aunt|granny|crone|dame|mistress/.test(nm) ? true : /\bking\b|lord|baron|\bcount\b|duke|father|brother|monk|constable|farmer|\bsir\b|prince\b|emperor|\bman\b|\bson\b|uncle|husband|boy|master|friar|abbot/.test(nm) ? false : undefined;
+    const k0 = (d.rar === 'r' ? 0.92 : 0.84) * q.F0.sc * (d.token ? 0.9 : 1) * 1.24;
+    const spec = { type: key, kind, seed, colors: d.colors || [], item, off, crown: !!v.crown, grim: !!v.grim, flying: fly, haste: kw.includes('haste'), noface: !!d.mimic, cool: !!v.cool, fem, fx: cx / w, scale: k0, close };
+    if (!close) spec.fy = gy / h;
+    const wm = sun.warm.split(',').map(n => +n / 255), lx = Math.max(-1, Math.min(1, (sun.x - cx) / (w * 0.4)));
+    const o = { light: { x: (Math.abs(lx) < 0.3 ? (lx < 0 ? -0.3 : 0.3) : lx) * 0.8, y: -0.72 }, key: [0.56 + wm[0] * 0.56, 0.515 + wm[1] * 0.56, 0.45 + wm[2] * 0.56] };
+    if (!RL.draw(c, spec, 0, 0, w, h, o)) return false;
+    if (!scratch2) scratch2 = document.createElement('canvas'); if (scratch2.width !== scratch.width || scratch2.height !== scratch.height) { scratch2.width = scratch.width; scratch2.height = scratch.height; }
+    const c2 = scratch2.getContext('2d'), wipe = () => { c2.setTransform(1, 0, 0, 1, 0, 0); c2.globalCompositeOperation = 'source-over'; c2.clearRect(0, 0, scratch2.width, scratch2.height); }, mono = col => { c2.globalCompositeOperation = 'source-in'; c2.fillStyle = col; c2.fillRect(0, 0, scratch2.width, scratch2.height); c2.globalCompositeOperation = 'source-over'; };
+    if (d.lord) { wipe(); if (RL.draw(c2, Object.assign({}, spec, { seed: seed + 7, crown: false, flying: false, haste: false, close: false, fx: 0.5, fy: 0.95, scale: k0 * 0.64 }), 0, 0, w, h, Object.assign({ shadow: false }, o))) { mono('rgba(24,16,32,.62)'); for (const [dx, k] of [[-0.3, 0.97], [0.3, 1.03], [-0.16, 0.78]]) g.drawImage(scratch2, x + cx + w * dx - w * 0.5 * k, y + gy - h * 0.95 * k, w * k, h * k); } }
+    if (d.mimic) for (const dx of [-11, 11]) { wipe(); c2.drawImage(scratch, 0, 0); mono(dx < 0 ? 'rgba(190,160,255,.33)' : 'rgba(110,220,210,.3)'); g.drawImage(scratch2, x + dx * sc, y); }
+    // the figure is already lit; only a little ground bounce ties it to the scene
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 0.55; const gb = Math.min(gy, h), bg = c.createLinearGradient(0, gb - 30 * sc, 0, gb); bg.addColorStop(0, 'rgba(0,0,0,0)'); bg.addColorStop(1, sun.ground); c.fillStyle = bg; c.fillRect(0, 0, w, h); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    if (kw.includes('haste')) { g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = h * 0.012; g.lineCap = 'round'; for (let i = 0; i < 4; i++) { const ly = y + h * (0.4 + i * 0.12), lx0 = x + cx - (40 + i % 2 * 10) * sc; g.beginPath(); g.moveTo(lx0, ly); g.lineTo(lx0 - (26 + rnd() * 20) * sc, ly); g.stroke(); } }
+    g.save(); g.shadowColor = 'rgba(12,6,24,.5)'; g.shadowBlur = Math.max(1, h * 0.02); g.drawImage(scratch, x, y); g.restore();
+    return true;
+  }
   let scratch = null;
   function drawFigure(g, d, x, y, w, h, rnd, sun, opt) {
     const TK = { Hob: 'hob', Warden: 'warden', Tidefolk: 'tide', Emberkin: 'ember', Stonekin: 'giant', Beastfolk: 'beast' }, HT = { Human: 0, Spirit: 'spirit', Risen: 'risen', Noble: 'noble', Company: 'explorer' }, royal = d.art === 'crown';
@@ -3016,6 +3077,8 @@ const Art = (() => {
     const sc = h * (close ? 1.3 : d.rar === 'r' ? 0.92 : 0.84) / 112 * F0.sc * (d.token ? 0.9 : 1), cx = opt && opt.fx ? (rnd(), w * opt.fx) : w * (0.5 + (rnd() - 0.5) * (close ? 0.22 : 0.12)), gy = close ? Math.max(h * 0.98, h * 0.1 + 104 * sc * by) : h * (fly ? 0.8 : 0.95), lean = (rnd() - 0.5) * 0.12 + (kw.includes('haste') ? 0.12 : 0);
     if (!scratch) scratch = document.createElement('canvas'); if (scratch.width !== Math.ceil(w) || scratch.height !== Math.ceil(h)) { scratch.width = Math.ceil(w); scratch.height = Math.ceil(h); }
     const c = scratch.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, scratch.width, scratch.height);
+    const RL = typeof window !== 'undefined' && window.Relief;
+    if (RL && RL.types && RL.types[key]) { if (reliefFigure(RL, g, c, d, x, y, w, h, rnd, sun, { key, kind, v, fly, close, cx, gy, sc, F0 })) return true; c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.clearRect(0, 0, scratch.width, scratch.height); }
     const place = (px, k, a) => { c.setTransform(sc * k * bx, 0, 0, sc * k * by, px, gy); c.rotate(a); };
     if (d.lord) for (const [dx, k] of [[-0.3, 0.62], [0.3, 0.66], [-0.16, 0.5]]) { place(cx + w * dx, k, 0); FIG[key](c, { mono: 'rgba(24,16,32,.62)', ol: '#000' }, { hat: 0, item: 'none' }); }
     if (d.mimic) for (const dx of [-11, 11]) { place(cx + dx * sc, 1, lean); FIG[key](c, { mono: dx < 0 ? 'rgba(190,160,255,.33)' : 'rgba(110,220,210,.3)', ol: '#000' }, { hat: v.hat, item: 'none' }); }
