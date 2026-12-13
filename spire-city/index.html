@@ -568,12 +568,90 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   cr('Ruin Guardian', '5', 4, 5, 'u', 3, 'gear', { landfall: [{ k: 'pumpSelf', p: 2, t: 0 }] });
   lands5([['GW', 'Sunlit Camp'], ['WU', 'Sky Ruin'], ['UB', 'Drowned Road'], ['BR', 'Bandit Pass'], ['RG', 'Wild Trail']]);
 
+  // ================= Hollowmere, second half (doubles the set) =================
+  _set = 'hollow';
+  ct('Thimble Knight', 'W', 1, 1, 'c', 2.8, 'hob', 'Hob', { kw: ['first strike'] });
+  ct('Hob Piper', '1W', 1, 2, 'u', 3.5, 'hob', 'Hob', { etb: [{ k: 'token', n: 1, tok: HOBT, ifKin: true }] });
+  ct('Larder Guard', '2W', 2, 3, 'c', 3.1, 'hob', 'Hob', { kin: { p: 0, t: 0, kw: ['vigilance', 'lifelink'] } });
+  ct('Hillside Mason', '2W', 2, 4, 'c', 3, 'giant', 'Stonekin');
+  ct('Cairn Keeper', '3W', 3, 3, 'u', 3.6, 'giant', 'Stonekin', { act: A('1W', true, { k: 'pump', tg: 'creature', p: 1, t: 2 }) });
+  ct('Sunward Mimic', '3W', 2, 3, 'u', 3.5, 'mimic', 'Mimic', { kw: ['flying'] });
+  ct('Hob Chaplain', '1W', 2, 1, 'u', 3.4, 'hob', 'Hob', { etb: [{ k: 'gain', per: 'Hob' }] });
+  ct('Elder of the High Seat', '4WW', 5, 6, 'r', 4.7, 'giant', 'Stonekin', { kw: ['vigilance'], etb: [{ k: 'wager', win: [{ k: 'token', n: 1, tok: GIANT }] }] });
+  sp('Lantern Vigil', '1W', 'instant', 'c', 2.8, 'shield', [{ k: 'pump', tg: 'creature', p: 1, t: 3 }, { k: 'gain', n: 2 }]);
+  sp('Call the Burrow', '3W', 'sorcery', 'u', 3.6, 'banner', [{ k: 'token', n: 3, tok: HOBT }]);
+  sp('Judgment of the Moot', '2W', 'sorcery', 'u', 3.4, 'gavel', [{ k: 'destroy', tg: 'creature', cond: 'tapped' }]);
+  ct('Mayfly Rider', 'U', 1, 1, 'c', 2.8, 'tide', 'Tidefolk', { kw: ['flying'] });
+  ct('Tally Clerk', '1U', 1, 2, 'u', 3.5, 'tide', 'Tidefolk', { act: A('1', true, { k: 'tap', tg: 'creature' }) });
+  ct('Weir Warden', '2U', 1, 4, 'c', 2.9, 'tide', 'Tidefolk', { kin: { p: 1, t: 0 } });
+  ct('Steam Sprite', '1U', 2, 1, 'c', 3.1, 'ember', 'Emberkin', { kw: ['flying'] });
+  ct('Fogbound Wanderer', '3U', 3, 3, 'c', 3.2, 'ember', 'Emberkin', { etb: [{ k: 'wager', win: [{ k: 'draw', n: 1 }] }] });
+  ct('Mirrorpool Mimic', '1U', 1, 1, 'u', 3.3, 'mimic', 'Mimic', { etb: [{ k: 'draw', n: 1, ifKin: true }] });
+  ct('Current Shaper', '2UU', 2, 4, 'r', 4.6, 'tide', 'Tidefolk', { act: A('1U', true, { k: 'bounce', tg: 'creature' }) });
+  cr('Glimmer Wisp', '4U', 3, 3, 'u', 3.5, 'wisp', { kw: ['flying'], fleet: '1U', etb: [{ k: 'bounce', tg: 'creature' }] });
+  sp('Ebb', 'U', 'instant', 'c', 2.7, 'wave', [{ k: 'tap', tg: 'creature' }, { k: 'draw', n: 1 }]);
+  sp('Tidal Census', '2U', 'sorcery', 'u', 3.5, 'scroll', [{ k: 'draw', n: 1 }, { k: 'draw', per: 'Tidefolk' }]);
+  sp('Quench', '2U', 'instant', 'c', 3, 'wave', [{ k: 'counter', tg: 'spell' }]);
+  ct('Gutter Hob', '1B', 2, 1, 'c', 3.1, 'hob', 'Hob', { kin: { p: 0, t: 0, kw: ['deathtouch'] } });
+  ct('Hob Rat-Catcher', '2B', 2, 2, 'u', 3.6, 'hob', 'Hob', { act: A('B', true, { k: 'ping', n: 1 }) });
+  ct('Pall Bearer', '3B', 3, 3, 'c', 3.2, 'hob', 'Hob', { dies: [{ k: 'drain', n: 1 }] });
+  ct('Thorn Whisperer', 'B', 1, 1, 'c', 2.8, 'warden', 'Warden', { dies: [{ k: 'gain', n: 2 }] });
+  ct('Mire Stalker', '2B', 3, 2, 'c', 3.1, 'warden', 'Warden', { kin: { p: 0, t: 1, kw: ['lifelink'] } });
+  ct('Venom Tender', '3B', 2, 4, 'u', 3.6, 'warden', 'Warden', { kw: ['deathtouch'], act: A('2B', false, { k: 'grow', n: 1 }) });
+  ct('Hollow King', '4BB', 5, 5, 'r', 4.8, 'crown', 'Hob', { etb: [{ k: 'destroy', tg: 'oppCreature' }] });
+  ct('Night Mimic', '1B', 2, 1, 'c', 3, 'mimic', 'Mimic', { kw: ['lifelink'] });
+  sp('Hob Trickery', 'B', 'instant', 'c', 2.7, 'dagger', [{ k: 'pump', tg: 'creature', p: 2, t: 1, kw: ['deathtouch'] }]);
+  sp('Cull the Weak', '2B', 'sorcery', 'c', 3.3, 'skull', [{ k: 'destroy', tg: 'creature', cond: 'small' }, { k: 'gain', n: 2 }]);
+  sp('Dirge of the Hollow', '2BB', 'sorcery', 'u', 3.6, 'skull', [{ k: 'drain', per: 'Hob' }, { k: 'discard' }]);
+  ct('Spark Tender', '1R', 1, 2, 'u', 3.7, 'ember', 'Emberkin', { act: A('R', true, { k: 'dmg', n: 1, tg: 'any' }) });
+  ct('Ash Strider', '2R', 3, 1, 'c', 3, 'ember', 'Emberkin', { kw: ['haste'] });
+  ct('Forge Wanderer', '3R', 3, 3, 'c', 3.3, 'ember', 'Emberkin', { kin: { p: 1, t: 1 } });
+  ct('Scree Giant', '4R', 4, 5, 'c', 3.2, 'giant', 'Stonekin');
+  ct('Boulder Roller', '2R', 2, 3, 'c', 3.1, 'giant', 'Stonekin', { act: A('2R', false, { k: 'pumpSelf', p: 2, t: 0, kw: ['trample'] }) });
+  ct('Avalanche Elder', '5R', 6, 6, 'u', 3.8, 'giant', 'Stonekin', { etb: [{ k: 'wager', win: [{ k: 'sweepOpp', n: 1 }] }] });
+  ct('Blaze Mimic', '1R', 2, 1, 'c', 3, 'mimic', 'Mimic', { kw: ['haste'] });
+  ct('Heart of the Forge', '3RR', 4, 4, 'r', 4.8, 'ember', 'Emberkin', { kw: ['haste'], etb: [{ k: 'dmg', per: 'Emberkin', tg: 'any' }], act: A('R', false, { k: 'pumpSelf', p: 1, t: 0 }) });
+  cr('Cinderwisp', '2R', 2, 2, 'c', 3.2, 'wisp', { fleet: 'R', etb: [{ k: 'dmg', n: 1, tg: 'any' }] });
+  sp('Kindle', '1R', 'instant', 'c', 3.4, 'bolt', [{ k: 'dmg', n: 3, tg: 'creature' }]);
+  sp('Mountain\'s Wager', '3R', 'sorcery', 'u', 3.6, 'coin', [{ k: 'dmg', n: 3, tg: 'any' }, { k: 'wager', win: [{ k: 'dmg', n: 3, tg: 'any' }] }]);
+  ct('Glade Runner', '1G', 2, 1, 'c', 3, 'warden', 'Warden', { kin: { p: 1, t: 1 } });
+  ct('Snare Setter', '2G', 2, 2, 'u', 3.6, 'warden', 'Warden', { kw: ['reach'], kin: { p: 1, t: 1 } });
+  ct('Elder Bowyer', '3G', 3, 3, 'u', 3.7, 'warden', 'Warden', { act: A('1G', true, { k: 'dmg', n: 2, tg: 'flyer' }) });
+  ct('Reed Shepherd', 'G', 1, 2, 'c', 2.8, 'tide', 'Tidefolk');
+  ct('Lily Gardener', '2G', 2, 3, 'c', 3.1, 'tide', 'Tidefolk', { etb: [{ k: 'gain', per: 'Tidefolk' }] });
+  ct('Deepwell Sage', '3G', 2, 4, 'u', 3.6, 'tide', 'Tidefolk', { act: A('2', true, { k: 'counters', tg: 'mine', n: 1 }) });
+  ct('Mosswood Mimic', '1G', 2, 2, 'c', 3.2, 'mimic', 'Mimic');
+  ct('Voice of the Old Wold', '3GG', 5, 5, 'r', 4.8, 'warden', 'Warden', { kw: ['reach', 'trample'], etb: [{ k: 'token', n: 2, tok: WARDT }] });
+  cr('Thornback Boar', '3G', 4, 3, 'c', 3.2, 'beast', { kw: ['trample'] });
+  sp('Kinship Feast', '2G', 'sorcery', 'u', 3.4, 'sprout', [{ k: 'counters', tg: 'mine', n: 2 }, { k: 'gain', n: 3 }]);
+  sp('Wager of Seasons', '1G', 'sorcery', 'c', 2.8, 'coin', [{ k: 'gain', n: 3 }, { k: 'wager', win: [{ k: 'draw', n: 1 }] }]);
+  ct('Moot Speaker', '1WB', 2, 2, 'u', 4, 'hob', 'Hob', { act: A('2', true, { k: 'token', n: 1, tok: HOBT }) });
+  sp('Hollow Bargain', 'WB', 'instant', 'u', 3.8, 'dagger', [{ k: 'destroy', tg: 'creature', cond: 'small' }, { k: 'gain', n: 2 }]);
+  ct('Twin Hobs', 'WB', 2, 2, 'c', 3.5, 'hob', 'Hob', { kin: { p: 1, t: 0 }, dies: [{ k: 'token', n: 1, tok: HOBT }] });
+  ct('Graftwood Archer', 'BG', 2, 3, 'u', 3.9, 'warden', 'Warden', { kw: ['reach', 'deathtouch'] });
+  ct('Wold Reclaimer', '2BG', 3, 3, 'u', 3.9, 'warden', 'Warden', { etb: [{ k: 'regrow' }], kin: { p: 1, t: 1 } });
+  sp('Thornfall', 'BG', 'sorcery', 'c', 3.5, 'dagger', [{ k: 'dmg', n: 2, tg: 'creature' }, { k: 'token', n: 1, tok: WARDT }]);
+  ct('Marsh Diplomat', 'GU', 1, 3, 'c', 3.5, 'tide', 'Tidefolk', { etb: [{ k: 'draw', n: 1, ifKin: true }] });
+  ct('Floodplain Elder', '2GU', 3, 3, 'u', 3.9, 'tide', 'Tidefolk', { act: A('2', true, { k: 'draw', n: 1 }) });
+  sp('Tidefolk Market', '1GU', 'sorcery', 'u', 3.8, 'scroll', [{ k: 'token', n: 2, tok: TIDET }, { k: 'draw', n: 1 }]);
+  ct('Vapor Dancer', 'UR', 2, 1, 'c', 3.5, 'ember', 'Emberkin', { kw: ['flying', 'haste'] });
+  ct('Kiln Oracle', '1UR', 2, 3, 'u', 3.9, 'ember', 'Emberkin', { etb: [{ k: 'draw', n: 1 }, { k: 'wager', win: [{ k: 'dmg', n: 2, tg: 'any' }] }] });
+  sp('Steamburst', '1UR', 'instant', 'c', 3.5, 'bolt', [{ k: 'dmg', n: 2, tg: 'creature' }, { k: 'draw', n: 1 }]);
+  ct('Causeway Sentinel', 'RW', 2, 3, 'c', 3.5, 'giant', 'Stonekin', { kw: ['first strike'] });
+  ct('Thunder Herald', '3RW', 5, 4, 'u', 4, 'giant', 'Stonekin', { kw: ['vigilance'], etb: [{ k: 'wager', win: [{ k: 'dmg', n: 3, tg: 'any' }] }] });
+  sp('Rockfall Verdict', '1RW', 'instant', 'u', 3.8, 'rock', [{ k: 'dmg', n: 4, tg: 'creature' }]);
+  ct('Patchwork Mimic', '2', 1, 2, 'c', 2.5, 'mimic', 'Mimic');
+  ct('Mirror-Mask Mimic', '4', 3, 3, 'c', 2.7, 'mimic', 'Mimic');
+  cr('Standing Stone', '3', 0, 5, 'c', 2.3, 'rock', { act: A('2', true, { k: 'gain', n: 2 }) });
+  cr('Wicker Colossus', '6', 6, 6, 'u', 3, 'tree');
+  ct('The First Mimic', '5', 4, 4, 'r', 4.4, 'mimic', 'Mimic', { etb: [{ k: 'draw', n: 1, ifKin: true }, { k: 'grow', n: 1, ifKin: true }] });
+
   const SETS = {
     spire: { key: 'spire', name: 'Guilds of the Spire', tag: 'Five guilds of a great city', groupWord: 'The five guilds',
       groups: Object.keys(GUILDS).map(k => ({ name: GUILDS[k].name, colors: k, text: GUILDS[k].hint })), mechs: Object.keys(GUILDS).map(k => [GUILDS[k].mech, GUILDS[k].hint]) },
     hollow: { key: 'hollow', name: 'Hollowmere', tag: 'Five tribes of a storybook countryside', groupWord: 'The five tribes',
       groups: Object.keys(TRIBES).map(k => ({ name: TRIBES[k].plural, colors: TRIBES[k].colors, text: TRIBES[k].blurb })),
-      mechs: [['Tribes', 'Most creatures belong to a tribe. Lords strengthen the rest of their tribe, and some cards count how many of a tribe you control.'], ['Kin', MECH.kin], ['Mimic', MECH.mimic], ['Wager', MECH.wager], ['Fleeting', MECH.fleet]] },
+      mechs: [['Tribes', 'Most creatures belong to a tribe. Lords strengthen the rest of their tribe, and some cards count how many of a tribe you control.'], ['Kin', MECH.kin], ['Mimic', MECH.mimic], ['Wager', MECH.wager], ['Fleeting', MECH.fleet], ['Abilities', MECH.act]] },
     eclipse: { key: 'eclipse', name: 'Hollowmere Eclipsed', tag: 'The same tribes after the sun goes out', groupWord: 'The five tribes',
       groups: [['Hobs', 'WB', 'Swarm and come back. Unquiet bodies and tokens.'], ['Wardens', 'BG', 'Wilt and deathtouch: every scratch is permanent.'], ['Tidefolk', 'GU', 'Card advantage from abilities.'], ['Emberkin', 'UR', 'Fast, hasty, and hard to keep down.'], ['Stonekin', 'RW', 'Huge, with mana-hungry abilities.']].map(g => ({ name: g[0], colors: g[1], text: g[2] })),
       mechs: [['Wilt', MECH.wilt], ['Unquiet', MECH.unquiet], ['Abilities', MECH.act], ['Kin', MECH.kin], ['Mimic', MECH.mimic]] },
@@ -1452,7 +1530,9 @@ const Art = (() => {
     }
     if (!city) { g.fillStyle = k1 === 'B' ? '#c9f5a0' : '#fffbe0'; for (let i = 0; i < 14; i++) { g.globalAlpha = 0.25 + rnd() * 0.5; g.beginPath(); g.arc(x + rnd() * w, y + h * (0.35 + rnd() * 0.6), h * (0.006 + rnd() * 0.008), 0, 7); g.fill(); } g.globalAlpha = 1; }
     if (dusk) { g.fillStyle = setk === 'eclipse' ? 'rgba(38,16,70,.4)' : 'rgba(20,28,40,.42)'; g.fillRect(x, y, w, h); if (setk === 'grave') { g.fillStyle = 'rgba(220,230,240,.16)'; for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(x + rnd() * w, y + h * (0.6 + rnd() * 0.3), w * 0.3, h * 0.05, 0, 0, 7); g.fill(); } } }
+    const SUN = { x: sx - x, y: sy - y, warm: k0 === 'B' || dusk ? '200,215,255' : k0 === 'R' ? '255,200,130' : '255,244,200', ground: dusk ? 'rgba(30,20,60,.35)' : k1 === 'G' ? 'rgba(40,90,40,.28)' : k1 === 'R' ? 'rgba(120,40,10,.28)' : k1 === 'U' ? 'rgba(20,70,110,.28)' : 'rgba(60,50,20,.25)' };
     const vg = g.createRadialGradient(x + w / 2, y + h * 0.5, h * 0.35, x + w / 2, y + h * 0.5, w * 0.72); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); g.fillStyle = vg; g.fillRect(x, y, w, h);
+    return SUN;
   }
   function drawGlyph(g, key, ox, oy, s, light, mid, acc, shade) {
     const ops = GL[key] || GL.gear;
@@ -1470,15 +1550,142 @@ const Art = (() => {
       g.restore();
     }
   }
+
+  // ---------- built characters (Hollowmere tribes): drawn from parts, lit from the scene's sun ----------
+  const ci = (c, x, y, r) => { c.moveTo(x + r, y); c.arc(x, y, r, 0, 7); };
+  function shp(c, P, f1, f2, build, lw) { c.beginPath(); build(c); if (P.mono) { c.fillStyle = P.mono; c.fill(); return; } const gr = c.createLinearGradient(-30, -100, 30, 0); gr.addColorStop(0, f1); gr.addColorStop(1, f2); c.fillStyle = gr; c.fill(); c.lineWidth = lw || 2.2; c.lineJoin = c.lineCap = 'round'; c.strokeStyle = P.ol; c.stroke(); }
+  const ln = (c, P, w, col, build) => { if (P.mono) return; c.beginPath(); build(c); c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = col || P.ol; c.stroke(); };
+  function item(c, P, kind, hx, hy) {
+    if (kind === 'lantern') { ln(c, P, 2.6, '#5a3a1e', c => { c.moveTo(hx, hy + 6); c.lineTo(hx + 7, hy - 40); c.lineTo(hx + 15, hy - 38); }); if (!P.mono) { const gl = c.createRadialGradient(hx + 15, hy - 28, 1, hx + 15, hy - 28, 26); gl.addColorStop(0, 'rgba(255,230,140,.85)'); gl.addColorStop(1, 'rgba(255,230,140,0)'); c.fillStyle = gl; c.fillRect(hx - 14, hy - 56, 58, 58); } shp(c, P, '#fff3b0', '#f2b63a', c => { c.rect(hx + 10, hy - 36, 10, 13); }, 1.8); }
+    else if (kind === 'dagger') { shp(c, P, '#f4f6fa', '#9aa6b5', c => { c.moveTo(hx - 2.500, hy - 3); c.lineTo(hx, hy - 28); c.lineTo(hx + 2.500, hy - 3); c.closePath(); }, 1.6); ln(c, P, 3, '#5a3a1e', c => { c.moveTo(hx - 5, hy - 3); c.lineTo(hx + 5, hy - 3); }); }
+    else if (kind === 'staff') { ln(c, P, 3.4, P.ol, c => { c.moveTo(hx, hy + 26); c.lineTo(hx, hy - 50); }); ln(c, P, 2, '#8a5a2e', c => { c.moveTo(hx, hy + 26); c.lineTo(hx, hy - 50); }); shp(c, P, '#fff0f6', '#ff9fb5', c => ci(c, hx, hy - 55, 7), 1.8); ln(c, P, 1.4, P.ol, c => { c.arc(hx, hy - 55, 3.500, 0, 4.5); }); }
+    else if (kind === 'club') { shp(c, P, '#a8743c', '#5e3b18', c => { c.moveTo(hx - 3, hy + 4); c.lineTo(hx + 8, hy - 44); c.quadraticCurveTo(hx + 22, hy - 60, hx + 28, hy - 44); c.quadraticCurveTo(hx + 26, hy - 30, hx + 14, hy - 26); c.lineTo(hx + 4, hy + 6); c.closePath(); }); }
+    else if (kind === 'bow') { ln(c, P, 4.6, P.ol, c => { c.moveTo(hx + 2, hy - 46); c.quadraticCurveTo(hx + 22, hy, hx + 2, hy + 34); }); ln(c, P, 2.6, '#b9853f', c => { c.moveTo(hx + 2, hy - 46); c.quadraticCurveTo(hx + 22, hy, hx + 2, hy + 34); }); ln(c, P, 1, '#f4efe0', c => { c.moveTo(hx + 2, hy - 46); c.lineTo(hx + 2, hy + 34); }); }
+    else if (kind === 'spear') { ln(c, P, 3.4, P.ol, c => { c.moveTo(hx, hy + 44); c.lineTo(hx, hy - 52); }); ln(c, P, 1.8, '#9a6a35', c => { c.moveTo(hx, hy + 44); c.lineTo(hx, hy - 52); }); shp(c, P, '#f4f6fa', '#9aa6b5', c => { c.moveTo(hx - 4.500, hy - 50); c.lineTo(hx, hy - 68); c.lineTo(hx + 4.500, hy - 50); c.closePath(); }, 1.6); }
+    else if (kind === 'torch') { ln(c, P, 3.6, P.ol, c => { c.moveTo(hx, hy + 8); c.lineTo(hx + 4, hy - 24); }); if (!P.mono) { const gl = c.createRadialGradient(hx + 5, hy - 34, 1, hx + 5, hy - 34, 24); gl.addColorStop(0, 'rgba(255,190,80,.8)'); gl.addColorStop(1, 'rgba(255,190,80,0)'); c.fillStyle = gl; c.fillRect(hx - 22, hy - 60, 54, 54); } shp(c, P, '#fff3a0', '#ff7a1f', c => { c.moveTo(hx - 2, hy - 24); c.quadraticCurveTo(hx - 8, hy - 36, hx + 4, hy - 48); c.quadraticCurveTo(hx + 14, hy - 36, hx + 9, hy - 24); c.closePath(); }, 1.6); }
+    else if (kind === 'boulder') { shp(c, P, '#c9c2b5', '#7d766b', c => { c.moveTo(hx - 16, hy - 6); c.lineTo(hx - 12, hy - 24); c.lineTo(hx + 4, hy - 30); c.lineTo(hx + 18, hy - 20); c.lineTo(hx + 16, hy - 4); c.lineTo(hx, hy + 2); c.closePath(); }); }
+  }
+  const crown = (c, P, y, w) => shp(c, P, '#fff2a8', '#e0a528', c => { c.moveTo(-w, y); c.lineTo(-w, y - 9); c.lineTo(-w / 2, y - 4); c.lineTo(0, y - 12); c.lineTo(w / 2, y - 4); c.lineTo(w, y - 9); c.lineTo(w, y); c.closePath(); }, 1.8);
+  const FIG = {
+    hob(c, P, v) {
+      if (v.item === 'sack') shp(c, P, '#b08a55', '#6e5230', c => ci(c, -18, -34, 13));
+      shp(c, P, '#4a3526', '#2a1c12', c => { c.ellipse(-8, -2, 7.500, 3.800, 0, 0, 7); c.moveTo(15, -2); c.ellipse(8, -2, 7.500, 3.800, 0, 0, 7); });
+      shp(c, P, P.c1, P.c2, c => { c.moveTo(-19, -3); c.quadraticCurveTo(-26, -26, -12, -41); c.lineTo(12, -41); c.quadraticCurveTo(26, -26, 19, -3); c.quadraticCurveTo(0, 3, -19, -3); });
+      ln(c, P, 2.4, '#e9c46a', c => { c.moveTo(-21, -17); c.quadraticCurveTo(0, -12, 21, -17); }); ln(c, P, 1.2, P.ol, c => { c.moveTo(0, -40); c.lineTo(0, -16); });
+      shp(c, P, P.s1, P.s2, c => { c.moveTo(-12, -49); c.lineTo(-31, -61); c.lineTo(-13, -59); c.closePath(); c.moveTo(12, -49); c.lineTo(31, -61); c.lineTo(13, -59); c.closePath(); });
+      shp(c, P, P.s1, P.s2, c => ci(c, 0, -52, 15));
+      if (!P.mono && !P.noface) { c.fillStyle = P.ol; c.beginPath(); ci(c, -6, -54, 2.200); ci(c, 6, -54, 2.200); c.fill(); c.fillStyle = '#fff'; c.beginPath(); ci(c, -6.700, -54.800, 0.700); ci(c, 5.300, -54.800, 0.700); c.fill(); c.fillStyle = P.s2; c.beginPath(); ci(c, 0, -48.500, 3.400); c.fill(); ln(c, P, 1.3, P.ol, c => { c.moveTo(-5, -42.500); c.quadraticCurveTo(0, -39, 5, -42.500); }); }
+      if (v.crown) crown(c, P, -64, 11);
+      else if (v.hat === 0) { shp(c, P, P.h1, P.h2, c => { c.moveTo(-17, -60); c.quadraticCurveTo(0, -68, 17, -60); c.lineTo(7, -88); c.quadraticCurveTo(11, -100, 20, -93); c.quadraticCurveTo(8, -108, -3, -91); c.closePath(); }); ln(c, P, 2.2, '#e9c46a', c => { c.moveTo(-15, -63); c.quadraticCurveTo(0, -70, 15, -63); }); }
+      else if (v.hat === 1) { shp(c, P, P.h1, P.h2, c => { c.moveTo(-22, -61); c.quadraticCurveTo(0, -70, 22, -61); c.quadraticCurveTo(0, -66, -22, -61); c.moveTo(-14, -63); c.quadraticCurveTo(-12, -80, 0, -80); c.quadraticCurveTo(12, -80, 14, -63); c.closePath(); }); }
+      else shp(c, P, P.h1, P.h2, c => { c.moveTo(-16, -56); c.quadraticCurveTo(-20, -74, 0, -76); c.quadraticCurveTo(20, -74, 16, -56); c.quadraticCurveTo(12, -66, 0, -66); c.quadraticCurveTo(-12, -66, -16, -56); });
+      shp(c, P, P.s1, P.s2, c => { ci(c, 23, -26, 4.800); ci(c, -23, -26, 4.800); }, 1.8);
+      item(c, P, v.item, 23, -26);
+    },
+    warden(c, P, v) {
+      shp(c, P, P.c1, P.c2, c => { c.moveTo(-15, 0); c.lineTo(-22, -58); c.quadraticCurveTo(0, -70, 22, -58); c.lineTo(15, 0); c.quadraticCurveTo(0, 5, -15, 0); });
+      ln(c, P, 1.4, P.ol, c => { c.moveTo(-4, -58); c.lineTo(-7, -2); c.moveTo(5, -58); c.lineTo(8, -2); }); ln(c, P, 2.6, '#8a5a2e', c => { c.moveTo(-18, -34); c.lineTo(18, -30); });
+      if (v.crown) ln(c, P, 3, '#e9dcb5', c => { c.moveTo(-7, -94); c.quadraticCurveTo(-16, -104, -22, -118); c.moveTo(-13, -104); c.lineTo(-24, -104); c.moveTo(7, -94); c.quadraticCurveTo(16, -104, 22, -118); c.moveTo(13, -104); c.lineTo(24, -104); });
+      shp(c, P, P.h1, P.h2, c => { c.moveTo(-15, -60); c.quadraticCurveTo(-20, -93, 0, -100); c.quadraticCurveTo(20, -93, 15, -60); c.quadraticCurveTo(0, -53, -15, -60); });
+      shp(c, P, P.s1, P.s2, c => { c.ellipse(0, -76, 8.500, 10.500, 0, 0, 7); }, 1.8);
+      if (!P.mono && !P.noface) { c.fillStyle = '#f4ffb8'; c.beginPath(); c.ellipse(-3.600, -77, 2.200, 1.300, -0.2, 0, 7); c.fill(); c.beginPath(); c.ellipse(3.600, -77, 2.200, 1.300, 0.2, 0, 7); c.fill(); ln(c, P, 1.1, P.ol, c => { c.moveTo(-2.500, -70); c.lineTo(2.500, -70); }); }
+      shp(c, P, P.c1, P.c2, c => { c.moveTo(14, -56); c.quadraticCurveTo(26, -52, 28, -42); c.lineTo(22, -40); c.quadraticCurveTo(20, -48, 12, -48); c.closePath(); }, 1.8);
+      shp(c, P, P.s1, P.s2, c => ci(c, 27, -41, 4), 1.6);
+      item(c, P, v.item, 27, -41);
+    },
+    tide(c, P, v) {
+      shp(c, P, P.c1, P.c2, c => { c.moveTo(-15, 0); c.quadraticCurveTo(-24, -30, -12, -57); c.lineTo(12, -57); c.quadraticCurveTo(24, -30, 15, 0); c.quadraticCurveTo(0, 4, -15, 0); });
+      ln(c, P, 2, '#3f9aa8', c => { c.moveTo(-17, -10); c.quadraticCurveTo(-11, -15, -6, -10); c.quadraticCurveTo(0, -5, 6, -10); c.quadraticCurveTo(11, -15, 17, -10); }); ln(c, P, 2, '#e9c46a', c => { c.moveTo(-16, -34); c.quadraticCurveTo(0, -29, 16, -34); });
+      shp(c, P, P.s2, P.s2, c => { c.moveTo(-12, -66); c.lineTo(-29, -80); c.lineTo(-14, -76); c.closePath(); c.moveTo(12, -66); c.lineTo(29, -80); c.lineTo(14, -76); c.closePath(); });
+      if (v.crown) crown(c, P, -83, 10); else shp(c, P, '#ffb39a', '#e8603f', c => { c.moveTo(-4, -83); c.quadraticCurveTo(3, -106, 19, -92); c.quadraticCurveTo(9, -91, 8, -80); c.closePath(); });
+      shp(c, P, P.s1, P.s2, c => { c.ellipse(0, -70, 14, 15, 0, 0, 7); });
+      if (!P.mono && !P.noface) { c.fillStyle = '#fff'; c.beginPath(); ci(c, -6, -72, 4.200); ci(c, 6, -72, 4.200); c.fill(); c.fillStyle = P.ol; c.beginPath(); ci(c, -5.200, -71.500, 2.100); ci(c, 6.800, -71.500, 2.100); c.fill(); ln(c, P, 1.3, P.ol, c => { c.moveTo(-4, -62); c.quadraticCurveTo(0, -60, 4, -62); }); }
+      shp(c, P, P.s1, P.s2, c => ci(c, 24, -38, 4.500), 1.6);
+      item(c, P, v.item, 24, -38);
+    },
+    ember(c, P, v) {
+      if (!P.mono) { const gl = c.createRadialGradient(0, -84, 4, 0, -84, 44); gl.addColorStop(0, 'rgba(255,170,50,.6)'); gl.addColorStop(1, 'rgba(255,170,50,0)'); c.fillStyle = gl; c.fillRect(-46, -130, 92, 92); }
+      shp(c, P, P.c1, P.c2, c => { c.moveTo(-13, 0); c.lineTo(-18, -50); c.quadraticCurveTo(0, -61, 18, -50); c.lineTo(13, 0); c.quadraticCurveTo(0, 4, -13, 0); });
+      ln(c, P, 1.8, '#ff9a2e', c => { c.moveTo(-8, -46); c.lineTo(-3, -34); c.lineTo(-9, -22); c.lineTo(-4, -8); c.moveTo(7, -48); c.lineTo(3, -30); c.lineTo(9, -16); });
+      ln(c, P, 5, P.ol, c => { c.moveTo(-16, -48); c.quadraticCurveTo(-28, -40, -25, -26); c.moveTo(16, -48); c.quadraticCurveTo(28, -40, 25, -26); }); ln(c, P, 2.6, P.c1, c => { c.moveTo(-16, -48); c.quadraticCurveTo(-28, -40, -25, -26); c.moveTo(16, -48); c.quadraticCurveTo(28, -40, 25, -26); });
+      const k = v.crown ? 1.25 : 1;
+      shp(c, P, '#ffe27a', '#ff6a14', c => { c.moveTo(-13, -70); c.quadraticCurveTo(-25 * k, -90, -8, -98 * k); c.quadraticCurveTo(-9, -88, 0, -113 * k); c.quadraticCurveTo(7, -94, 13, -101 * k); c.quadraticCurveTo(24 * k, -84, 13, -70); c.quadraticCurveTo(0, -62, -13, -70); }, 1.8);
+      shp(c, P, '#fffbd6', '#ffd24a', c => { c.moveTo(-6, -74); c.quadraticCurveTo(-10, -86, 0, -98); c.quadraticCurveTo(9, -86, 6, -74); c.closePath(); }, 0.01);
+      shp(c, P, P.c1, P.c2, c => ci(c, 0, -66, 11));
+      if (!P.mono && !P.noface) { c.fillStyle = '#ffd24a'; c.beginPath(); c.ellipse(-4.300, -67, 2.600, 1.700, -0.25, 0, 7); c.fill(); c.beginPath(); c.ellipse(4.300, -67, 2.600, 1.700, 0.25, 0, 7); c.fill(); ln(c, P, 1.2, '#ff9a2e', c => { c.moveTo(-3, -60.500); c.quadraticCurveTo(0, -59, 3, -60.500); }); }
+      if (v.item === 'torch' || v.item === 'staff') item(c, P, v.item, 25, -26); else shp(c, P, '#fff3a0', '#ff7a1f', c => { c.moveTo(21, -24); c.quadraticCurveTo(17, -34, 25, -42); c.quadraticCurveTo(33, -34, 29, -24); c.closePath(); c.moveTo(-29, -24); c.quadraticCurveTo(-33, -34, -25, -42); c.quadraticCurveTo(-17, -34, -21, -24); c.closePath(); }, 1.6);
+    },
+    giant(c, P, v) {
+      shp(c, P, P.s1, P.s2, c => { c.moveTo(-25, 0); c.lineTo(-27, -27); c.lineTo(-6, -27); c.lineTo(-8, 0); c.closePath(); c.moveTo(25, 0); c.lineTo(27, -27); c.lineTo(6, -27); c.lineTo(8, 0); c.closePath(); });
+      if (v.item === 'boulder') item(c, P, 'boulder', 0, -106);
+      shp(c, P, P.s1, P.s2, c => { c.moveTo(-34, -22); c.quadraticCurveTo(-43, -70, -22, -83); c.lineTo(22, -83); c.quadraticCurveTo(43, -70, 34, -22); c.quadraticCurveTo(0, -12, -34, -22); });
+      shp(c, P, P.c1, P.c2, c => { c.moveTo(-31, -31); c.quadraticCurveTo(0, -23, 31, -31); c.lineTo(25, -9); c.quadraticCurveTo(0, -3, -25, -9); c.closePath(); });
+      ln(c, P, 1.4, P.ol, c => { c.moveTo(-10, -76); c.lineTo(-14, -60); c.lineTo(-8, -48); c.moveTo(12, -70); c.lineTo(8, -56); });
+      const up = v.item === 'boulder';
+      shp(c, P, P.s1, P.s2, c => { if (up) { c.moveTo(-40, -72); c.lineTo(-22, -104); c.lineTo(-12, -98); c.lineTo(-28, -66); c.closePath(); c.moveTo(40, -72); c.lineTo(22, -104); c.lineTo(12, -98); c.lineTo(28, -66); c.closePath(); } else { c.moveTo(-49, -68); c.lineTo(-50, -30); c.lineTo(-37, -30); c.lineTo(-36, -68); c.closePath(); c.moveTo(49, -68); c.lineTo(50, -30); c.lineTo(37, -30); c.lineTo(36, -68); c.closePath(); } });
+      shp(c, P, P.s1, P.s2, c => { ci(c, -35, -72, 13); ci(c, 35, -72, 13); });
+      if (!up) shp(c, P, P.s1, P.s2, c => { ci(c, -43.500, -26, 9); ci(c, 43.500, -26, 9); });
+      if (!P.mono) { c.fillStyle = 'rgba(110,160,70,.85)'; for (const m of [[-37, -81, 9, 4, -0.3], [33, -82, 7, 3.500, 0.3], [-14, -79, 6, 2.500, 0]]) { c.beginPath(); c.ellipse(m[0], m[1], m[2], m[3], m[4], 0, 7); c.fill(); } }
+      shp(c, P, P.s1, P.s2, c => ci(c, 0, -91, 9.500));
+      if (!P.mono && !P.noface) { ln(c, P, 2, P.ol, c => { c.moveTo(-7, -94); c.lineTo(-1.500, -92.500); c.moveTo(7, -94); c.lineTo(1.500, -92.500); }); c.fillStyle = P.ol; c.beginPath(); ci(c, -3.800, -90.500, 1.200); ci(c, 3.800, -90.500, 1.200); c.fill(); }
+      shp(c, P, '#f4f1ea', '#bdb7aa', c => { c.moveTo(-8, -87); c.quadraticCurveTo(0, -84, 8, -87); c.lineTo(0, -64); c.closePath(); }, 1.8);
+      if (v.crown) crown(c, P, -99, 9);
+      if (!up && v.item === 'club') item(c, P, 'club', 43, -30);
+    },
+  };
+  const FP = {
+    hob: { s: ['#f6d3a0', '#c98f55'], cl: [['#c2523f', '#7a2a22'], ['#4a8fa3', '#24505e'], ['#9c8a40', '#5a4f22'], ['#7a5aa8', '#43306a']], items: ['lantern', 'sack', 'dagger', 'lantern', 'none'], sc: 0.74 },
+    warden: { s: ['#d7ebbd', '#8fb07a'], cl: [['#3a6e48', '#183422'], ['#55436e', '#2a2038'], ['#6b5730', '#33290f']], items: ['bow', 'spear', 'bow', 'dagger'], sc: 0.98 },
+    tide: { s: ['#a3e6de', '#3f9aa8'], cl: [['#f1ead2', '#b9ad85'], ['#6c82cc', '#333f7a'], ['#d9a0c6', '#8a4f7a']], items: ['staff', 'none', 'staff', 'spear'], sc: 0.9 },
+    ember: { s: ['#3a2626', '#1a0f0f'], cl: [['#3f2a2a', '#1a0f0f'], ['#33303f', '#14121c']], items: ['none', 'torch', 'none', 'staff'], sc: 0.9 },
+    giant: { s: ['#cfc8bb', '#7d766b'], cl: [['#9a5f35', '#5e3518'], ['#5a6e8a', '#2f3b50'], ['#7a3f3f', '#451f1f']], items: ['club', 'none', 'boulder', 'club'], sc: 1.04 },
+  };
+  let scratch = null;
+  function drawFigure(g, d, x, y, w, h, rnd, sun) {
+    const TK = { Hob: 'hob', Warden: 'warden', Tidefolk: 'tide', Emberkin: 'ember', Stonekin: 'giant' }, royal = d.art === 'crown';
+    let key = d.mimic ? ['hob', 'warden', 'tide'][Math.floor(rnd() * 3)] : TK[d.tribe] || d.art; if (!FIG[key]) return false;
+    const F0 = FP[key], cl = F0.cl[Math.floor(rnd() * F0.cl.length)], hatc = F0.cl[Math.floor(rnd() * F0.cl.length)], kw = d.kw || [], fx = [].concat(d.etb || [], d.act ? d.act.fx : []);
+    const v = { hat: Math.floor(rnd() * 3), crown: !!d.lord || royal || (d.rar === 'r' && key !== 'hob'), item: F0.items[Math.floor(rnd() * F0.items.length)] };
+    const nm = d.name.toLowerCase(), pick = (re, it) => { if (re.test(nm)) v.item = it; };
+    if (kw.includes('deathtouch') && key !== 'giant') v.item = 'dagger'; if (kw.includes('reach') && key === 'warden') v.item = 'bow'; if (fx.some(f => f.k === 'dmg') && key === 'giant') v.item = 'boulder'; if (fx.some(f => f.k === 'dmg') && key === 'ember') v.item = 'torch'; if (fx.some(f => f.k === 'draw') && key === 'tide') v.item = 'staff';
+    pick(/lamp|lantern|candle|light|chaplain|vigil/, 'lantern'); pick(/torch|kiln|forge|spark|pyre/, key === 'ember' ? 'torch' : v.item); pick(/archer|bowyer|arrow|huntress|tracker|stalker/, key === 'warden' ? 'bow' : v.item); pick(/thief|picker|catcher|trader|courier|merchant/, key === 'hob' ? 'sack' : v.item); pick(/boulder|thrower|tosser|roller|avalanche/, key === 'giant' ? 'boulder' : v.item); pick(/guard|sentry|sentinel|knight|keeper|shieldbearer/, key === 'giant' ? 'club' : key === 'ember' ? v.item : 'spear');
+    let P = { s1: F0.s[0], s2: F0.s[1], c1: cl[0], c2: cl[1], h1: key === 'warden' ? cl[1] : hatc[0], h2: key === 'warden' ? '#0f1a12' : hatc[1], ol: '#2a1a10' };
+    if (d.mimic) P = { s1: '#f4eeff', s2: '#b9a6f0', c1: '#c3b0f5', c2: '#63c9c0', h1: '#9b86e0', h2: '#4f3f9a', ol: '#2c2350', noface: true };
+    const fly = kw.includes('flying'), sc = h * (d.rar === 'r' ? 0.92 : 0.84) / 112 * F0.sc * (d.token ? 0.9 : 1), cx = w * (0.5 + (rnd() - 0.5) * 0.12), gy = h * (fly ? 0.8 : 0.95), lean = (rnd() - 0.5) * 0.12 + (kw.includes('haste') ? 0.12 : 0);
+    if (!scratch) scratch = document.createElement('canvas'); if (scratch.width !== Math.ceil(w) || scratch.height !== Math.ceil(h)) { scratch.width = Math.ceil(w); scratch.height = Math.ceil(h); }
+    const c = scratch.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, scratch.width, scratch.height);
+    const place = (px, k, a) => { c.setTransform(sc * k, 0, 0, sc * k, px, gy); c.rotate(a); };
+    if (d.lord) for (const [dx, k] of [[-0.3, 0.62], [0.3, 0.66], [-0.16, 0.5]]) { place(cx + w * dx, k, 0); FIG[key](c, { mono: 'rgba(24,16,32,.62)', ol: '#000' }, { hat: 0, item: 'none' }); }
+    if (d.mimic) for (const dx of [-11, 11]) { place(cx + dx * sc, 1, lean); FIG[key](c, { mono: dx < 0 ? 'rgba(190,160,255,.33)' : 'rgba(110,220,210,.3)', ol: '#000' }, { hat: v.hat, item: 'none' }); }
+    place(cx, 1, lean);
+    if (fly) { c.globalAlpha = 0.7; shp(c, { ol: 'rgba(255,255,255,.9)' }, 'rgba(255,255,255,.75)', 'rgba(200,235,255,.35)', q => { for (const sgn of [-1, 1]) { q.moveTo(sgn * 8, -52); q.quadraticCurveTo(sgn * 52, -96, sgn * 60, -52); q.quadraticCurveTo(sgn * 44, -40, sgn * 8, -44); q.closePath(); q.moveTo(sgn * 8, -42); q.quadraticCurveTo(sgn * 44, -34, sgn * 40, -12); q.quadraticCurveTo(sgn * 22, -18, sgn * 8, -36); q.closePath(); } }, 1.4); c.globalAlpha = 1; }
+    FIG[key](c, P, v);
+    if (d.mimic) { const hy = key === 'hob' ? -52 : key === 'warden' ? -76 : -70; shp(c, P, '#ffffff', '#e6defa', q => { q.ellipse(0, hy, 10.500, 12.500, 0, 0, 7); }, 1.8); c.fillStyle = P.ol; c.beginPath(); c.ellipse(-4.300, hy - 1.500, 3, 1.600, 0.35, 0, 7); c.fill(); c.beginPath(); c.ellipse(4.300, hy - 1.500, 3, 1.600, -0.35, 0, 7); c.fill(); }
+    // light the figure from the scene: warm rim on the sun side, cool shade opposite, ground bounce below
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop';
+    const left = sun.x < cx, x0 = cx - 34 * sc, x1 = cx + 34 * sc, lg = c.createLinearGradient(left ? x0 : x1, 0, left ? x1 : x0, 0);
+    lg.addColorStop(0, `rgba(${sun.warm},.5)`); lg.addColorStop(0.34, `rgba(${sun.warm},0)`); lg.addColorStop(0.6, 'rgba(24,14,60,0)'); lg.addColorStop(1, 'rgba(24,14,60,.42)'); c.fillStyle = lg; c.fillRect(0, 0, w, h);
+    const bg = c.createLinearGradient(0, gy - 30 * sc, 0, gy); bg.addColorStop(0, 'rgba(0,0,0,0)'); bg.addColorStop(1, sun.ground); c.fillStyle = bg; c.fillRect(0, 0, w, h);
+    c.globalCompositeOperation = 'source-over';
+    const sh = (cx - sun.x) * 0.16, sy = fly ? h * 0.95 : gy; g.fillStyle = 'rgba(0,0,0,.34)'; g.beginPath(); g.ellipse(x + cx + sh, y + sy - 1.5 * sc, (fly ? 20 : 30) * sc * (key === 'giant' ? 1.4 : 1), (fly ? 3 : 5) * sc, 0, 0, 7); g.fill();
+    if (kw.includes('haste')) { g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = h * 0.012; g.lineCap = 'round'; for (let i = 0; i < 4; i++) { const ly = y + h * (0.4 + i * 0.12), lx = x + cx - (44 + i % 2 * 10) * sc; g.beginPath(); g.moveTo(lx, ly); g.lineTo(lx - (26 + rnd() * 20) * sc, ly); g.stroke(); } }
+    g.drawImage(scratch, x, y);
+    return true;
+  }
   function drawArt(g, d, x, y, w, h) {
     const F = FR[frameKey(d)]; let sd = hash(d.name); const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
     g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
-    scenery(g, d, x, y, w, h, rnd);
-    const big = d.rar === 'r' ? 0.9 : 0.8, s = h * big / 48, ox = x + w / 2 - 24 * s, oy = y + h * 0.54 - 24 * s, sk = SKIN[d.art];
-    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x + w / 2, oy + 47 * s, 17 * s, 3.2 * s, 0, 0, 7); g.fill();
+    const sun = scenery(g, d, x, y, w, h, rnd);
     if (d.rar === 'r') { const hl = g.createRadialGradient(x + w / 2, y + h * 0.5, h * 0.1, x + w / 2, y + h * 0.5, h * 0.6); hl.addColorStop(0, 'rgba(255,240,170,.55)'); hl.addColorStop(1, 'rgba(255,240,170,0)'); g.fillStyle = hl; g.fillRect(x, y, w, h); }
-    const dark = (d.colors || []).includes('B') && frameKey(d) !== 'M';
-    drawGlyph(g, d.art, ox, oy, s, sk ? sk[0] : dark ? '#f1e8ff' : '#fffdf2', sk ? sk[1] : dark ? '#a99ac4' : F[0] === '#f6efd6' ? '#e4d5a0' : F[0], sk ? '#2a1c12' : F[2], true);
+    const built = d.type === 'creature' && (d.set === 'hollow' || d.set === 'eclipse' || d.token) && drawFigure(g, d, x, y, w, h, rnd, sun);
+    if (!built) {
+      const big = d.rar === 'r' ? 0.9 : 0.8, s = h * big / 48, ox = x + w / 2 - 24 * s, oy = y + h * 0.54 - 24 * s, sk = SKIN[d.art];
+      g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x + w / 2, oy + 47 * s, 17 * s, 3.2 * s, 0, 0, 7); g.fill();
+      const dark = (d.colors || []).includes('B') && frameKey(d) !== 'M';
+      drawGlyph(g, d.art, ox, oy, s, sk ? sk[0] : dark ? '#f1e8ff' : '#fffdf2', sk ? sk[1] : dark ? '#a99ac4' : F[0] === '#f6efd6' ? '#e4d5a0' : F[0], sk ? '#2a1c12' : F[2], true);
+    }
+    const fog = g.createLinearGradient(0, y + h * 0.72, 0, y + h); fog.addColorStop(0, 'rgba(255,255,255,0)'); fog.addColorStop(1, 'rgba(255,255,255,.16)'); g.fillStyle = fog; g.fillRect(x, y, w, h);
+    for (let i = 0; i < 320; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.05)'; g.fillRect(x + rnd() * w, y + rnd() * h, h * 0.012, h * 0.006); }
     g.restore();
   }
   function pips(cost) { const c = E.parseCost(cost), out = []; if (c.n || !(c.W + c.U + c.B + c.R + c.G)) out.push(String(c.n)); for (const k of E.COLORS) for (let i = 0; i < c[k]; i++) out.push(k); return out; }
