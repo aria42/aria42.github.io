@@ -136,7 +136,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
 <div id="labels" hidden><span id="lbl1l"></span><span id="lbl1g" role="button"></span><span id="lbl0l"></span><span id="lbl0g" role="button"></span></div>
 <div id="draftbar" hidden><span id="draftTitle"></span><span id="draftPips"></span><span id="draftWho" class="dim"></span><button class="btn" id="draftPicks">My picks</button></div>
 <div id="banner"></div><div id="floaters"></div>
-<div id="title" class="overlay"><div><h1>Spire City</h1><p>Draft a deck from three packs, then duel a rival.</p><div id="setPick" class="rowb"></div><div id="setTag"></div><div id="optRow" class="rowb"></div><div id="optNote" class="dim"></div><div class="rowb"><button class="btn primary" id="tDraft">Start a draft</button><button class="btn" id="tQuick">Quick match</button><button class="btn" id="tRematch" hidden>Play my last deck</button><button class="btn" id="tHow">How to play</button></div></div></div>
+<div id="title" class="overlay"><div><h1>Spire City</h1><p>Draft a deck from three packs, then duel a rival.</p><div id="setPick" class="rowb"></div><div id="setTag"></div><div id="optRow" class="rowb"></div><div id="optNote" class="dim"></div><div class="rowb"><button class="btn primary" id="tResume" hidden>Resume saved game</button><button class="btn primary" id="tDraft">Start a draft</button><button class="btn" id="tQuick">Quick match</button><button class="btn" id="tRematch" hidden>Play my last deck</button><button class="btn" id="tHow">How to play</button></div></div></div>
 <div id="zoom" class="overlay" hidden><div><canvas id="zoomCard"></canvas><div id="zoomSide"><div id="zoomInfo" style="display:grid;gap:8px"></div><div id="zoomBtns"></div></div></div></div>
 <div id="deckb" class="overlay" hidden><div class="panel"><div id="deckHead"><h2>Build your deck</h2><div class="rowb"><button class="btn" id="deckAuto">Auto-build</button><button class="btn primary" id="deckPlay">Play</button></div><div><div id="deckCount" style="font-weight:800"></div><div id="deckLands" class="dim"></div></div><div id="deckWarn"></div><div id="deckStats"></div></div><div id="deckGrid" class="grid"></div><div class="dim">Tap a card to add or remove it. Hold to read it. Lands are chosen for you to match your spells.</div></div></div>
 <div id="sheet" class="overlay" hidden><div class="panel"><h2 id="sheetTitle"></h2><div id="sheetBody"></div><div id="sheetBtns" class="rowb"></div></div></div>
@@ -1954,10 +1954,32 @@ const range = n => Array.from({ length: n }, (_, i) => i);
 const groupOf = cols => { const g = E.SETS[SETK].groups.find(q => q.colors.split('').sort().join('') === cols.slice().sort().join('')); return g ? g.name : cols.map(c => E.COLOR_NAME[c]).join('-'); };
 let TN = null, aiSeq = 0;
 
+// ---------- durable copy of saves in the page's private per-person store (survives updates and other devices) ----------
+const Cloud = { db: null, uid: null, loaded: false, q: {}, t: null, busy: false, offer: null,
+  doc(n) { return this.db.doc('data/users/' + this.uid + '/' + n); },
+  push(n, obj) { if (!this.db || !this.loaded) return; this.q[n] = obj === undefined ? null : obj; if (!this.t) this.t = setTimeout(() => this.flush(), 3500); },
+  async flush() { this.t = null; if (this.busy) { this.t = setTimeout(() => this.flush(), 1500); return; } this.busy = true; const q = this.q; this.q = {};
+    for (const n of Object.keys(q)) { try { if (q[n] == null) await this.doc(n).delete(); else await this.doc(n).set({ json: JSON.stringify(q[n]), at: Date.now() }); } catch (e) { } } this.busy = false; },
+  async pull(n) { try { const sn = await this.doc(n).get(); const d = sn.exists ? sn.data() : null; return d && d.json ? JSON.parse(d.json) : null; } catch (e) { return null; } },
+  async init() {
+    try {
+      if (!(window.claude && window.claude.use)) return;
+      const got = await Promise.race([Promise.all([window.claude.use('db'), window.claude.use('user')]), new Promise(r => setTimeout(() => r([null, null]), 9000))]);
+      if (!got[0] || !got[1]) return; const id = await got[1].id(); if (!id) return; this.db = got[0]; this.uid = id;
+      const [sv, dk, lg] = await Promise.all([this.pull('save'), this.pull('deck'), this.pull('log')]);
+      let local = null; try { local = localStorage.getItem('spireSave'); } catch (e) { }
+      if (sv && sv.v === 2 && !local) this.offer = sv;
+      let ld = null; try { ld = localStorage.getItem('spireDeck'); } catch (e) { }
+      if (dk && dk.deck && !ld) { try { localStorage.setItem('spireDeck', JSON.stringify(dk)); } catch (e) { } }
+      if (lg && lg.games && !LOG.games.length) { LOG.games = lg.games; LOG.draft = lg.draft || null; }
+      this.loaded = true; if (screen === 'title') goTitle(true); else saveNow();
+    } catch (e) { this.loaded = !!this.db; }
+  } };
+
 // ---------- play log and report ----------
 const LOG = { games: [], draft: null }; try { Object.assign(LOG, JSON.parse(localStorage.getItem('spireLog') || '{}')); } catch (e) { }
 let logT = null, decT = 0;
-const logSave = () => { if (!logT) logT = setTimeout(() => { logT = null; try { localStorage.setItem('spireLog', JSON.stringify(LOG)); } catch (e) { } }, 400); };
+const logSave = () => { if (!logT) logT = setTimeout(() => { logT = null; try { localStorage.setItem('spireLog', JSON.stringify(LOG)); } catch (e) { } Cloud.push('log', LOG); }, 400); };
 const curGame = () => { const g = LOG.games[LOG.games.length - 1]; return g && !g.done ? g : null; };
 function logStart() { LOG.games.push({ at: new Date().toISOString(), set: SETK, opp: oppName, diff: OPT.diff, round: TN ? TN.round : 0, ev: [], done: false }); while (LOG.games.length > 6) LOG.games.shift(); logSave(); }
 function logMine(a) {
@@ -2003,14 +2025,16 @@ function toastSheet(t) { let n = $('sheetNote'); if (!n) { n = el('p', 'note'); 
 const showCards = () => Object.values(E.CARDS).filter(d => d.rar === 'r' && d.set === SETK).slice(0, 9);
 function setPicker() { const w = $('setPick'); w.textContent = ''; $('setTag').textContent = E.SETS[SETK].tag + '. ' + E.SETS[SETK].mechs.map(m => m[0]).join(', ') + '.'; for (const k of Object.keys(E.SETS)) { const S0 = E.SETS[k], b = el('button', 'chip' + (k === SETK ? ' on' : '')); b.appendChild(el('b', null, S0.name)); b.appendChild(el('span', null, S0.tag)); b.onclick = () => { if (k === SETK) return; Snd.play('card'); SETK = k; try { localStorage.setItem('spireSet', k); } catch (e) { } paintTable(); goTitle(); }; w.appendChild(b); } }
 let SHOWN = [];
-function goTitle() {
+function goTitle(soft) {
+  keepCloud = soft === true;
   screen = 'title'; clearTimeout(timer); clearObjs(); S = null; D = null; TN = null; aiSeq++;
   for (const id of ['hudOpp', 'hudMe', 'phase', 'actbar', 'draftbar', 'result', 'deckb', 'labels', 'zoom', 'sheet']) show(id, false);
   show('title', true); for (const p of piles) { p.lib.visible = p.gy.visible = false; }
   let last = null; try { last = JSON.parse(localStorage.getItem('spireDeck') || 'null'); } catch (e) { }
   $('tRematch').hidden = !(last && last.deck && last.deck.length >= 30 && last.deck.every(id => E.CARDS[id]));
   $('tRematch').onclick = () => { Snd.play('tick'); TN = null; startMatch(last.deck, null); };
-  saveNow(); setPicker(); optRow(); SHOWN = showCards(); SHOWN.forEach((d, i) => makeObj('t' + i, d, { pos: new V3(0, 3, -6), scale: 0.2 }));
+  saveNow(); keepCloud = false; setPicker(); optRow(); SHOWN = showCards();
+  $('tResume').hidden = !Cloud.offer; $('tResume').onclick = () => { const d = Cloud.offer; Cloud.offer = null; Snd.play('tick'); clearObjs(); let ok = false; try { ok = restore(d); } catch (e) { } if (!ok) { toast('That save could not be opened.'); goTitle(true); } }; SHOWN.forEach((d, i) => makeObj('t' + i, d, { pos: new V3(0, 3, -6), scale: 0.2 }));
 }
 $('tDraft').onclick = () => { Snd.play('tick'); startDraft(); };
 $('tQuick').onclick = () => { Snd.play('tick'); TN = null; const d = botDraft(Math.floor(Math.random() * 1e9)); startMatch(E.autoBuild(d[0]).deck, d); };
@@ -2117,7 +2141,7 @@ function openDeckBuilder() {
 
 // ---------- tournament: three Swiss rounds ----------
 function startTournament(deck) {
-  try { localStorage.setItem('spireDeck', JSON.stringify({ deck })); } catch (e) { }
+  try { localStorage.setItem('spireDeck', JSON.stringify({ deck })); } catch (e) { } Cloud.push('deck', { deck });
   const spells = deck.filter(id => E.CARDS[id].type !== 'land');
   TN = { n: D.n, round: 0, llmPicks: D.llmPicks, players: [{ name: 'You', human: true, deck, tag: groupOf(E.deckColors(spells).slice(0, 2)), w: 0, l: 0, met: [] }].concat(D.who.map((w, i) => { const b = E.autoBuild(D.picks[i + 1]); return { name: w.name, style: w.style[0], deck: b.deck, tag: groupOf(b.colors), w: 0, l: 0, met: [] }; })) };
   nextRound();
@@ -2148,7 +2172,7 @@ function leaveMatch() { show('result', false); for (const id of ['hudOpp', 'hudM
 // ---------- match ----------
 function startMatch(deck, picks) {
   { const ds = deck.map(id => E.CARDS[id].set).find(x => x !== 'all'); if (ds && ds !== SETK && E.SETS[ds]) { SETK = ds; paintTable(); } }
-  try { localStorage.setItem('spireDeck', JSON.stringify({ deck })); } catch (e) { }
+  try { localStorage.setItem('spireDeck', JSON.stringify({ deck })); } catch (e) { } Cloud.push('deck', { deck });
   picks = picks || botDraft(Math.floor(Math.random() * 1e9));
   const ob = E.autoBuild(picks[1 + Math.floor(Math.random() * 3)]), g = E.SETS[SETK].groups.find(q => q.colors.split('').sort().join('') === ob.colors.slice().sort().join(''));
   oppName = g ? 'The ' + g.name : 'Rival'; decks = [deck, ob.deck]; beginMatch();
@@ -2430,8 +2454,8 @@ function snapshot() {
   if (screen === 'match' && S) return { v: 2, screen, set: SETK, S, decks, oppName, TN };
   return {};
 }
-let saveT = null;
-function saveNow() { clearTimeout(saveT); saveT = null; try { const d = snapshot(); if (d.v) localStorage.setItem('spireSave', JSON.stringify(d)); else localStorage.removeItem('spireSave'); } catch (e) { } }
+let saveT = null, keepCloud = false;
+function saveNow() { clearTimeout(saveT); saveT = null; let d = {}; try { d = snapshot(); if (d.v) localStorage.setItem('spireSave', JSON.stringify(d)); else localStorage.removeItem('spireSave'); } catch (e) { } if (d.v) { Cloud.offer = null; Cloud.push('save', d); } else if (!Cloud.offer && !keepCloud) Cloud.push('save', null); }
 function save() { if (!saveT) saveT = setTimeout(saveNow, 250); }
 window.addEventListener('pagehide', saveNow); document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
 function restore(d) {
@@ -2454,7 +2478,8 @@ function boot(saved) {
   fitCamera();
   let d = saved && saved.v ? saved : null; if (!d) { try { d = JSON.parse(localStorage.getItem('spireSave') || 'null'); } catch (e) { } }
   let ok = false; try { ok = restore(d); } catch (e) { ok = false; }
-  if (!ok) goTitle();
+  if (!ok) { if (d && d.v) { try { localStorage.setItem('spireSaveBad', JSON.stringify(d)); } catch (e) { } } goTitle(true); }
+  Cloud.init();
   requestAnimationFrame(frame);
 }
 window.claude?.hot?.snapshot?.(snapshot);
