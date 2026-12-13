@@ -161,8 +161,8 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   // ---------- cards ----------
   // cr(name, cost, p, t, rarity, rating, art, extra) / sp(name, cost, 'instant'|'sorcery', rarity, rating, art, fx, extra)
   const CARDS = {};
-  let _n = 0, _set = 'spire';
-  const add = d => { d.id = 'c' + (++_n); d.set = d.basic ? 'all' : _set; d.colors = COLORS.filter(c => d.cost && d.cost.includes(c)); if (d.type === 'land') d.colors = d.produces.slice(); CARDS[d.id] = d; return d; };
+  let _n = 0, _set = 'spire', _rp = null;
+  const add = d => { d.id = _rp || 'c' + (++_n); d.set = d.basic ? 'all' : _set; d.colors = COLORS.filter(c => d.cost && d.cost.includes(c)); if (d.type === 'land') d.colors = d.produces.slice(); CARDS[d.id] = d; return d; };
   const cr = (name, cost, p, t, rar, r, art, x) => add(Object.assign({ name, cost, type: 'creature', p, t, rar, r, art, kw: [] }, x));
   const sp = (name, cost, type, rar, r, art, fx, x) => add(Object.assign({ name, cost, type, rar, r, art, fx, kw: [] }, x));
   const tok = (name, p, t, art, kw, tribe) => ({ name, p, t, art, kw: kw || [], tribe });
@@ -270,6 +270,13 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     feral: 'Feral: this bonus is on during any turn that follows a turn in which no spells were cast.',
     trail: 'Trailblaze: triggers whenever a land enters under your control.',
     company: 'Company: triggers whenever this or another Company creature enters under your control.',
+    dusk: 'Endless dusk (set rule): nothing heals. All damage dealt to creatures stays, as -1/-1 counters.',
+    dread: 'Dread: creatures with -1/-1 counters on them cannot block this.',
+    stoneskin: 'Stoneskin: damage dealt to this heals at end of turn instead of leaving -1/-1 counters.',
+    mend: 'Mend: remove all -1/-1 counters from a creature.',
+    frontier: 'Open frontier (set rule): you may play two lands each turn.',
+    site: 'Sites: lands you draft. Each does something when it enters, and counts for Trailblaze.',
+    ramp: 'Many cards fetch basic lands from your deck or count the lands you control, so late turns are huge.',
   };
 
   // ================= Set 2: Hollowmere (tribes) =================
@@ -1279,8 +1286,107 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   TW('far', 'Guildmaster of the Road', { p: 3, lord: undefined }); TW('far', 'Pathfinder', { t: 1 }); TW('far', 'Vine Climber', { landfall: [ps(2, 1)] });
   TW('far', 'Tidal Mystic', { cost: '2U', t: 4 }); TW('far', 'Ruin Scholar', { p: 2 }); TW('far', 'Mist Gull', { p: 2, t: 1 }); TW('far', 'Deep Delver', { p: 3 }); TW('far', 'Vault Breaker', { p: 3 });
 
+  // ================= Rework: each set gets a rule of its own =================
+  const RP = (set, name, fn) => { const o = Object.values(CARDS).find(c => c.set === set && c.name === name); if (!o) throw new Error('rework: no ' + name); _rp = o.id; _set = set; fn(); _rp = null; if (CARDS[o.id] === o) throw new Error('rework: nothing replaced ' + name); };
+  const mn = () => ({ k: 'mend', tg: 'mine' }), mnAll = () => ({ k: 'mendAll' }), mnSelf = () => ({ k: 'mendSelf' }), cull = () => ({ k: 'destroy', tg: 'creature', cond: 'wilted' }), ramp = n => ({ k: 'ramp', n }), fetch = () => ({ k: 'fetch' });
+  // ----- Hollowmere Eclipsed: attrition. Nothing heals, no tokens, no tribal bonuses. -----
+  { const E = (n, fn) => RP('eclipse', n, fn);
+    // white: mending and stubborn bodies
+    E('Pale Mimic', () => ct('Lamp Mender', '1W', 1, 3, 'c', 3.3, 'hob', 'Hob', { act: A('W', true, mn()) }));
+    E('Dimlight Mimic', () => ct('Dawn Remnant', '2W', 2, 2, 'c', 3.3, 'hob', 'Hob', { kw: ['flying'], etb: [mn()] }));
+    E('Vigil of Ashes', () => sp('Vigil of Ashes', '2W', 'sorcery', 'c', 3.2, 'banner', [mnAll(), gn(3)]));
+    E('Bury the Light', () => sp('Bury the Light', '1W', 'instant', 'u', 3.9, 'shield', [cull(), gn(2)]));
+    E('Shepherd of Ashes', () => ct('Shepherd of Ashes', '3W', 2, 5, 'u', 3.7, 'hob', 'Hob', { turn: [mn()] }));
+    E('Paragon of the Last Dawn', () => ct('Paragon of the Last Dawn', '3WW', 4, 4, 'r', 4.8, 'crown', 'Hob', { kw: ['lifelink', 'unquiet'], etb: [mnAll()] }));
+    E('Hold the Line', () => sp('Hold the Line', 'W', 'instant', 'c', 3.1, 'shield', [mn(), { k: 'pump', tg: 'mine', p: 1, t: 2 }]));
+    E('Hob Undertaker', () => ct('Hob Undertaker', 'WB', 2, 2, 'u', 4, 'hob', 'Hob', { kw: ['unquiet'], dies: [dn(1)] }));
+    E('Chancellor of Ashes', () => ct('Chancellor of Ashes', '2WB', 3, 4, 'r', 4.9, 'crown', 'Hob', { kw: ['lifelink', 'unquiet'], act: A('WB', false, mnSelf()) }));
+    E('Dirge Matron', () => ct('Dirge Matron', '1WB', 3, 3, 'r', 4.8, 'hob', 'Hob', { kw: ['unquiet'], dies: [{ k: 'wiltOpp', n: 1 }] }));
+    E('Funeral March', () => sp('Funeral March', '1WB', 'sorcery', 'u', 3.9, 'banner', [rg(), dn(2)]));
+    E('Ashen Command', () => md('Ashen Command', 'WB', 'instant', 'u', 4, 'dagger', [M(mnAll()), M(dn(2)), M(cull())]));
+    E('Hob Gravemonger', () => ct('Hob Gravemonger', '1WB', 2, 3, 'u', 4, 'hob', 'Hob', { kw: ['unquiet', 'lifelink'] }));
+    // blue: dread, bounce to wash counters off, cards for withered boards
+    E('Gloom Mimic', () => ct('Gloom Skimmer', '2U', 2, 1, 'c', 3.4, 'ember', 'Emberkin', { kw: ['flying'], etb: [wi(1, 'oppCreature')] }));
+    E('Drift Mimic', () => ct('Drift Haunt', '2U', 3, 2, 'c', 3.3, 'tide', 'Tidefolk', { kw: ['unquiet', 'dread'] }));
+    E('Undertow Mimic', () => ct('Undertow Lurker', '3U', 4, 3, 'c', 3.3, 'tide', 'Tidefolk', { kw: ['hexproof', 'dread'] }));
+    E('Cold Reckoning', () => sp('Cold Reckoning', '2U', 'sorcery', 'c', 3.4, 'scroll', [dr(1), { k: 'draw', perWilt: true }]));
+    E('Unremember', () => sp('Seep', '2U', 'instant', 'c', 3.3, 'wave', [wi(1, 'creature'), tp()]));
+    E('Gloom Heron', () => cr('Gloom Heron', '3U', 2, 4, 'c', 3.3, 'bird', { kw: ['flying'], etb: [mn()] }));
+    E('Silted Ferrymaster', () => ct('Silted Ferrymaster', 'GU', 2, 3, 'u', 4, 'tide', 'Tidefolk', { act: A('', true, mn()) }));
+    E('Mire Tidefolk', () => ct('Mire Tidefolk', '1G', 2, 2, 'c', 3.2, 'tide', 'Tidefolk', { etb: [mn()] }));
+    // black: wither and cull
+    E('Carrion Mimic', () => ct('Carrion Feeder', '3B', 3, 2, 'u', 3.7, 'warden', 'Warden', { kw: ['dread'], dies: [wi(1, 'oppCreature')] }));
+    E('Grave Mimic', () => cr('Blight Leech', '2B', 2, 2, 'c', 3.3, 'rat', { kw: ['lifelink', 'dread'] }));
+    E('Soot Mimic', () => ct('Soot Creeper', 'B', 1, 1, 'c', 3.1, 'hob', 'Hob', { kw: ['unquiet', 'dread'] }));
+    E('Hob Corpse-Picker', () => ct('Hob Corpse-Picker', '2B', 2, 2, 'c', 3.4, 'hob', 'Hob', { dies: [wi(1, 'oppCreature')] }));
+    E('Black Bargain', () => sp('Cull the Weak', 'B', 'instant', 'c', 3.6, 'dagger', [cull()]));
+    E('Mother of Thorns', () => ct('Mother of Thorns', '3GG', 5, 5, 'r', 4.8, 'crown', 'Warden', { kw: ['dread', 'reach'], etb: [{ k: 'wiltOpp', n: 1 }] }));
+    // red: every burn spell is permanent now
+    E('Scorched Mimic', () => ct('Scorched Raider', '2R', 3, 2, 'c', 3.3, 'ember', 'Emberkin', { kw: ['dread'] }));
+    E('Charred Mimic', () => ct('Charred Duelist', '1R', 2, 1, 'c', 3.3, 'ember', 'Emberkin', { kw: ['first strike'] }));
+    E('Scour', () => sp('Ember Rain', '1R', 'sorcery', 'c', 3.1, 'flame', [{ k: 'sweep', n: 1 }]));
+    E('Soot Runner', () => ct('Soot Runner', 'R', 3, 2, 'c', 3.1, 'ember', 'Emberkin', { ecn: 1 }));
+    E('Cinder Hound', () => cr('Cinder Hound', '1R', 2, 1, 'c', 3.3, 'beast', { kw: ['haste', 'dread'] }));
+    E('Stonekin Warlord', () => ct('Stonekin Warlord', '2RW', 3, 4, 'u', 4.1, 'giant', 'Stonekin', { kw: ['stoneskin'], act: A('3R', true, { k: 'sweep', n: 1 }) }));
+    E('Rubble Command', () => md('Rubble Command', '1RW', 'instant', 'u', 4, 'flame', [M(dm(4, 'creature')), M({ k: 'sweep', n: 1 }), M(pu(2, 2, ['first strike']))]));
+    E('Dim Torchbearer', () => ct('Dim Torchbearer', 'UR', 2, 2, 'u', 4, 'ember', 'Emberkin', { kw: ['haste', 'dread'], etb: [wi(1, 'oppCreature')] }));
+    // green: big bodies that arrive withered, and the means to mend them
+    E('Bramble Mimic', () => cr('Bramble Hulk', '2G', 5, 5, 'c', 3.4, 'tree', { ecn: 2 }));
+    E('Lichen Mimic', () => ct('Lichen Elder', '3G', 3, 4, 'c', 3.3, 'tide', 'Tidefolk', { kw: ['reach'], etb: [mn()] }));
+    E('Dusk Surge', () => sp('Dusk Surge', '1G', 'instant', 'c', 3.2, 'tree', [mn(), { k: 'pump', tg: 'mine', p: 3, t: 3 }]));
+    E('Dusk Forager', () => ct('Dusk Forager', 'G', 1, 2, 'c', 3, 'tide', 'Tidefolk', { dies: [mn()] }));
+    E('Heart of the Dusk', () => cr('Heart of the Dusk', '4GG', 6, 6, 'r', 4.9, 'stag', { kw: ['trample', 'unquiet'], act: A('2G', false, mnSelf()) }));
+    E('Hollow Mimic', () => cr('Hollow Effigy', '3', 4, 4, 'c', 3, 'gear', { ecn: 2 }));
+    E('Hollowed Mimic', () => cr('Patchwork Scarecrow', '2', 2, 2, 'c', 3, 'gear', { kw: ['stoneskin'] }));
+    // every "wilt" keyword becomes Dread (or Stoneskin on the Stonekin, who all get it)
+    TW('eclipse', 'Ashen Flicker', { p: 2, t: 3 }); TW('eclipse', 'Brackish Scout', { p: 2, t: 2 }); TW('eclipse', 'Mournful Scribe', { act: A('1U', true, dr(1)) }); TW('eclipse', 'Warden of the Drowned Road', { p: 3, t: 5, kw: ['unquiet', 'dread'] }); TW('eclipse', 'Titan of the Broken Road', { p: 5, t: 5 }); TW('eclipse', 'Ruin Colossus', { p: 4, t: 5 }); TW('eclipse', 'Crushing Verdict', { cost: '1RW' });
+    const swap = (kw, to) => { const i = kw.indexOf('wilt'); if (i >= 0) { if (to && !kw.includes(to)) kw[i] = to; else kw.splice(i, 1); } };
+    for (const d of Object.values(CARDS)) if (d.set === 'eclipse') {
+      const stone = d.tribe === 'Stonekin';
+      if (stone && d.kw.includes('wilt') && !d.kw.includes('stoneskin')) d.kw.push('stoneskin'); swap(d.kw, stone ? null : 'dread');
+      if (d.aura && d.aura.kw) swap(d.aura.kw, 'dread');
+      for (const f of [].concat(d.fx || [], d.etb || [], ...(d.modes || []).map(m => m.fx))) if (f.kw) swap(f.kw, 'dread');
+      const all = [].concat(d.fx || [], d.etb || [], d.dies || [], d.turn || [], d.act ? d.act.fx : [], ...(d.modes || []).map(m => m.fx));
+      if (d.mimic || d.kin || (d.lord && d.type === 'creature') || all.some(f => f.k === 'token')) throw new Error('eclipse leftover: ' + d.name);
+    }
+  }
+  // ----- Farreach: the land is the game. Two land drops a turn, Sites, ramp, and spells that count lands. -----
+  { const F = (n, fn) => RP('far', n, fn);
+    const site = (name, col, rar, r, art, ...fx) => add({ name, type: 'land', produces: col.split(''), tapped: true, rar, r, art, kw: [], etb: fx, site: true });
+    F('Skyline Scout', () => site('Hilltop Shrine', 'W', 'c', 3.1, 'shield', gn(3)));
+    F('Outpost Sentry', () => site('Old Watchtower', 'W', 'u', 3.6, 'banner', tk(1, SCOUTT)));
+    F('Cloud Skimmer', () => site('Sunken Library', 'U', 'u', 3.7, 'scroll', dr(1)));
+    F('Tidepool Scout', () => site('Mirror Lake', 'U', 'c', 3.1, 'wave', { k: 'tap', tg: 'oppCreature' }));
+    F('Chasm Lurker', () => site('Tar Pits', 'B', 'c', 3.2, 'dagger', pg(2)));
+    F('Cave Bat', () => site('Forgotten Crypt', 'B', 'u', 3.5, 'crown', rg()));
+    F('Canyon Brute', () => site('Smoking Vent', 'R', 'c', 3.3, 'flame', dm(1, 'any')));
+    F('Scree Runner', () => site('Rope Crossing', 'R', 'c', 3, 'banner', { k: 'pump', tg: 'mine', p: 2, t: 0, kw: ['haste'] }));
+    F('Canopy Tracker', () => site('Hidden Grove', 'G', 'c', 3.3, 'tree', cn(1)));
+    F('Timber Bear', () => site('Game Trail', 'G', 'u', 3.7, 'beast', tk(1, tok('Beast', 2, 2, 'beast'))));
+    F('Climbing Gear', () => site('The Far Summit', 'WUBRG', 'r', 4.3, 'crown', dr(1)));
+    F('Ledge Hawk', () => cr('Surveyor', '1W', 1, 2, 'c', 3.3, 'mage', { etb: [fetch()] }));
+    F('Shoal Darter', () => cr('Tide Charter', '1U', 1, 2, 'c', 3.3, 'mage', { etb: [fetch()] }));
+    F('Bone Picker', () => cr('Tunnel Mapper', '1B', 2, 1, 'c', 3.3, 'mage', { etb: [fetch()] }));
+    F('Ridge Goat', () => cr('Prospector', '1R', 2, 1, 'c', 3.3, 'mage', { etb: [fetch()] }));
+    F('Sherpa Golem', () => cr('Sherpa Golem', '3', 2, 3, 'c', 3.2, 'gear', { etb: [fetch()] }));
+    F('Explore', () => sp('Explore', '1G', 'sorcery', 'c', 3.6, 'tree', [ramp(1)]));
+    F('Harrow the Trail', () => sp('Harrow the Trail', '2G', 'sorcery', 'c', 3.5, 'tree', [ramp(1), gn(2), K(dr(1))], { kick: '2' }));
+    F('Forage', () => sp('Open the Frontier', '3G', 'sorcery', 'u', 3.9, 'banner', [ramp(2)]));
+    F('Creeper Vine', () => cr('Wayfinder', '2G', 2, 2, 'c', 3.6, 'mage', { etb: [ramp(1)] }));
+    F('Pack Mule', () => cr('Pack Mule', '3', 1, 3, 'c', 3.3, 'beast', { etb: [ramp(1)] }));
+    F("Explorer's Compass", () => rl("Explorer's Compass", '2', 'c', 3, 'coin', { act: A('3', true, ramp(1)) }));
+    F('Stone Idol', () => cr('Stone Idol', '4', 0, 0, 'u', 3.7, 'gear', { landPT: true }));
+    F('Canyon Lookout', () => cr('Mesa Colossus', '5WW', 6, 8, 'c', 3.5, 'giant', { kw: ['vigilance'], etb: [gn(5)] }));
+    F('Sky Whale', () => cr('Sky Whale', '6U', 6, 7, 'c', 3.6, 'serpent', { kw: ['flying'], etb: [dr(2)] }));
+    F('Tar Pit Horror', () => cr('Tar Pit Horror', '5BB', 7, 6, 'c', 3.6, 'bat', { kw: ['menace'], etb: [dn(3)] }));
+    F('Crater Giant', () => cr('Crater Giant', '6R', 7, 6, 'c', 3.6, 'giant', { kw: ['trample'], etb: [dm(3, 'any')] }));
+    F('Trailblazer Wurm', () => cr('Trailblazer Wurm', '6G', 8, 8, 'u', 3.9, 'serpent', { kw: ['trample'], landfall: [gw(1)] }));
+    F('Landslide', () => sp('Landslide', '2R', 'sorcery', 'c', 3.7, 'flame', [{ k: 'dmg', tg: 'creature', perLand: true }]));
+    F('Wild Growth', () => sp('Wild Growth', '1G', 'instant', 'c', 3.2, 'tree', [{ k: 'pump', tg: 'creature', perLand: true, p: 0, t: 0 }]));
+  }
+
   // ---------- flavour text (shown when there is room in the text box) ----------
-  const FLV = (set, o) => { for (const n of Object.keys(o)) { const d = Object.values(CARDS).find(c => c.set === set && c.name === n); if (!d) throw new Error('flavour: no ' + n); d.flavor = o[n]; } };
+  const FLV = (set, o) => { for (const n of Object.keys(o)) { const d = Object.values(CARDS).find(c => c.set === set && c.name === n); if (d) d.flavor = o[n]; } };
   FLV('hollow', {
     'Hob Lamplighter': 'He lights every lamp in the burrow, then complains about the glare.', 'Hearthside Hob': 'First to the fire, last to the washing-up.', 'Burrow Sentry': '"Password?" "There isn\'t one." "Correct."',
     'Dawn Mimic': 'It woke up as a rooster and decided to go with it.', 'Quarry Shieldbearer': 'The shield used to be a door. The door used to be a hill.', 'Hob Mustering': 'A Hob army assembles in the time it takes to say "free pie".',
@@ -1341,15 +1447,15 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     hollow: { key: 'hollow', name: 'Hollowmere', tag: 'Five tribes of a storybook countryside', groupWord: 'The five tribes',
       groups: Object.keys(TRIBES).map(k => ({ name: TRIBES[k].plural, colors: TRIBES[k].colors, text: TRIBES[k].blurb })),
       mechs: [['Tribes', 'Most creatures belong to a tribe. Lords strengthen the rest of their tribe, and some cards count how many of a tribe you control.'], ['Kin', MECH.kin], ['Mimic', MECH.mimic], ['Wager', MECH.wager], ['Fleeting', MECH.fleet], ['Abilities', MECH.act]].concat(COMMON_MECHS) },
-    eclipse: { key: 'eclipse', name: 'Hollowmere Eclipsed', tag: 'The same tribes after the sun goes out', groupWord: 'The five tribes',
-      groups: [['Hobs', 'WB', 'Swarm and come back. Unquiet bodies and tokens.'], ['Wardens', 'BG', 'Wilt and deathtouch: every scratch is permanent.'], ['Tidefolk', 'GU', 'Card advantage from abilities.'], ['Emberkin', 'UR', 'Fast, hasty, and hard to keep down.'], ['Stonekin', 'RW', 'Huge, with mana-hungry abilities.']].map(g => ({ name: g[0], colors: g[1], text: g[2] })),
-      mechs: [['Wilt', MECH.wilt], ['Unquiet', MECH.unquiet], ['Abilities', MECH.act], ['Kin', MECH.kin], ['Mimic', MECH.mimic]].concat(COMMON_MECHS) },
+    eclipse: { key: 'eclipse', name: 'Hollowmere Eclipsed', tag: 'Nothing heals after the sun goes out', groupWord: 'Five ways to outlast',
+      groups: [['Hobs', 'WB', 'Die, come back, and drain a little each time. Mend to do it again.'], ['Wardens', 'BG', 'Wither everything, then cull whatever carries a counter.'], ['Tidefolk', 'GU', 'Oversized bodies that arrive withered, and the Mending to fix them.'], ['Emberkin', 'UR', 'Dread: once a blocker is scratched it cannot stop you.'], ['Stonekin', 'RW', 'Stoneskin giants that shrug off the damage everyone else keeps.']].map(g => ({ name: g[0], colors: g[1], text: g[2] })),
+      mechs: [['Endless dusk', MECH.dusk], ['Mend', MECH.mend], ['Dread', MECH.dread], ['Stoneskin', MECH.stoneskin], ['Unquiet', MECH.unquiet], ['Abilities', MECH.act]].concat(COMMON_MECHS) },
     grave: { key: 'grave', name: 'Graveshire', tag: 'Villagers against the night', groupWord: 'The five factions',
       groups: [['Humans', 'GW', 'Go wide with villagers and a lord.'], ['Spirits', 'WU', 'Flyers and tempo.'], ['Risen', 'UB', 'Fill your graveyard, then use it.'], ['Nobles', 'BR', 'Lifelink, haste and drain.'], ['Beastfolk', 'RG', 'Feral: huge whenever a turn passes with no spells.']].map(g => ({ name: g[0], colors: g[1], text: g[2] })),
       mechs: [['Echo', MECH.echo], ['Grim', MECH.grim], ['Feral', MECH.feral], ['Abilities', MECH.act]].concat(COMMON_MECHS) },
-    far: { key: 'far', name: 'Farreach', tag: 'Expeditions on a wild frontier', groupWord: 'The five expeditions',
-      groups: [['The Company', 'GW', 'A party that grows with each member who joins.'], ['Skyfarers', 'WU', 'Flyers that swell when you play a land.'], ['Delvers', 'UB', 'Bolster for cards and removal.'], ['Raiders', 'BR', 'Haste, and life loss from your land drops.'], ['Trailblazers', 'RG', 'Every land is a combat trick.']].map(g => ({ name: g[0], colors: g[1], text: g[2] })),
-      mechs: [['Trailblaze', MECH.trail], ['Bolster', MECH.kick], ['Company', MECH.company], ['Abilities', MECH.act]].concat(COMMON_MECHS) },
+    far: { key: 'far', name: 'Farreach', tag: 'Two lands a turn on a wild frontier', groupWord: 'The five expeditions',
+      groups: [['The Company', 'GW', 'A party that grows with each member who joins.'], ['Skyfarers', 'WU', 'Flyers that swell twice a turn as your lands arrive.'], ['Delvers', 'UB', 'Bolster everything: you will have the mana.'], ['Raiders', 'BR', 'Haste, and life loss from every land drop.'], ['Trailblazers', 'RG', 'Ramp into eight-drops and spells that count your lands.']].map(g => ({ name: g[0], colors: g[1], text: g[2] })),
+      mechs: [['Open frontier', MECH.frontier], ['Sites', MECH.site], ['Big mana', MECH.ramp], ['Trailblaze', MECH.trail], ['Bolster', MECH.kick], ['Company', MECH.company], ['Abilities', MECH.act]].concat(COMMON_MECHS) },
   };
   const plural = t => (TRIBES[t] ? TRIBES[t].plural : /folk$|kin$|Company$|Risen$/.test(t) ? t : t + 's');
 
@@ -1361,12 +1467,17 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   const castFxs = (d, a) => d.modes ? d.modes[(a && a.mode) || 0].fx : d.fx;
   const TG = { relic: 'target Relic', any: 'any target', creature: 'target creature', oppCreature: 'target creature an opponent controls', mine: 'target creature you control', flyer: 'target creature with flying', spell: 'target spell' };
   function fxText(f) {
-    const X = f.per ? `, where X is the number of ${plural(f.per)} you control` : '', n = f.per ? 'X' : f.n, kin = f.ifKin ? 'Kin \u2014 ' : f.ifGrim ? 'Grim \u2014 ' : '';
+    const X = f.per ? `, where X is the number of ${plural(f.per)} you control` : f.perLand ? ', where X is the number of lands you control' : f.perWilt ? ', where X is the number of creatures your opponent controls with -1/-1 counters' : '', n = isX(f) ? 'X' : f.n, kin = f.ifKin ? 'Kin \u2014 ' : f.ifGrim ? 'Grim \u2014 ' : '';
     return kin + fxText1(f, n, X);
   }
   function fxText1(f, n, X) {
     switch (f.k) {
       case 'dmg': return `Deal ${n} damage to ${TG[f.tg]}${X}.`;
+      case 'mend': return 'Mend target creature you control.';
+      case 'mendSelf': return 'Mend this creature.';
+      case 'mendAll': return 'Mend each creature you control.';
+      case 'ramp': return `Put ${f.n === 1 ? 'a basic land' : 'two basic lands'} from your deck onto the battlefield tapped.`;
+      case 'fetch': return 'Put a basic land from your deck into your hand.';
       case 'wilt': return `Put ${f.n === 1 ? 'a -1/-1 counter' : f.n + ' -1/-1 counters'} on ${TG[f.tg]}.`;
       case 'tap': return `Tap ${TG[f.tg]}.`;
       case 'smash': return 'Destroy target Relic.';
@@ -1377,14 +1488,14 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
       case 'grow': return `Put ${f.n === 1 ? 'a +1/+1 counter' : f.n + ' +1/+1 counters'} on this creature.`;
       case 'wager': return `Wager. If you win: ${f.win.map(fxText).join(' ')}`;
       case 'sweep': return `Deal ${f.n} damage to each creature.`;
-      case 'destroy': return `Destroy ${f.cond === 'tapped' ? 'target tapped creature' : f.cond === 'big' ? 'target creature with power 4 or more' : f.cond === 'small' ? 'target creature that costs 3 or less' : 'target creature'}.`;
+      case 'destroy': return `Destroy ${f.cond === 'tapped' ? 'target tapped creature' : f.cond === 'big' ? 'target creature with power 4 or more' : f.cond === 'small' ? 'target creature that costs 3 or less' : f.cond === 'wilted' ? 'target creature with a -1/-1 counter on it' : 'target creature'}.`;
       case 'bounce': return "Return target creature to its owner's hand.";
       case 'counter': return `Counter target ${f.cond === 'noncreature' ? 'noncreature ' : ''}spell.`;
-      case 'pump': return `Target creature gets +${f.p}/+${f.t}${f.kw ? ' and gains ' + f.kw.join(', ') : ''} until end of turn.`;
+      case 'pump': return `${f.tg === 'mine' ? 'Target creature you control' : 'Target creature'} gets +${X ? 'X' : f.p}/+${X ? 'X' : f.t}${f.kw ? ' and gains ' + f.kw.join(', ') : ''} until end of turn${X}.`;
       case 'counters': return `Put ${f.n === 1 ? 'a +1/+1 counter' : f.n + ' +1/+1 counters'} on target creature you control.`;
-      case 'draw': return f.per ? `Draw X cards${X}.` : `Draw ${f.n === 1 ? 'a card' : f.n + ' cards'}.`;
+      case 'draw': return X ? `Draw X cards${X}.` : `Draw ${f.n === 1 ? 'a card' : f.n + ' cards'}.`;
       case 'gain': return `You gain ${n} life${X}.`;
-      case 'drain': return f.per ? `Your opponent loses X life and you gain X${X}.` : `Your opponent loses ${f.n} life and you gain ${f.n}.`;
+      case 'drain': return X ? `Your opponent loses X life and you gain X${X}.` : `Your opponent loses ${f.n} life and you gain ${f.n}.`;
       case 'ping': return `Your opponent loses ${f.n} life.`;
       case 'token': return `Create ${f.n === 1 ? 'a' : ['', '', 'two', 'three'][f.n]} ${f.tok.p}/${f.tok.t} ${f.n > 1 && /man$/.test(f.tok.name) ? f.tok.name.replace(/man$/, 'men') : f.tok.name}${f.n > 1 && !/folk$|kin$|man$/.test(f.tok.name) ? 's' : ''}${f.tok.kw.length ? ' with ' + f.tok.kw.join(', ') : ''}.`;
       case 'arrest': return `Arrest ${TG[f.tg]}.`;
@@ -1396,9 +1507,11 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   }
   function rulesText(d) {
     const L = [];
-    if (d.type === 'land') { if (d.tapped) L.push('Enters tapped.'); L.push(`{T}: add ${d.produces.map(c => '{' + c + '}').join(' or ')}.`); return L; }
+    if (d.type === 'land') { if (d.tapped) L.push('Enters tapped.'); L.push(d.produces.length === 5 ? '{T}: add one mana of any colour.' : `{T}: add ${d.produces.map(c => '{' + c + '}').join(' or ')}.`); if (d.etb) L.push('When this enters: ' + d.etb.map(fxText).join(' ')); return L; }
     if (d.kw && d.kw.length) L.push(cap(d.kw.join(', ')));
     if (d.mimic) L.push('Mimic');
+    if (d.ecn) L.push(`Enters with ${d.ecn === 1 ? 'a -1/-1 counter' : 'two -1/-1 counters'}.`);
+    if (d.landPT) L.push('Its power and toughness are each equal to the number of lands you control.');
     if (d.fleet) L.push('Fleeting {' + d.fleet + '}');
     if (d.kin) L.push('Kin: ' + [d.kin.p || d.kin.t ? `gets +${d.kin.p}/+${d.kin.t}` : '', d.kin.kw ? 'has ' + d.kin.kw.join(', ') : ''].filter(Boolean).join(' and ') + '.');
     if (d.lord) L.push(`${d.lord.tribe === '*' ? (d.type === 'creature' ? 'Other creatures' : 'Creatures') : 'Other ' + plural(d.lord.tribe)} you control ${[d.lord.p || d.lord.t ? `get +${d.lord.p}/+${d.lord.t}` : '', d.lord.kw ? 'have ' + d.lord.kw.join(', ') : ''].filter(Boolean).join(' and ')}.`);
@@ -1429,6 +1542,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     if (all.some(f => f.k === 'wager')) H.push(MECH.wager);
     for (const k of ['menace', 'hexproof', 'defender']) if ((d.kw || []).includes(k)) H.push(MECH[k]); if (d.type === 'relic') H.push(MECH.relic); if (d.type === 'aura') H.push(MECH.aura); if (d.modes) H.push(MECH.modes);
     if ((d.kw || []).includes('wilt')) H.push(MECH.wilt); if ((d.kw || []).includes('unquiet')) H.push(MECH.unquiet); if (d.act) H.push(MECH.act); if (d.kick) H.push(MECH.kick); if (d.echo) H.push(MECH.echo);
+    if ((d.kw || []).includes('dread')) H.push(MECH.dread); if ((d.kw || []).includes('stoneskin')) H.push(MECH.stoneskin); if (d.ecn || all.some(f => /^mend/.test(f.k))) H.push(MECH.mend); if (d.site) H.push(MECH.site);
     if (all.some(f => f.ifGrim)) H.push(MECH.grim); if (d.feral) H.push(MECH.feral); if (d.landfall) H.push(MECH.trail); if (d.company) H.push(MECH.company);
     return H;
   }
@@ -1450,7 +1564,9 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   const shares = (a, b) => { const da = defOf(a), db = defOf(b); if (!(da.mimic || da.tribe) || !(db.mimic || db.tribe)) return false; return !!(da.mimic || db.mimic || da.tribe === db.tribe); };
   const hasKin = (s, x) => s.bf.some(y => y !== x && y.ctrl === x.ctrl && isCreature(y) && shares(x, y));
   const countTribe = (s, p, t) => s.bf.filter(x => x.ctrl === p && isTribe(x, t)).length;
-  const num = (s, f, me) => f.per ? countTribe(s, me, f.per) : f.n;
+  const landsOf = (s, p) => s.bf.filter(x => x.ctrl === p && defOf(x).type === 'land').length;
+  const isX = f => !!(f.per || f.perLand || f.perWilt);
+  const num = (s, f, me) => f.per ? countTribe(s, me, f.per) : f.perLand ? landsOf(s, me) : f.perWilt ? creatures(s, 1 - me).filter(x => x.counters < 0).length : f.n;
   function refresh(s) {
     const cs = creatures(s);
     for (const x of cs) {
@@ -1458,6 +1574,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
       for (const y of s.bf) { const l = defOf(y).lord; if (l && y !== x && y.ctrl === x.ctrl && (l.tribe === '*' || isTribe(x, l.tribe))) { a.p += l.p; a.t += l.t; if (l.kw) a.kw.push(...l.kw); } }
       if (d.kin && hasKin(s, x)) { a.p += d.kin.p; a.t += d.kin.t; if (d.kin.kw) a.kw.push(...d.kin.kw); }
       x.pac = false; for (const q of x.att || []) { const au = CARDS[q.c].aura; if (au.pacify) x.pac = true; else { a.p += au.p || 0; a.t += au.t || 0; if (au.kw) a.kw.push(...au.kw); } }
+      if (d.landPT) { const n = landsOf(s, x.ctrl); a.p += n; a.t += n; }
       if (d.feral && s.quiet) { a.p += d.feral.p; a.t += d.feral.t; if (d.feral.kw) a.kw.push(...d.feral.kw); }
       x.aura = a.p || a.t || a.kw.length ? a : null;
     }
@@ -1466,6 +1583,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   function newGame(seed, decks, names, first) {
     const s = { seed: (Math.abs(seed) % 2147483646) + 1, turn: 0, active: 0, phase: 'main1', players: [], bf: [], stack: [], todo: [], win: [], decision: null,
       prio: 0, passCount: 0, winner: null, log: [], ev: [], nid: 1, names: names || ['You', 'Rival'], beat: false, dmgStep: 0, died: 0, spells: 0, quiet: false, exile: [] };
+    { const n = {}; for (const c of decks[0]) { const k = CARDS[c].set; if (k !== 'all') n[k] = (n[k] || 0) + 1; } s.set = Object.keys(n).sort((a, b) => n[b] - n[a])[0] || 'spire'; }
     for (let p = 0; p < 2; p++) {
       const lib = decks[p].map(c => ({ iid: s.nid++, c, owner: p }));
       shuffle(s, lib);
@@ -1513,7 +1631,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     const opp = 1 - ctrl, cs = creatures(s).filter(x => !(x.ctrl === opp && has(x, 'hexproof'))), id = x => ({ id: x.iid });
     switch (f.tg) {
       case 'any': return [{ p: opp }, ...cs.map(id), { p: ctrl }];
-      case 'creature': return cs.filter(x => f.cond === 'tapped' ? x.tapped : f.cond === 'big' ? power(x) >= 4 : f.cond === 'small' ? cmc(defOf(x)) <= 3 : true).map(id);
+      case 'creature': return cs.filter(x => f.cond === 'tapped' ? x.tapped : f.cond === 'big' ? power(x) >= 4 : f.cond === 'small' ? cmc(defOf(x)) <= 3 : f.cond === 'wilted' ? x.counters < 0 : true).map(id);
       case 'oppCreature': return cs.filter(x => x.ctrl === opp).map(id);
       case 'mine': return cs.filter(x => x.ctrl === ctrl).map(id);
       case 'flyer': return cs.filter(x => has(x, 'flying')).map(id);
@@ -1539,6 +1657,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     const x = { iid: card ? card.iid : s.nid++, c: card ? card.c : null, owner: card ? card.owner : ctrl, tok: tk || null, ctrl, tapped: false, sick: true, dmg: 0, counters: 0, eot: null, detain: null, haste: false, dt: false, attacking: false, blocking: null, blocked: false };
     const d = defOf(x);
     if (d.type === 'land' && d.tapped) x.tapped = true;
+    if (d.ecn) x.counters = -d.ecn;
     s.bf.push(x); ev(s, { t: 'enter', id: x.iid });
     if (d.uproar) s.todo.push({ fx: { k: 'uproar' }, ctrl, src: x.iid });
     for (const f of d.etb || []) s.todo.push({ fx: f, ctrl, src: x.iid, name: d.name, kick: !!kick });
@@ -1555,7 +1674,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     for (const f of d.dies || []) s.todo.push({ fx: f, ctrl: x.ctrl, src: x.iid, name: d.name });
   }
   function damagePerm(s, x, n, srcPerm) {
-    if (n <= 0) return; if (srcPerm && has(srcPerm, 'wilt')) x.counters -= n; else x.dmg += n; ev(s, { t: 'dmg', id: x.iid, n });
+    if (n <= 0) return; if ((s.set === 'eclipse' || (srcPerm && has(srcPerm, 'wilt'))) && !has(x, 'stoneskin')) x.counters -= n; else x.dmg += n; ev(s, { t: 'dmg', id: x.iid, n });
     if (srcPerm && has(srcPerm, 'deathtouch')) x.dt = true;
     if (srcPerm && has(srcPerm, 'lifelink')) gainLife(s, srcPerm.ctrl, n);
   }
@@ -1576,6 +1695,11 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     if (f.tg && !targetOK(s, me, f, t)) return;
     const n = num(s, f, me);
     switch (f.k) {
+      case 'mend': if (x.counters < 0) { x.counters = 0; ev(s, { t: 'buff', id: x.iid }); log(s, `${tgName(s, t)} is mended.`); } break;
+      case 'mendSelf': if (src && src.counters < 0) { src.counters = 0; ev(s, { t: 'buff', id: src.iid }); log(s, `${defOf(src).name} is mended.`); } break;
+      case 'mendAll': { let k = 0; for (const y of creatures(s, me)) if (y.counters < 0) { y.counters = 0; ev(s, { t: 'buff', id: y.iid }); k++; } if (k) log(s, `${it.name} mends ${k} creature${k > 1 ? 's' : ''}.`); } break;
+      case 'ramp': for (let i = 0; i < f.n; i++) { const j = P.lib.findIndex(c => CARDS[c.c].basic); if (j < 0) break; const c = P.lib.splice(j, 1)[0], y = enter(s, c, me); y.tapped = true; log(s, `${it.name} puts ${CARDS[c.c].name} onto the battlefield.`); } break;
+      case 'fetch': { const j = P.lib.findIndex(c => CARDS[c.c].basic); if (j >= 0) { const c = P.lib.splice(j, 1)[0]; P.hand.push(c); ev(s, { t: 'draw', p: me, iid: c.iid }); log(s, `${it.name} finds ${CARDS[c.c].name}.`); } } break;
       case 'wilt': x.counters -= f.n; ev(s, { t: 'dmg', id: x.iid, n: f.n }); log(s, `${tgName(s, t)} gets ${f.n} -1/-1 counter${f.n > 1 ? 's' : ''}.`); break;
       case 'smash': log(s, `${it.name} destroys ${defOf(x).name}.`); ev(s, { t: 'zap', from: it.src, to: t, me, dark: true }); leave(s, x); ev(s, { t: 'die', id: x.iid }); if (!x.tok) s.players[x.owner].gy.push({ iid: x.iid, c: x.c, owner: x.owner }); break;
       case 'wiltOpp': for (const y of creatures(s, opp)) { y.counters -= f.n; ev(s, { t: 'dmg', id: y.iid, n: f.n }); } log(s, `${it.name} withers ${who(s, opp)}'s creatures.`); break;
@@ -1598,7 +1722,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
       case 'destroy': log(s, `${it.name} destroys ${tgName(s, t)}.`); ev(s, { t: 'zap', from: it.src, to: t, me, dark: true }); die(s, x); break;
       case 'bounce': log(s, `${tgName(s, t)} returns to hand.`); leave(s, x); ev(s, { t: 'bounce', id: x.iid }); if (!x.tok) s.players[x.owner].hand.push({ iid: x.iid, c: x.c, owner: x.owner }); break;
       case 'counter': { const i = s.stack.findIndex(q => q.sid === t.sid), q = s.stack.splice(i, 1)[0]; if (q.echo) (s.exile = s.exile || []).push(q.card); else s.players[q.card.owner].gy.push(q.card); ev(s, { t: 'countered', sid: q.sid, iid: q.card.iid }); log(s, `${CARDS[q.card.c].name} is countered.`); } break;
-      case 'pump': x.eot = x.eot || { p: 0, t: 0, kw: [] }; x.eot.p += f.p; x.eot.t += f.t; if (f.kw) x.eot.kw.push(...f.kw); ev(s, { t: 'buff', id: x.iid }); log(s, `${tgName(s, t)} gets +${f.p}/+${f.t}.`); break;
+      case 'pump': { const pp = f.perLand ? n : f.p, pt = f.perLand ? n : f.t; x.eot = x.eot || { p: 0, t: 0, kw: [] }; x.eot.p += pp; x.eot.t += pt; if (f.kw) x.eot.kw.push(...f.kw); ev(s, { t: 'buff', id: x.iid }); log(s, `${tgName(s, t)} gets +${pp}/+${pt}.`); } break;
       case 'counters': x.counters += f.n; ev(s, { t: 'buff', id: x.iid }); log(s, `${tgName(s, t)} gets ${f.n} +1/+1 counter${f.n > 1 ? 's' : ''}.`); break;
       case 'draw': if (n > 0) { drawCards(s, me, n); log(s, `${who(s, me)} draw${me === 0 && s.names[0] === 'You' ? '' : 's'} ${n}.`); } break;
       case 'gain': gainLife(s, me, n); break;
@@ -1653,7 +1777,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   // ---------- combat ----------
   const canAttack = x => isCreature(x) && !x.pac && !x.tapped && (!x.sick || has(x, 'haste')) && x.detain == null && !has(x, 'defender');
   const canBlock = x => isCreature(x) && !x.pac && !x.tapped && x.detain == null;
-  const canBlockThis = (b, a) => !has(a, 'flying') || has(b, 'flying') || has(b, 'reach');
+  const canBlockThis = (b, a) => (!has(a, 'flying') || has(b, 'flying') || has(b, 'reach')) && !(has(a, 'dread') && b.counters < 0);
   function combatDamage(s, fsStep, anyFS) {
     const D = 1 - s.active, hits = [];
     const deals = x => !anyFS || (fsStep ? has(x, 'first strike') : !has(x, 'first strike'));
@@ -1752,7 +1876,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     for (const c of P.hand) {
       if (seen.has(c.c)) continue; seen.add(c.c);
       const def = CARDS[c.c];
-      if (def.type === 'land') { if (sorc && !P.landPlayed) acts.push({ type: 'land', iid: c.iid }); continue; }
+      if (def.type === 'land') { if (sorc && (P.landPlayed | 0) < (s.set === 'far' ? 2 : 1)) acts.push({ type: 'land', iid: c.iid }); continue; }
       if (!(sorc || def.type === 'instant' || (def.kw || []).includes('flash'))) continue;
       if (def.fleet) pushCast(c, def, { fleet: true });
       pushCast(c, def, {}); if (def.kick) pushCast(c, def, { kick: true });
@@ -1783,7 +1907,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     const def = CARDS[c.c];
     if (!d || d.type !== 'priority' || d.player !== p) return 'Not right now.';
     const sorc = p === s.active && !s.stack.length && (s.phase === 'main1' || s.phase === 'main2');
-    if (def.type === 'land') return !sorc ? 'Lands can only be played in your own main phase.' : P.landPlayed ? 'You already played a land this turn.' : null;
+    if (def.type === 'land') return !sorc ? 'Lands can only be played in your own main phase.' : (P.landPlayed | 0) >= (s.set === 'far' ? 2 : 1) ? (s.set === 'far' ? 'You already played two lands this turn.' : 'You already played a land this turn.') : null;
     if (!(sorc || def.type === 'instant' || def.kw.includes('flash'))) return 'Only in your own main phase, with nothing waiting to resolve.';
     if (!payPlan(s, p, def) && !(def.fleet && payPlan(s, p, def, true))) return 'Not enough mana of the right colours.';
     const tfs = def.type === 'aura' ? [auraFx(def)] : def.modes ? def.modes.map(m => m.fx.find(f => f.tg)) : [def.fx && def.fx.find(f => f.tg && !f.ifKick)];
@@ -1798,7 +1922,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
       case 'pass': if (d.type !== 'priority') throw new Error('bad pass'); if (s.stack.length) { s.passCount++; s.prio = 1 - p; } else s.win.shift(); break;
       case 'land': {
         const i = P.hand.findIndex(c => c.iid === a.iid), c = P.hand.splice(i, 1)[0];
-        P.landPlayed = true; enter(s, c, p); log(s, `${who(s, p)} play${p === 0 && s.names[0] === 'You' ? '' : 's'} ${CARDS[c.c].name}.`); break;
+        P.landPlayed = (P.landPlayed | 0) + 1; enter(s, c, p); log(s, `${who(s, p)} play${p === 0 && s.names[0] === 'You' ? '' : 's'} ${CARDS[c.c].name}.`); break;
       }
       case 'cast': {
         const zone = a.gy ? P.gy : P.hand, i = zone.findIndex(c => c.iid === a.iid), c = zone[i], def = CARDS[c.c], m = { fleet: !!(a.fleet && def.fleet), kick: !!(a.kick && def.kick), echo: !!(a.gy && def.echo) }, plan = payPlan(s, p, def, m);
@@ -1857,7 +1981,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   }
   function scoreFx(s, f, t, me, name) {
     const opp = 1 - me, x = t && t.id != null ? perm(s, t.id) : null, mine = x && x.ctrl === me, O = s.players[opp], inCombat = x && (x.attacking || x.blocking != null);
-    if (f.per) f = Object.assign({}, f, { n: num(s, f, me) });
+    if (isX(f)) f = Object.assign({}, f, { n: num(s, f, me) }, f.k === 'pump' ? { p: num(s, f, me), t: num(s, f, me) } : {});
     if (f.k === 'dmg' && f.n <= 0) return -5;
     switch (f.k) {
       case 'dmg':
@@ -1867,6 +1991,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
       case 'bounce': return mine ? -50 : (x.attacking ? val(x) * 1.5 : x.counters || val(x) >= 10 ? val(x) : 2);
       case 'wilt': return mine ? -50 : (f.n >= tough(x) - x.dmg ? val(x) * 3 + 5 : val(x) * 0.4 + 1);
       case 'smash': return mine ? -50 : 6 + (defOf(x).r || 3);
+      case 'mend': return mine && x.counters < 0 ? 3 - x.counters * 3 : -5;
       case 'tap': return mine || x.tapped ? -5 : s.active === me && s.phase === 'main1' ? val(x) * 0.7 : s.active !== me && s.phase === 'main1' && canAttack(x) ? val(x) * 0.7 : -1;
       case 'arrest': return mine ? -50 : x.detain != null ? -1 : x.attacking ? val(x) * 2 : val(x) * (x.tapped ? 0.3 : 1);
       case 'counters': return mine ? 6 + val(x) * 0.3 : -50;
@@ -1907,14 +2032,16 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     for (let f of castFxs(d, a)) {
       let v;
       if (f.ifKick && !a.kick) continue; if (f.ifGrim && !s.died) continue;
-      if (f.per) f = Object.assign({}, f, { n: num(s, f, me) });
+      if (isX(f)) f = Object.assign({}, f, { n: num(s, f, me) });
       switch (f.k) {
+        case 'mendAll': { const k = creatures(s, me).reduce((a, y) => a + Math.max(0, -y.counters), 0); v = k >= 2 ? 2 + k * 2 : castFxs(d, a).length > 1 ? 0 : -5; break; }
+        case 'ramp': v = myTurnMain && P.lib.some(c => CARDS[c.c].basic) ? 9 : -5; break;
         case 'mill': v = P.lib.length < 14 ? -9 : 0.5; break;
         case 'wager': v = 1.5; break;
         case 'sweepOpp': v = 6; break;
         case 'wiltOpp': v = creatures(s, opp).length ? 3 + creatures(s, opp).length * 2 : -1; break;
         case 'counter': v = -1; break;
-        case 'draw': v = f.n <= 0 ? 0 : myTurnMain || s.phase === 'end' ? 5 + f.n * 2 : -1; break;
+        case 'draw': v = f.n <= 0 ? 0 : P.lib.length < 6 ? -9 : myTurnMain || s.phase === 'end' ? 5 + f.n * 2 : -1; break;
         case 'sift': v = 1; break;
         case 'gain': v = f.n <= 0 ? 0 : P.life <= 8 ? 4 : 1; break;
         case 'drain': case 'ping': v = f.n <= 0 ? 0 : f.n >= O.life ? 1000 : 4 + f.n; break;
@@ -2020,6 +2147,9 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
         case 'gain': v += 1; break; case 'drain': case 'ping': v += f.n >= s.players[opp].life ? 1000 : s.phase === 'end' || s.phase === 'main2' ? 4 : -1; break;
         case 'token': v += mainNow && s.phase === 'main2' ? 5 : -1; break; case 'regrow': v += P.gy.some(g => CARDS[g.c].type === 'creature') && (s.phase === 'end' || s.phase === 'main2') ? 5 : -5; break;
         case 'grow': v += s.phase === 'end' || s.phase === 'main2' ? 4 : -1; break;
+        case 'mendSelf': v += x.counters < 0 && (s.phase === 'end' || s.phase === 'main2') ? 3 - x.counters * 2 : -5; break;
+        case 'ramp': v += mainNow && s.phase === 'main2' && P.lib.some(c => CARDS[c.c].basic) ? 5 : -5; break;
+        case 'sweep': { let m = 0, t = 0; for (const y of creatures(s)) { if (has(y, 'stoneskin') && f.n < tough(y) - y.dmg) continue; const w = f.n >= tough(y) - y.dmg ? val(y) : val(y) * 0.3; if (y.ctrl === me) m += w; else t += w; } v += t - m > 2 ? t - m : -5; break; }
         case 'pumpSelf': v += x.attacking && !x.blocked && s.phase === 'afterBlock' ? 4 : -1; break;
         default: v += scoreFx(s, f, a.target, me);
       }
@@ -2065,11 +2195,11 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     return finishDeck(best.main, picks, best.pr);
   }
   function finishDeck(spells, picks, pr) {
-    const gates = picks.filter(id => CARDS[id].type === 'land' && CARDS[id].produces.every(c => pr.includes(c)));
+    const gates = picks.filter(id => CARDS[id].type === 'land' && (CARDS[id].produces.length === 5 || CARDS[id].produces.every(c => pr.includes(c)))).sort((a, b) => CARDS[b].r - CARDS[a].r);
     const nLand = Math.max(30 - spells.length, 12), pips = {}; let tot = 0;
     for (const c of pr) pips[c] = 0;
     for (const id of spells) { const c = parseCost(CARDS[id].cost); for (const k of pr) { pips[k] += c[k]; tot += c[k]; } }
-    const lands = gates.slice(0, Math.min(gates.length, 3)), nb = nLand - lands.length;
+    const lands = gates.slice(0, Math.min(gates.length, gates.some(id => CARDS[id].site) ? 5 : 3)), nb = nLand - lands.length;
     let a = tot ? Math.round(nb * pips[pr[0]] / tot) : Math.ceil(nb / 2);
     if (pips[pr[0]] && a < 3) a = Math.min(3, nb); if (pips[pr[1]] && nb - a < 3) a = Math.max(0, nb - 3);
     for (let i = 0; i < nb; i++) lands.push(BASICS[i < a ? pr[0] : pr[1]].id);
@@ -2079,7 +2209,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   function finishAny(spells, picks) {   // lands for a hand-picked list of spells (any number of colours)
     const cols = deckColors(spells), w = {}; let tot = 0;
     for (const id of spells) { const c = parseCost(CARDS[id].cost); for (const k of cols) { w[k] = (w[k] || 0) + c[k]; tot += c[k]; } }
-    const gates = picks.filter(id => CARDS[id].type === 'land' && CARDS[id].produces.every(c => cols.includes(c))).slice(0, 3);
+    const gates0 = picks.filter(id => CARDS[id].type === 'land' && (CARDS[id].produces.length === 5 || CARDS[id].produces.every(c => cols.includes(c)))).sort((a, b) => CARDS[b].r - CARDS[a].r), gates = gates0.slice(0, gates0.some(id => CARDS[id].site) ? 5 : 3);
     const nLand = Math.max(30 - spells.length, 12), nb = nLand - gates.length, lands = gates.slice();
     let left = nb; cols.forEach((c, i) => { let n = i === cols.length - 1 ? left : Math.max(tot ? Math.round(nb * w[c] / tot) : 0, Math.min(2, left)); n = Math.min(n, left); left -= n; for (let k = 0; k < n; k++) lands.push(BASICS[c].id); });
     return { deck: spells.concat(lands), spells, lands, colors: cols };
@@ -2516,47 +2646,69 @@ const Art = (() => {
     }
   }
   function wrap(g, text, maxW, size) { const out = []; let line = ''; for (const w of text.split(' ')) { const t = line ? line + ' ' + w : w; if (richW(g, t, size) > maxW && line) { out.push(line); line = w; } else line = t; } if (line) out.push(line); return out; }
+  // Each set has its own card dress: paper, ink, frame texture and the shape of the art window.
+  const DRESS = {
+    spire: { p0: '#f5f7fb', p1: '#cfd7e4', ink: '#10141c', sub: '#3a4354', win: 'cut', tex: 'pin', rule: 'rgba(20,30,50,.3)' },
+    hollow: { p0: '#fffaf0', p1: '#e9dfc4', ink: '#17130f', sub: '#4a3d2a', win: 'rect', tex: 'diag', rule: 'rgba(60,45,20,.3)' },
+    eclipse: { p0: '#3a3547', p1: '#1c1925', ink: '#f1eadb', sub: '#b9aec9', win: 'rect', tex: 'ash', rule: 'rgba(255,240,210,.3)', dim: true },
+    grave: { p0: '#efe1bb', p1: '#c9b381', ink: '#2a1a0e', sub: '#5a4022', win: 'gothic', tex: 'hatch', rule: 'rgba(70,40,10,.35)' },
+    far: { p0: '#fdf5e1', p1: '#ead2a0', ink: '#2b2010', sub: '#6b5020', win: 'round', tex: 'contour', rule: 'rgba(90,60,10,.3)' },
+  };
+  function winPath(g, kind, x, y, w, h, u) {
+    g.beginPath();
+    if (kind === 'cut') { const c = 5 * u; g.moveTo(x + c, y); g.lineTo(x + w - c, y); g.lineTo(x + w, y + c); g.lineTo(x + w, y + h - c); g.lineTo(x + w - c, y + h); g.lineTo(x + c, y + h); g.lineTo(x, y + h - c); g.lineTo(x, y + c); g.closePath(); }
+    else if (kind === 'gothic') { g.moveTo(x, y + h); g.lineTo(x, y + h * 0.42); g.bezierCurveTo(x, y + h * 0.12, x + w * 0.3, y + h * 0.02, x + w / 2, y - h * 0.035); g.bezierCurveTo(x + w * 0.7, y + h * 0.02, x + w, y + h * 0.12, x + w, y + h * 0.42); g.lineTo(x + w, y + h); g.closePath(); }
+    else if (kind === 'round') rr(g, x, y, w, h, 7 * u);
+    else g.rect(x, y, w, h);
+  }
   function paint(cv, d) {
-    const g = cv.getContext('2d'), u = cv.width / 100, H = cv.height, F = FR[frameKey(d)], isC = d.type === 'creature';
+    const g = cv.getContext('2d'), u = cv.width / 100, H = cv.height, F = FR[frameKey(d)], isC = d.type === 'creature', DS = DRESS[d.set === 'all' || !d.set ? CUR.set : d.set] || DRESS.hollow;
     g.clearRect(0, 0, cv.width, H);
     rr(g, 0, 0, 100 * u, H, 5 * u); g.fillStyle = '#0b0a0f'; g.fill();
     const fg = g.createLinearGradient(0, 0, 100 * u, H); fg.addColorStop(0, F[0]); fg.addColorStop(0.5, F[1]); fg.addColorStop(1, F[2]);
     rr(g, 2.600 * u, 2.600 * u, 94.800 * u, H - 5.200 * u, 3.400 * u); g.fillStyle = fg; g.fill();
-    g.save(); g.clip(); g.globalAlpha = 0.1; g.strokeStyle = '#fff'; g.lineWidth = 0.5 * u; for (let i = -H; i < 100 * u; i += 3.2 * u) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + H, H); g.stroke(); } g.globalAlpha = 1; g.restore();
+    g.save(); g.clip(); g.globalAlpha = 0.1; g.strokeStyle = '#fff'; g.lineWidth = 0.5 * u;
+    if (DS.tex === 'pin') { g.globalAlpha = 0.13; for (let i = 0; i < 100 * u; i += 2.6 * u) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, H); g.stroke(); } }
+    else if (DS.tex === 'hatch') { for (let i = -H; i < 100 * u; i += 4 * u) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + H, H); g.stroke(); g.beginPath(); g.moveTo(i + H, 0); g.lineTo(i, H); g.stroke(); } }
+    else if (DS.tex === 'contour') { g.globalAlpha = 0.14; for (let j = 0; j < H; j += 4.2 * u) { g.beginPath(); for (let i = 0; i <= 100; i += 4) { const yy = j + Math.sin(i * 0.19 + j * 0.013) * 1.6 * u; if (i) g.lineTo(i * u, yy); else g.moveTo(0, yy); } g.stroke(); } }
+    else if (DS.tex === 'ash') { g.globalAlpha = 1; const vg = g.createLinearGradient(0, 0, 0, H); vg.addColorStop(0, 'rgba(8,6,14,.15)'); vg.addColorStop(1, 'rgba(8,6,14,.62)'); g.fillStyle = vg; g.fillRect(0, 0, 100 * u, H); g.globalAlpha = 0.12; let q = 7; for (let i = 0; i < 90; i++) { q = (q * 16807) % 2147483647; const ax = q % 1000 / 10 * u; q = (q * 16807) % 2147483647; const ay = q % 1000 / 1000 * H; g.fillStyle = '#fff'; g.fillRect(ax, ay, 0.5 * u, 0.5 * u); } }
+    else for (let i = -H; i < 100 * u; i += 3.2 * u) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + H, H); g.stroke(); }
+    g.globalAlpha = 1; g.restore();
     rr(g, 3.4 * u, 3.4 * u, 93.2 * u, H - 6.8 * u, 2.8 * u); g.lineWidth = 0.5 * u; g.strokeStyle = 'rgba(255,255,255,.45)'; g.stroke();
     if (d.rar === 'r' || d.rar === 'u') { rr(g, 1.3 * u, 1.3 * u, 97.4 * u, H - 2.6 * u, 4.2 * u); g.lineWidth = (d.rar === 'r' ? 1.3 : 0.8) * u; const rg = g.createLinearGradient(0, 0, 100 * u, H); if (d.rar === 'r') { rg.addColorStop(0, '#fff2b0'); rg.addColorStop(0.5, '#d49a1e'); rg.addColorStop(1, '#fff2b0'); } else { rg.addColorStop(0, '#eef4fb'); rg.addColorStop(0.5, '#8ea4bb'); rg.addColorStop(1, '#eef4fb'); } g.strokeStyle = rg; g.stroke(); }
-    const plate = (px, py, pw, ph, r) => { rr(g, px, py, pw, ph, r); const pg = g.createLinearGradient(0, py, 0, py + ph); pg.addColorStop(0, '#fffaf0'); pg.addColorStop(1, '#e9dfc4'); g.fillStyle = pg; g.fill(); g.lineWidth = 0.5 * u; g.strokeStyle = F[2]; g.stroke(); };
+    const plate = (px, py, pw, ph, r) => { rr(g, px, py, pw, ph, r); const pg = g.createLinearGradient(0, py, 0, py + ph); pg.addColorStop(0, DS.p0); pg.addColorStop(1, DS.p1); g.fillStyle = pg; g.fill(); g.lineWidth = 0.5 * u; g.strokeStyle = DS.dim ? F[0] : F[2]; g.stroke(); };
     // title
     plate(5 * u, 5 * u, 90 * u, 11 * u, 2.200 * u);
     const ps = d.type === 'land' ? [] : pips(d.cost); let px = 92 * u;
     for (let i = ps.length - 1; i >= 0; i--) { drawPip(g, ps[i], px - 3.600 * u, 10.500 * u, 3.600 * u); px -= 7.800 * u; }
-    g.fillStyle = '#17130f'; g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillStyle = DS.ink; g.textAlign = 'left'; g.textBaseline = 'middle';
     let fs = 6.200 * u; do { g.font = `700 ${fs}px Cinzel, Georgia, serif`; fs -= 0.250 * u; } while (g.measureText(d.name).width > px - 8.500 * u && fs > 3.500 * u);
     g.fillText(d.name, 7.500 * u, 10.800 * u);
     // art
-    drawArt(g, d, 6 * u, 18 * u, 88 * u, 56 * u); g.lineWidth = 0.9 * u; g.strokeStyle = '#0b0a0f'; g.strokeRect(6 * u, 18 * u, 88 * u, 56 * u); g.lineWidth = 0.35 * u; g.strokeStyle = 'rgba(255,255,255,.5)'; g.strokeRect(6.7 * u, 18.7 * u, 86.6 * u, 54.6 * u);
+    g.save(); winPath(g, DS.win, 6 * u, 18 * u, 88 * u, 56 * u, u); g.clip(); drawArt(g, d, 6 * u, 18 * u, 88 * u, 56 * u); g.restore();
+    winPath(g, DS.win, 6 * u, 18 * u, 88 * u, 56 * u, u); g.lineWidth = 0.9 * u; g.strokeStyle = '#0b0a0f'; g.stroke(); winPath(g, DS.win, 6.7 * u, 18.7 * u, 86.6 * u, 54.6 * u, u); g.lineWidth = 0.35 * u; g.strokeStyle = 'rgba(255,255,255,.5)'; g.stroke();
     // type bar
     plate(5 * u, 76 * u, 90 * u, 9 * u, 2 * u);
     const guild = d.set === 'spire' && d.colors.length === 2 && E.GUILDS[d.colors.join('')] ? E.GUILDS[d.colors.join('')].name : '';
-    g.fillStyle = '#17130f'; g.font = `700 ${4.600 * u}px Figtree, system-ui, sans-serif`;
+    g.fillStyle = DS.ink; g.font = `700 ${4.600 * u}px Figtree, system-ui, sans-serif`;
     g.fillText((d.token ? 'Token c' + E.typeLine(d).slice(1) : E.typeLine(d)) + (guild && d.type !== 'land' ? ' · ' + guild : ''), 7.500 * u, 80.700 * u);
     if (d.rar && d.rar !== 'b') { const cx = 89.500 * u, cy = 80.500 * u, r = 3 * u; g.beginPath(); if (d.set !== 'spire') { g.moveTo(cx, cy - r); g.quadraticCurveTo(cx + r * 1.2, cy - r * 0.2, cx, cy + r); g.quadraticCurveTo(cx - r * 1.2, cy - r * 0.2, cx, cy - r); } else { g.moveTo(cx, cy - r); g.lineTo(cx + r * 0.8, cy); g.lineTo(cx, cy + r); g.lineTo(cx - r * 0.8, cy); g.closePath(); } g.fillStyle = d.rar === 'r' ? '#e9b62a' : d.rar === 'u' ? '#8fb2d6' : '#3b3b3b'; g.fill(); g.lineWidth = 0.500 * u; g.strokeStyle = '#17130f'; g.stroke(); }
     // text box
     const ty = 87 * u, th = H - ty - 5.500 * u;
     plate(5 * u, ty, 90 * u, th, 2 * u);
-    { const wm = d.mimic ? 'mimic' : d.tribe ? ({ Hob: 'hob', Warden: 'warden', Tidefolk: 'tide', Emberkin: 'ember', Stonekin: 'giant', Human: 'soldier', Spirit: 'wisp', Risen: 'skull', Noble: 'bat', Beastfolk: 'beast', Company: 'banner' })[d.tribe] : null; if (wm) { const ws = th * 0.86 / 48; g.save(); g.globalAlpha = 0.09; g.translate(50 * u - 24 * ws, ty + th / 2 - 24 * ws); g.scale(ws, ws); g.fillStyle = '#000'; for (const [dd, k] of GL[wm]) if (k === 'f') g.fill(new Path2D(dd)); g.restore(); } }
+    { const wm = d.mimic ? 'mimic' : d.tribe ? ({ Hob: 'hob', Warden: 'warden', Tidefolk: 'tide', Emberkin: 'ember', Stonekin: 'giant', Human: 'soldier', Spirit: 'wisp', Risen: 'skull', Noble: 'bat', Beastfolk: 'beast', Company: 'banner' })[d.tribe] : null; if (wm) { const ws = th * 0.86 / 48; g.save(); g.globalAlpha = 0.09; g.translate(50 * u - 24 * ws, ty + th / 2 - 24 * ws); g.scale(ws, ws); g.fillStyle = DS.dim ? '#fff' : '#000'; for (const [dd, k] of GL[wm]) if (k === 'f') g.fill(new Path2D(dd)); g.restore(); } }
     const paras = E.rulesText(d), maxW = 84 * u, room = th - 4 * u - (isC ? 9 * u : 0);
     let size = 6 * u, lines;
     for (; size >= 3.900 * u; size -= 0.300 * u) { g.font = `600 ${size}px Figtree, system-ui, sans-serif`; lines = []; paras.forEach((p, i) => { if (i) lines.push(null); lines.push(...wrap(g, p, maxW, size)); }); const hh = lines.reduce((a, l) => a + (l === null ? size * 0.45 : size * 1.220), 0); if (hh <= room) break; }
     let flav = null, used = lines.reduce((a, l) => a + (l === null ? size * 0.45 : size * 1.220), 0);
     if (d.flavor) { const fsz = Math.min(size * 0.9, 4.6 * u); g.font = `italic 400 ${fsz}px Georgia, 'Times New Roman', serif`; const fl = wrap(g, d.flavor, maxW - (isC ? 0 : 0), fsz); if (used + fsz * 0.9 + fl.length * fsz * 1.2 <= room - (isC && fl.length ? 0 : 0)) flav = { fl, fsz }; g.font = `600 ${size}px Figtree, system-ui, sans-serif`; }
-    g.fillStyle = '#17130f'; g.textBaseline = 'top'; let y = ty + 3 * u;
+    g.fillStyle = DS.ink; g.textBaseline = 'top'; let y = ty + 3 * u;
     for (const l of lines) { if (l === null) { y += size * 0.450; continue; } richDraw(g, l, 8 * u, y + size * 0.86, size); y += size * 1.220; }
     g.textBaseline = 'top';
-    if (flav) { y += flav.fsz * 0.35; if (lines.length) { g.strokeStyle = 'rgba(60,45,20,.3)'; g.lineWidth = 0.25 * u; g.beginPath(); g.moveTo(20 * u, y); g.lineTo(80 * u, y); g.stroke(); y += flav.fsz * 0.55; } g.font = `italic 400 ${flav.fsz}px Georgia, 'Times New Roman', serif`; g.fillStyle = '#4a3d2a'; for (const l of flav.fl) { g.fillText(l, 8 * u, y); y += flav.fsz * 1.2; } }
+    if (flav) { y += flav.fsz * 0.35; if (lines.length) { g.strokeStyle = DS.rule; g.lineWidth = 0.25 * u; g.beginPath(); g.moveTo(20 * u, y); g.lineTo(80 * u, y); g.stroke(); y += flav.fsz * 0.55; } g.font = `italic 400 ${flav.fsz}px Georgia, 'Times New Roman', serif`; g.fillStyle = DS.sub; for (const l of flav.fl) { g.fillText(l, 8 * u, y); y += flav.fsz * 1.2; } }
     if (isC) {
       rr(g, 71 * u, H - 17.500 * u, 24 * u, 12 * u, 2.600 * u); g.fillStyle = '#17130f'; g.fill(); g.lineWidth = 0.800 * u; g.strokeStyle = '#e9c46a'; g.stroke();
-      g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${7.600 * u}px Cinzel, Georgia, serif`; g.fillText(d.p + '/' + d.t, 83 * u, H - 11.200 * u);
+      g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${7.600 * u}px Cinzel, Georgia, serif`; g.fillText(d.landPT ? '\u2605/\u2605' : d.p + '/' + d.t, 83 * u, H - 11.200 * u);
     }
   }
   function paintBack(cv) {
@@ -2720,7 +2872,7 @@ function openZoom(def, opts) {
   opts = opts || {}; const z = $('zoomCard'), g = z.getContext('2d'); z.width = 600; z.height = 840; Art.paint(z, def);
   const info = $('zoomInfo'); info.textContent = '';
   for (const h of E.mechHints(def)) info.appendChild(el('p', 'hint', h));
-  const KW = { flying: 'Flying: can only be blocked by creatures with flying or reach.', reach: 'Reach: can block creatures with flying.', 'first strike': 'First strike: deals combat damage before creatures without it.', trample: 'Trample: extra damage beyond what kills the blockers hits the player.', lifelink: 'Lifelink: damage it deals also gains you that much life.', deathtouch: 'Deathtouch: any damage it deals to a creature destroys it.', haste: 'Haste: can attack the turn it arrives.', vigilance: "Vigilance: attacking doesn't tap it.", flash: 'Flash: you can cast it any time you could cast an instant.' };
+  const KW = { dread: E.MECH.dread, stoneskin: E.MECH.stoneskin, flying: 'Flying: can only be blocked by creatures with flying or reach.', reach: 'Reach: can block creatures with flying.', 'first strike': 'First strike: deals combat damage before creatures without it.', trample: 'Trample: extra damage beyond what kills the blockers hits the player.', lifelink: 'Lifelink: damage it deals also gains you that much life.', deathtouch: 'Deathtouch: any damage it deals to a creature destroys it.', haste: 'Haste: can attack the turn it arrives.', vigilance: "Vigilance: attacking doesn't tap it.", flash: 'Flash: you can cast it any time you could cast an instant.' };
   for (const k of def.kw || []) if (KW[k]) info.appendChild(el('p', 'hint', KW[k]));
   if (def.type === 'instant') info.appendChild(el('p', 'hint', "Instant: cast it any time you have priority, even on your rival's turn."));
   if (opts.note) info.appendChild(el('p', 'note', opts.note));
