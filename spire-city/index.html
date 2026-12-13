@@ -267,7 +267,12 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     kick: 'Bolster: you may pay the extra cost as you cast this for the extra effect.',
     echo: 'Echo: you may cast this from your graveyard for its Echo cost. Then it is removed from the game.',
     grim: 'Grim: this part works only if a creature died this turn.',
-    feral: 'Feral: this bonus is on during any turn that follows a turn in which no spells were cast.',
+    feral: 'Night: this bonus is on while it is night.',
+    daynight: 'Day and night (set rule): the game starts by day. Night falls after a turn in which no spells were cast. Day returns after a turn in which two or more were cast. Some cards change it directly.',
+    day: 'Day: this bonus is on while it is day.',
+    quick: 'Quickening (set rule): the first instant or sorcery you cast each turn costs {1} less.',
+    craft: 'Spellcraft: triggers whenever you cast an instant or sorcery.',
+    numbers: 'Strength in numbers (set rule): a creature gets +1/+1 while you control three or more creatures of its tribe.',
     trail: 'Trailblaze: triggers whenever a land enters under your control.',
     company: 'Company: triggers whenever this or another Company creature enters under your control.',
     dusk: 'Endless dusk (set rule): nothing heals. All damage dealt to creatures stays, as -1/-1 counters.',
@@ -1385,6 +1390,41 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     F('Wild Growth', () => sp('Wild Growth', '1G', 'instant', 'c', 3.2, 'tree', [{ k: 'pump', tg: 'creature', perLand: true, p: 0, t: 0 }]));
   }
 
+  // ----- Guilds of the Spire: spells matter. First instant or sorcery each turn is cheaper; Spellcraft creatures; more instants. -----
+  { const S = (n, fn) => RP('spire', n, fn), C = (n, ...fx) => TW('spire', n, { craft: fx });
+    C('Dawn Recruit', ps(1, 1)); C('Rooftop Lancer', ps(1, 0)); C('Night Watch', gn(2)); C('Canal Sprite', ps(1, 0)); C('Mist Drake', ps(2, 0)); C('Courier Drone', ps(1, 0));
+    C('Catacomb Bat', pg(1)); C('Back-Alley Thug', ps(1, 0)); C('Crypt Leech', pg(1)); C('Rubble Runner', ps(1, 0)); C('Street Brawler', ps(1, 0)); C('Stilt Walker', pg(1));
+    C('Rooftop Climber', ps(1, 1)); C('Park Ranger', ps(1, 1)); C('Ivy Creeper', gw(1)); C('Clockwork Hound', ps(1, 1)); C('Spire Gargoyle', gn(1)); C('Vine Lasher', ps(1, 1));
+    S('Warden of the Gate', () => sp('Quick Citation', '1W', 'instant', 'c', 3.2, 'scroll', [tp(), dr(1)]));
+    S('Sky Patrol', () => sp('Shield of the Watch', '1W', 'instant', 'c', 3.1, 'shield', [pu(0, 3), dr(1)]));
+    S('Tide Golem', () => sp('Second Draft', 'U', 'instant', 'c', 3.1, 'scroll', [dr(1)]));
+    S('Canal Smuggler', () => sp('Flash of Insight', '2U', 'instant', 'c', 3.4, 'wave', [dr(2)]));
+    S('Sump Rat', () => sp('Shakedown', 'B', 'instant', 'c', 3, 'dagger', [pg(2)]));
+    S('Pit Fighter', () => sp('Back-Alley Deal', '1B', 'instant', 'c', 3.2, 'coin', [dr(1), pg(1)]));
+    S('Alley Howler', () => sp('Fireworks', '1R', 'instant', 'c', 3.4, 'flame', [dm(1, 'any'), dr(1)]));
+    S('Rooftop Daredevil', () => sp('Street Fight', 'R', 'instant', 'c', 3, 'flame', [pu(2, 0, ['first strike'])]));
+    S('Canopy Spider', () => sp('Overgrowth', '1G', 'instant', 'c', 3.2, 'tree', [pu(2, 2), dr(1)]));
+    S('Thornback Wurm', () => sp('Root Snare', '1G', 'instant', 'c', 3.1, 'tree', [dm(3, 'flyer'), dr(1)]));
+  }
+  // ----- Hollowmere: tribes count for more. Three of a tribe and they all grow; arrivals that count the tribe. -----
+  { const H = (n, o) => TW('hollow', n, o);
+    H('Hillside Mason', { etb: [{ k: 'gain', per: 'Stonekin' }] }); H('Scree Giant', { etb: [{ k: 'dmg', per: 'Stonekin', tg: 'creature' }] }); H('Twinshadow Hob', { etb: [{ k: 'drain', per: 'Hob' }] });
+    H('Howling Emberkin', { etb: [{ k: 'dmg', per: 'Emberkin', tg: 'any' }] }); H('Bramble Archer', { etb: [{ k: 'gain', per: 'Warden' }] }); H('Reed Shepherd', { act: A('2G', true, { k: 'draw', per: 'Tidefolk' }), rar: 'u', r: 3.6 });
+  }
+  // ----- Graveshire: day and night. Humans are better by day, everything else by night, and cards turn the sky. -----
+  { const G = (n, fn) => { const d = Object.values(CARDS).find(c => c.set === 'grave' && c.name === n); if (!d) throw new Error('grave: no ' + n); fn(d); };
+    const NT = f => Object.assign({ ifNight: true }, f), DY = f => Object.assign({ ifDay: true }, f), night = () => ({ k: 'night' }), day = () => ({ k: 'day' });
+    const D = (n, p, t) => G(n, d => { d.day = { p, t }; }), N = (n, p, t, kw) => G(n, d => { d.feral = kw ? { p, t, kw } : { p, t }; }), add1 = (n, ...fx) => G(n, d => { d.fx.push(...fx); }), etb = (n, ...fx) => G(n, d => { d.etb = (d.etb || []).concat(fx); });
+    D('Village Watch', 1, 0); D('Torch Mob', 1, 0); D('Village Firebrand', 1, 0); D('Orchard Keeper', 1, 1); D('Pitchfork Militia', 1, 0); D('Dawn Watchman', 0, 2); D('Pyre Keeper', 1, 1); D('Trapper', 1, 1); D('Gate Guard', 0, 2); D('Silver Knight', 1, 0); D('Angry Farmer', 1, 0); D('Woodcutter', 1, 1);
+    N('Lantern Spirit', 1, 1); N('Gallows Warden', 1, 1); N('Fog Wisp', 1, 0); N('Chapel Haunt', 1, 1); N('Marsh Geist', 1, 1); N('Wailing Geist', 1, 1); N('Drifting Lantern', 1, 0); N('Hallowed Geist', 1, 0);
+    N('Blood Page', 1, 1); N('Blood Duelist', 1, 0, ['lifelink']); N('Scarlet Heir', 1, 1); N('Cellar Stalker', 1, 0, ['lifelink']); N('Crimson Reveler', 1, 0, ['lifelink']); N('Vampire Page', 1, 1); N('Blood Knight', 1, 0, ['lifelink']); N('Masquerade Guest', 1, 1);
+    N('Shambling Risen', 1, 1); N('Gutter Ghoul', 1, 0);
+    for (const d of Object.values(CARDS)) if (d.set === 'grave' && d.tribe === 'Beastfolk' && d.feral) { if (d.feral.p > 1) d.feral.p--; else if (d.feral.t > 1) d.feral.t--; }
+    etb('Dawn Watchman', day()); etb('Night Porter', night()); etb('Moon Howler', night());
+    add1('Dead of Night', night()); add1('Harvest Moon', night()); add1('Holy Light', day()); add1('Day of Reckoning', day()); add1('Night of the Hunt', night()); add1('Lost in Fog', night()); add1('Midnight Feast', night()); add1('Harvest Festival', day()); add1('Rally the Village', day()); add1('Blessed Rest', day());
+    add1('Burn the Witch', DY(gn(3))); add1('Feral Strength', NT(pu(2, 2))); add1('Savage Bite', NT(pu(1, 1, ['trample']))); add1('Feed the Night', NT(dr(1))); add1('Smite the Wicked', DY(gn(3))); add1('Steadfast', DY(dr(1))); add1('Torch the Barn', DY(pg(2))); add1('Second Thought', NT(dr(1)));
+  }
+
   // ---------- flavour text (shown when there is room in the text box) ----------
   const FLV = (set, o) => { for (const n of Object.keys(o)) { const d = Object.values(CARDS).find(c => c.set === set && c.name === n); if (d) d.flavor = o[n]; } };
   FLV('hollow', {
@@ -1442,17 +1482,17 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
 
   const COMMON_MECHS = [['Relics and Auras', MECH.relic + ' ' + MECH.aura], ['Choose one', MECH.modes], ['Menace, hexproof, defender', MECH.menace + ' ' + MECH.hexproof + ' ' + MECH.defender]];
   const SETS = {
-    spire: { key: 'spire', name: 'Guilds of the Spire', tag: 'Five guilds of a great city', groupWord: 'The five guilds',
-      groups: Object.keys(GUILDS).map(k => ({ name: GUILDS[k].name, colors: k, text: GUILDS[k].hint })), mechs: Object.keys(GUILDS).map(k => [GUILDS[k].mech, GUILDS[k].hint]).concat(COMMON_MECHS) },
+    spire: { key: 'spire', name: 'Guilds of the Spire', tag: 'Five guilds, and a city that runs on spells', groupWord: 'The five guilds',
+      groups: Object.keys(GUILDS).map(k => ({ name: GUILDS[k].name, colors: k, text: GUILDS[k].hint })), mechs: [['Quickening', MECH.quick], ['Spellcraft', MECH.craft]].concat(Object.keys(GUILDS).map(k => [GUILDS[k].mech, GUILDS[k].hint])).concat(COMMON_MECHS) },
     hollow: { key: 'hollow', name: 'Hollowmere', tag: 'Five tribes of a storybook countryside', groupWord: 'The five tribes',
       groups: Object.keys(TRIBES).map(k => ({ name: TRIBES[k].plural, colors: TRIBES[k].colors, text: TRIBES[k].blurb })),
-      mechs: [['Tribes', 'Most creatures belong to a tribe. Lords strengthen the rest of their tribe, and some cards count how many of a tribe you control.'], ['Kin', MECH.kin], ['Mimic', MECH.mimic], ['Wager', MECH.wager], ['Fleeting', MECH.fleet], ['Abilities', MECH.act]].concat(COMMON_MECHS) },
+      mechs: [['Strength in numbers', MECH.numbers], ['Tribes', 'Most creatures belong to a tribe. Lords strengthen the rest of their tribe, and some cards count how many of a tribe you control.'], ['Kin', MECH.kin], ['Mimic', MECH.mimic], ['Wager', MECH.wager], ['Fleeting', MECH.fleet], ['Abilities', MECH.act]].concat(COMMON_MECHS) },
     eclipse: { key: 'eclipse', name: 'Hollowmere Eclipsed', tag: 'Nothing heals after the sun goes out', groupWord: 'Five ways to outlast',
       groups: [['Hobs', 'WB', 'Die, come back, and drain a little each time. Mend to do it again.'], ['Wardens', 'BG', 'Wither everything, then cull whatever carries a counter.'], ['Tidefolk', 'GU', 'Oversized bodies that arrive withered, and the Mending to fix them.'], ['Emberkin', 'UR', 'Dread: once a blocker is scratched it cannot stop you.'], ['Stonekin', 'RW', 'Stoneskin giants that shrug off the damage everyone else keeps.']].map(g => ({ name: g[0], colors: g[1], text: g[2] })),
       mechs: [['Endless dusk', MECH.dusk], ['Mend', MECH.mend], ['Dread', MECH.dread], ['Stoneskin', MECH.stoneskin], ['Unquiet', MECH.unquiet], ['Abilities', MECH.act]].concat(COMMON_MECHS) },
-    grave: { key: 'grave', name: 'Graveshire', tag: 'Villagers against the night', groupWord: 'The five factions',
-      groups: [['Humans', 'GW', 'Go wide with villagers and a lord.'], ['Spirits', 'WU', 'Flyers and tempo.'], ['Risen', 'UB', 'Fill your graveyard, then use it.'], ['Nobles', 'BR', 'Lifelink, haste and drain.'], ['Beastfolk', 'RG', 'Feral: huge whenever a turn passes with no spells.']].map(g => ({ name: g[0], colors: g[1], text: g[2] })),
-      mechs: [['Echo', MECH.echo], ['Grim', MECH.grim], ['Feral', MECH.feral], ['Abilities', MECH.act]].concat(COMMON_MECHS) },
+    grave: { key: 'grave', name: 'Graveshire', tag: 'A shire that changes when night falls', groupWord: 'The five factions',
+      groups: [['Humans', 'GW', 'Go wide with villagers, strongest by day. Keep casting to hold back the dark.'], ['Spirits', 'WU', 'Flyers that sharpen at night.'], ['Risen', 'UB', 'Fill your graveyard, then cast it again with Echo.'], ['Nobles', 'BR', 'Haste and drain, and lifelink after dark.'], ['Beastfolk', 'RG', 'Modest by day, enormous at night. Pass the turn and let it fall.']].map(g => ({ name: g[0], colors: g[1], text: g[2] })),
+      mechs: [['Day and night', MECH.daynight], ['Night', MECH.feral], ['Day', MECH.day], ['Echo', MECH.echo], ['Grim', MECH.grim], ['Abilities', MECH.act]].concat(COMMON_MECHS) },
     far: { key: 'far', name: 'Farreach', tag: 'Two lands a turn on a wild frontier', groupWord: 'The five expeditions',
       groups: [['The Company', 'GW', 'A party that grows with each member who joins.'], ['Skyfarers', 'WU', 'Flyers that swell twice a turn as your lands arrive.'], ['Delvers', 'UB', 'Bolster everything: you will have the mana.'], ['Raiders', 'BR', 'Haste, and life loss from every land drop.'], ['Trailblazers', 'RG', 'Ramp into eight-drops and spells that count your lands.']].map(g => ({ name: g[0], colors: g[1], text: g[2] })),
       mechs: [['Open frontier', MECH.frontier], ['Sites', MECH.site], ['Big mana', MECH.ramp], ['Trailblaze', MECH.trail], ['Bolster', MECH.kick], ['Company', MECH.company], ['Abilities', MECH.act]].concat(COMMON_MECHS) },
@@ -1467,12 +1507,14 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   const castFxs = (d, a) => d.modes ? d.modes[(a && a.mode) || 0].fx : d.fx;
   const TG = { relic: 'target Relic', any: 'any target', creature: 'target creature', oppCreature: 'target creature an opponent controls', mine: 'target creature you control', flyer: 'target creature with flying', spell: 'target spell' };
   function fxText(f) {
-    const X = f.per ? `, where X is the number of ${plural(f.per)} you control` : f.perLand ? ', where X is the number of lands you control' : f.perWilt ? ', where X is the number of creatures your opponent controls with -1/-1 counters' : '', n = isX(f) ? 'X' : f.n, kin = f.ifKin ? 'Kin \u2014 ' : f.ifGrim ? 'Grim \u2014 ' : '';
+    const X = f.per ? `, where X is the number of ${plural(f.per)} you control` : f.perLand ? ', where X is the number of lands you control' : f.perWilt ? ', where X is the number of creatures your opponent controls with -1/-1 counters' : '', n = isX(f) ? 'X' : f.n, kin = f.ifKin ? 'Kin \u2014 ' : f.ifGrim ? 'Grim \u2014 ' : f.ifNight ? 'Night \u2014 ' : f.ifDay ? 'Day \u2014 ' : '';
     return kin + fxText1(f, n, X);
   }
   function fxText1(f, n, X) {
     switch (f.k) {
       case 'dmg': return `Deal ${n} damage to ${TG[f.tg]}${X}.`;
+      case 'night': return 'It becomes night.';
+      case 'day': return 'It becomes day.';
       case 'mend': return 'Mend target creature you control.';
       case 'mendSelf': return 'Mend this creature.';
       case 'mendAll': return 'Mend each creature you control.';
@@ -1520,12 +1562,14 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     if (d.alt) L.push('Bloodprice {' + d.alt + '}');
     if (d.mana) L.push(`{T}: add {${d.mana}}.`);
     const nk = a => (a || []).filter(f => !f.ifKick), kk = [].concat(d.etb || [], d.fx || []).filter(f => f.ifKick), sg = n => (n < 0 ? '\u2212' + -n : '+' + (n || 0)), bon = (o, verb) => [o.p || o.t ? `${verb}s ${sg(o.p)}/${sg(o.t)}` : '', o.kw ? (verb === 'get' ? 'has ' : 'have ') + o.kw.join(', ') : ''].filter(Boolean).join(' and ');
-    if (d.feral) L.push('Feral: ' + bon(d.feral, 'get') + '.');
+    if (d.day) L.push('Day: ' + bon(d.day, 'get') + '.');
+    if (d.feral) L.push('Night: ' + bon(d.feral, 'get') + '.');
     if (d.aura) L.push(d.aura.pacify ? "Enchant creature. It can't attack or block." : `Enchant ${d.aura.tg === 'mine' ? 'a creature you control' : 'creature'}. It ${bon(d.aura, 'get')}.`);
     if (d.modes) L.push('Choose one \u2014 ' + d.modes.map(m => '\u2022 ' + m.fx.map(fxText).join(' ')).join(' '));
     if (d.turn) L.push('At the start of your turn: ' + d.turn.map(fxText).join(' '));
     if (nk(d.etb).length) L.push('When this enters: ' + nk(d.etb).map(fxText).join(' '));
     if (d.dies) L.push('When this dies: ' + d.dies.map(fxText).join(' '));
+    if (d.craft) L.push('Spellcraft: ' + d.craft.map(fxText).join(' '));
     if (d.landfall) L.push('Trailblaze: ' + d.landfall.map(fxText).join(' '));
     if (d.company) L.push('Company: ' + d.company.map(fxText).join(' '));
     if (d.act) L.push(`${[d.act.cost ? '{' + d.act.cost + '}' : '', d.act.tap ? '{T}' : ''].filter(Boolean).join(', ')}: ${d.act.fx.map(fxText).join(' ')}`);
@@ -1543,6 +1587,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     for (const k of ['menace', 'hexproof', 'defender']) if ((d.kw || []).includes(k)) H.push(MECH[k]); if (d.type === 'relic') H.push(MECH.relic); if (d.type === 'aura') H.push(MECH.aura); if (d.modes) H.push(MECH.modes);
     if ((d.kw || []).includes('wilt')) H.push(MECH.wilt); if ((d.kw || []).includes('unquiet')) H.push(MECH.unquiet); if (d.act) H.push(MECH.act); if (d.kick) H.push(MECH.kick); if (d.echo) H.push(MECH.echo);
     if ((d.kw || []).includes('dread')) H.push(MECH.dread); if ((d.kw || []).includes('stoneskin')) H.push(MECH.stoneskin); if (d.ecn || all.some(f => /^mend/.test(f.k))) H.push(MECH.mend); if (d.site) H.push(MECH.site);
+    if (d.craft) H.push(MECH.craft); if (d.day || all.some(f => f.ifDay)) H.push(MECH.day); if (all.some(f => f.ifNight)) H.push(MECH.feral); if (d.day || d.feral || all.some(f => f.ifDay || f.ifNight || f.k === 'night' || f.k === 'day')) H.push(MECH.daynight);
     if (all.some(f => f.ifGrim)) H.push(MECH.grim); if (d.feral) H.push(MECH.feral); if (d.landfall) H.push(MECH.trail); if (d.company) H.push(MECH.company);
     return H;
   }
@@ -1574,6 +1619,8 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
       for (const y of s.bf) { const l = defOf(y).lord; if (l && y !== x && y.ctrl === x.ctrl && (l.tribe === '*' || isTribe(x, l.tribe))) { a.p += l.p; a.t += l.t; if (l.kw) a.kw.push(...l.kw); } }
       if (d.kin && hasKin(s, x)) { a.p += d.kin.p; a.t += d.kin.t; if (d.kin.kw) a.kw.push(...d.kin.kw); }
       x.pac = false; for (const q of x.att || []) { const au = CARDS[q.c].aura; if (au.pacify) x.pac = true; else { a.p += au.p || 0; a.t += au.t || 0; if (au.kw) a.kw.push(...au.kw); } }
+      if (d.day && !s.quiet) { a.p += d.day.p; a.t += d.day.t; }
+      if (s.set === 'hollow' && (d.mimic ? Object.keys(TRIBES).some(t => countTribe(s, x.ctrl, t) >= 3) : d.tribe && countTribe(s, x.ctrl, d.tribe) >= 3)) { a.p += 1; a.t += 1; }
       if (d.landPT) { const n = landsOf(s, x.ctrl); a.p += n; a.t += n; }
       if (d.feral && s.quiet) { a.p += d.feral.p; a.t += d.feral.t; if (d.feral.kw) a.kw.push(...d.feral.kw); }
       x.aura = a.p || a.t || a.kw.length ? a : null;
@@ -1608,7 +1655,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     }
     return out.sort((a, b) => a.pref - b.pref);
   }
-  function effCost(s, p, d, m) { m = m === true ? { fleet: true } : (m || {}); return parseCost((m.fleet ? d.fleet : m.echo ? d.echo : d.alt && s.players[1 - p].lostLife ? d.alt : d.cost) + (m.kick ? d.kick : '')); }
+  function effCost(s, p, d, m) { m = m === true ? { fleet: true } : (m || {}); const c = parseCost((m.fleet ? d.fleet : m.echo ? d.echo : d.alt && s.players[1 - p].lostLife ? d.alt : d.cost) + (m.kick ? d.kick : '')); if (s.set === 'spire' && (d.type === 'instant' || d.type === 'sorcery') && !s.players[p].spellCast && c.n > 0) c.n--; return c; }
   function payPlan(s, p, d, m) { return planFor(s, p, effCost(s, p, d, m), d.rally); }
   function planFor(s, p, cost, rally, skip) {
     const src = sources(s, p, rally).filter(q => q.id !== skip), pips = [];
@@ -1686,7 +1733,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   }
 
   // ---------- effects ----------
-  const condOK = (s, it) => { const f = it.fx, src = it.src != null ? perm(s, it.src) : null; return !(f.ifKin && !(src && hasKin(s, src))) && !(f.ifKick && !it.kick) && !(f.ifGrim && !s.died); };
+  const condOK = (s, it) => { const f = it.fx, src = it.src != null ? perm(s, it.src) : null; return !(f.ifKin && !(src && hasKin(s, src))) && !(f.ifKick && !it.kick) && !(f.ifGrim && !s.died) && !(f.ifNight && !s.quiet) && !(f.ifDay && s.quiet); };
   const tgName = (s, t) => t.p != null ? who(s, t.p) : t.id != null ? (perm(s, t.id) ? defOf(perm(s, t.id)).name : 'a creature') : 'a spell';
   function exec(s, it) {
     const f = it.fx, me = it.ctrl, opp = 1 - me, P = s.players[me], t = it.target, x = t && t.id != null ? perm(s, t.id) : null;
@@ -1695,6 +1742,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     if (f.tg && !targetOK(s, me, f, t)) return;
     const n = num(s, f, me);
     switch (f.k) {
+      case 'night': case 'day': { const nv = f.k === 'night'; if (!!s.night !== nv) log(s, nv ? 'Night falls.' : 'Day breaks.'); s.night = nv; s.quiet = nv; s.flip = true; ev(s, { t: 'phase' }); } break;
       case 'mend': if (x.counters < 0) { x.counters = 0; ev(s, { t: 'buff', id: x.iid }); log(s, `${tgName(s, t)} is mended.`); } break;
       case 'mendSelf': if (src && src.counters < 0) { src.counters = 0; ev(s, { t: 'buff', id: src.iid }); log(s, `${defOf(src).name} is mended.`); } break;
       case 'mendAll': { let k = 0; for (const y of creatures(s, me)) if (y.counters < 0) { y.counters = 0; ev(s, { t: 'buff', id: y.iid }); k++; } if (k) log(s, `${it.name} mends ${k} creature${k > 1 ? 's' : ''}.`); } break;
@@ -1836,8 +1884,9 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
       case 'cleanup': {
         for (const x of s.bf) { x.eot = null; x.dmg = 0; x.dt = false; }
         s.active = D; s.turn++;
-        for (const P of s.players) { P.landPlayed = false; P.lostLife = false; }
-        s.quiet = !s.spells; s.spells = 0; s.died = 0;
+        for (const P of s.players) { P.landPlayed = false; P.lostLife = false; P.spellCast = false; }
+        if (s.set === 'grave') { const was = !!s.night; if (!s.flip) { if (!s.spells) s.night = true; else if (s.spells >= 2) s.night = false; } s.flip = false; s.quiet = !!s.night; if (was !== s.quiet) log(s, s.quiet ? 'Night falls.' : 'Day breaks.'); } else s.quiet = !s.spells;
+        s.spells = 0; s.died = 0;
         for (const x of s.bf) { if (x.ctrl === D) { x.tapped = false; x.sick = false; } if (x.detain === D) x.detain = null; }
         log(s, `Turn ${s.turn}: ${who(s, D)}.`); ev(s, { t: 'turn', p: D });
         drawCards(s, D, 1);
@@ -1932,6 +1981,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
         const tapped = [];
         for (const id of plan) { const x = perm(s, id); x.tapped = true; if (isCreature(x) && !defOf(x).mana) tapped.push(defOf(x).name); }
         zone.splice(i, 1); s.spells = (s.spells || 0) + 1;
+        if (def.type === 'instant' || def.type === 'sorcery') { P.spellCast = true; for (const y of s.bf) { const dy = defOf(y); if (y.ctrl === p && dy.craft) for (const f of dy.craft) s.todo.push({ fx: f, ctrl: p, src: y.iid, name: dy.name }); } }
         const it = { sid: s.nid++, kind: 'spell', card: c, ctrl: p, target: tf ? a.target : undefined, fleet: m.fleet, kick: m.kick, echo: m.echo, mode: def.modes ? (a.mode || 0) : undefined };
         s.stack.push(it); s.prio = 1 - p; s.passCount = 1;
         ev(s, { t: 'cast', sid: it.sid, iid: c.iid, p });
@@ -2031,7 +2081,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     let sc = 0, any = false;
     for (let f of castFxs(d, a)) {
       let v;
-      if (f.ifKick && !a.kick) continue; if (f.ifGrim && !s.died) continue;
+      if (f.ifKick && !a.kick) continue; if (f.ifGrim && !s.died) continue; if ((f.ifNight && !s.quiet) || (f.ifDay && s.quiet)) continue; if (f.k === 'night' || f.k === 'day') continue;
       if (isX(f)) f = Object.assign({}, f, { n: num(s, f, me) });
       switch (f.k) {
         case 'mendAll': { const k = creatures(s, me).reduce((a, y) => a + Math.max(0, -y.counters), 0); v = k >= 2 ? 2 + k * 2 : castFxs(d, a).length > 1 ? 0 : -5; break; }
@@ -2399,7 +2449,9 @@ const Art = (() => {
 
   // ---------- built characters (Hollowmere tribes): drawn from parts, lit from the scene's sun ----------
   const ci = (c, x, y, r) => { c.moveTo(x + r, y); c.arc(x, y, r, 0, 7); };
-  function shp(c, P, f1, f2, build, lw) { c.beginPath(); build(c); if (P.mono) { c.fillStyle = P.mono; c.fill(); return; } const gr = c.createLinearGradient(-30, -100, 30, 0); gr.addColorStop(0, f1); gr.addColorStop(1, f2); c.fillStyle = gr; c.fill(); c.lineWidth = lw || 2.2; c.lineJoin = c.lineCap = 'round'; c.strokeStyle = P.ol; c.stroke(); }
+  function shp(c, P, f1, f2, build, lw) { c.beginPath(); build(c); if (P.mono) { c.fillStyle = P.mono; c.fill(); return; } const gr = c.createLinearGradient(-30, -100, 30, 0); gr.addColorStop(0, f1); gr.addColorStop(1, f2); c.fillStyle = gr; c.fill();
+    if (!P.flat && (lw || 2.2) >= 1.7) { c.save(); c.clip(); c.lineJoin = c.lineCap = 'round'; c.translate(-2.4, -2); c.beginPath(); build(c); c.lineWidth = 5.4; c.strokeStyle = 'rgba(24,10,44,.2)'; c.stroke(); c.translate(4.2, 3.5); c.beginPath(); build(c); c.lineWidth = 3; c.strokeStyle = 'rgba(255,250,228,.24)'; c.stroke(); c.restore(); c.beginPath(); build(c); }
+    c.lineWidth = lw || 2.2; c.lineJoin = c.lineCap = 'round'; c.strokeStyle = P.ol; c.stroke(); }
   const ln = (c, P, w, col, build) => { if (P.mono) return; c.beginPath(); build(c); c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = col || P.ol; c.stroke(); };
   function item(c, P, kind, hx, hy) {
     if (kind === 'lantern') { ln(c, P, 2.6, '#5a3a1e', c => { c.moveTo(hx, hy + 6); c.lineTo(hx + 7, hy - 40); c.lineTo(hx + 15, hy - 38); }); if (!P.mono) { const gl = c.createRadialGradient(hx + 15, hy - 28, 1, hx + 15, hy - 28, 26); gl.addColorStop(0, 'rgba(255,230,140,.85)'); gl.addColorStop(1, 'rgba(255,230,140,0)'); c.fillStyle = gl; c.fillRect(hx - 14, hy - 56, 58, 58); } shp(c, P, '#fff3b0', '#f2b63a', c => { c.rect(hx + 10, hy - 36, 10, 13); }, 1.8); }
@@ -2551,6 +2603,81 @@ const Art = (() => {
     else if (key === 'giant') { ln(c, P, 1.6, 'rgba(70,120,190,.75)', q => { q.moveTo(-22, -62); q.lineTo(-16, -56); q.lineTo(-22, -50); q.moveTo(-14, -66); q.lineTo(-14, -46); q.moveTo(16, -40); q.lineTo(22, -46); q.lineTo(16, -52); }); if ((d.colors || []).includes('R') && !v.crown) shp(c, P, '#f4efe0', '#b9ad8f', q => { q.moveTo(-8, -97); q.quadraticCurveTo(-18, -100, -17, -112); q.quadraticCurveTo(-11, -104, -5, -99); q.closePath(); q.moveTo(8, -97); q.quadraticCurveTo(18, -100, 17, -112); q.quadraticCurveTo(11, -104, 5, -99); q.closePath(); }, 1.4); }
     else if (key === 'human' && v.kind !== 'spirit') { if (a === 0) shp(c, P, acc, acc, q => { q.moveTo(-9, -68); q.quadraticCurveTo(0, -63, 9, -68); q.lineTo(9, -64); q.quadraticCurveTo(0, -59, -9, -64); q.closePath(); }, 1.3); if (v.kind === 'explorer') ln(c, P, 1.8, '#d9c08a', q => { q.moveTo(-12, -62); q.lineTo(10, -42); }); if (v.kind === 'herald') { ln(c, P, 2.4, '#5a3a1e', q => { q.moveTo(-19.500, -30); q.lineTo(-19.500, -104); }); shp(c, P, acc, acc, q => { q.moveTo(-19.500, -104); q.lineTo(-44, -98); q.lineTo(-36, -92); q.lineTo(-44, -86); q.lineTo(-19.500, -84); q.closePath(); }, 1.5); } }
   }
+  // ---------- second detail pass: faces, hands, cloth, armour, fur, stone ----------
+  function eyeX(c, P, x, y, rx, ry, iris, look) { c.fillStyle = '#fffdf6'; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill(); c.lineWidth = 0.7; c.strokeStyle = P.ol; c.stroke(); c.fillStyle = iris; c.beginPath(); ci(c, x + look, y + 0.2, ry * 0.78); c.fill(); c.fillStyle = '#120a08'; c.beginPath(); ci(c, x + look, y + 0.2, ry * 0.4); c.fill(); c.fillStyle = '#fff'; c.beginPath(); ci(c, x + look - ry * 0.3, y - ry * 0.3, ry * 0.24); c.fill(); ln(c, P, 1, P.ol, q => { q.moveTo(x - rx, y - ry * 0.2); q.quadraticCurveTo(x, y - ry * 1.5, x + rx, y - ry * 0.2); }); }
+  const dots = (c, col, pts, r) => { c.fillStyle = col; for (const [px, py] of pts) { c.beginPath(); ci(c, px, py, r); c.fill(); } };
+  const hand = (c, P, x, y, r, s) => ln(c, P, 0.8, P.ol, q => { for (const k of [-0.45, 0, 0.45]) { q.moveTo(x + s * r * 0.25 + k * r * 0.5, y + r * 0.15); q.lineTo(x + s * r * 0.3 + k * r * 0.6, y + r * 0.85); } q.moveTo(x - s * r * 0.7, y - r * 0.2); q.quadraticCurveTo(x - s * r * 0.2, y - r * 0.6, x - s * r * 0.1, y + r * 0.1); });
+  function details2(c, P, key, v, d, rnd) {
+    if (P.mono) return; const face = !P.noface, iris = ['#6b4a2a', '#3f7a4a', '#3f6fa8', '#7a5a2a', '#55606e'][Math.floor(rnd() * 5)], look = (rnd() - 0.5) * 1.2, a = Math.floor(rnd() * 4), acc = ['#e9c46a', '#d9573f', '#5fa8d9', '#8fd97a', '#f4efe0'][Math.floor(rnd() * 5)], fold = 'rgba(20,10,30,.3)', lite = 'rgba(255,250,230,.38)';
+    if (key === 'hob') {
+      if (face) { eyeX(c, P, -6, -54, 3.3, 2.9, iris, look); eyeX(c, P, 6, -54, 3.3, 2.9, iris, look);
+        ln(c, P, 1.5, P.h2 || P.ol, q => { q.moveTo(-10, -59.5 - (v.grim ? -1 : 0.5)); q.quadraticCurveTo(-6, -61.5, -2.5, v.grim ? -58 : -59.8); q.moveTo(10, -59.5 - (v.grim ? -1 : 0.5)); q.quadraticCurveTo(6, -61.5, 2.5, v.grim ? -58 : -59.8); });
+        dots(c, 'rgba(232,110,90,.36)', [[-10, -47.5], [10, -47.5]], 3.3); dots(c, 'rgba(255,255,255,.75)', [[-1.2, -49.8]], 0.9); dots(c, 'rgba(120,70,40,.5)', [[-12, -51], [-10.5, -49.5], [11, -51], [12.5, -49.5], [-8, -50.5]], 0.5);
+        ln(c, P, 0.9, P.ol, q => { q.moveTo(-17, -55); q.lineTo(-25, -59); q.moveTo(17, -55); q.lineTo(25, -59); q.moveTo(-6.5, -41.6); q.lineTo(-7.5, -43); q.moveTo(6.5, -41.6); q.lineTo(7.5, -43); }); }
+      ln(c, P, 1.1, fold, q => { q.moveTo(-12, -38); q.quadraticCurveTo(-17, -28, -14, -19); q.moveTo(12, -38); q.quadraticCurveTo(17, -28, 14, -19); q.moveTo(-9, -14); q.quadraticCurveTo(-8, -9, -11, -5); q.moveTo(9, -14); q.quadraticCurveTo(8, -9, 11, -5); });
+      dots(c, '#f4e2a0', [[0, -35], [0, -29], [0, -23]], 1.3); dots(c, P.ol, [[0, -35], [0, -29], [0, -23]], 0.4);
+      shp(c, P, '#fff2a8', '#c98f1e', q => q.rect(-3.2, -18.6, 6.4, 5), 1); ln(c, P, 0.8, 'rgba(255,255,255,.5)', q => { for (let i = -16; i <= 16; i += 4) { q.moveTo(i, -4.4 + Math.abs(i) * 0.07); q.lineTo(i + 1.6, -4.2 + Math.abs(i) * 0.07); } });
+      ln(c, P, 0.9, lite, q => { q.moveTo(-13, -3.6); q.quadraticCurveTo(-9, -5.6, -5, -4.2); q.moveTo(4, -4.2); q.quadraticCurveTo(9, -5.6, 13, -3.6); }); hand(c, P, 23, -26, 4.8, 1); hand(c, P, -23, -26, 4.8, -1);
+      if (!v.crown) ln(c, P, 0.9, lite, q => { if (v.hat === 0) { q.moveTo(-9, -66); q.lineTo(2, -86); q.moveTo(-2, -67); q.lineTo(5, -84); } else if (v.hat === 1) { q.moveTo(-10, -66); q.quadraticCurveTo(-8, -77, 0, -77.5); } else { q.moveTo(-12, -62); q.quadraticCurveTo(-13, -72, -2, -73.5); } });
+    } else if (key === 'human') {
+      const k = v.kind;
+      if (k !== 'spirit') { shp(c, P, P.s1, P.s2, q => { q.ellipse(-10.6, -77.5, 2, 3, 0, 0, 7); q.moveTo(12.6, -77.5); q.ellipse(10.6, -77.5, 2, 3, 0, 0, 7); }, 0.9);
+        ln(c, P, 2.2, 'rgba(30,14,10,.28)', q => { q.moveTo(-6.5, -68.2); q.quadraticCurveTo(0, -65.5, 6.5, -68.2); }); }
+      if (face) { if (k !== 'noble' && k !== 'spirit' && k !== 'risen') { eyeX(c, P, -3.9, -79, 2.3, 1.9, iris, look * 0.6); eyeX(c, P, 3.9, -79, 2.3, 1.9, iris, look * 0.6); ln(c, P, 1.3, P.h2, q => { q.moveTo(-6.6, -82.6); q.lineTo(-1.8, v.grim ? -81.2 : -82.9); q.moveTo(6.6, -82.6); q.lineTo(1.8, v.grim ? -81.2 : -82.9); }); }
+        ln(c, P, 0.9, 'rgba(60,30,20,.7)', q => { q.moveTo(0.2, -78); q.lineTo(1.3, -75); q.lineTo(-0.4, -74.6); }); if (k !== 'spirit' && k !== 'risen' && k !== 'noble') dots(c, 'rgba(225,105,90,.3)', [[-6, -75], [6, -75]], 2.2);
+        if (k === 'noble') dots(c, 'rgba(255,60,70,.3)', [[-3.9, -79], [3.9, -79]], 2); }
+      if (k !== 'spirit') {
+        ln(c, P, 1, fold, q => { q.moveTo(-9, -62); q.quadraticCurveTo(-12, -52, -10, -44); q.moveTo(9, -62); q.quadraticCurveTo(12, -52, 10, -44); q.moveTo(-3, -38); q.lineTo(-5, -31); q.moveTo(4, -38); q.lineTo(6, -31); q.moveTo(-11, -18); q.lineTo(-3.5, -17); q.moveTo(11, -18); q.lineTo(3.5, -17); });
+        ln(c, P, 1.2, P.ol, q => { q.moveTo(-11.5, -7.5); q.lineTo(-2.5, -7); q.moveTo(11.5, -7.5); q.lineTo(2.5, -7); }); ln(c, P, 0.9, lite, q => { q.moveTo(-11, -2.6); q.quadraticCurveTo(-7, -4.4, -3, -3); q.moveTo(3, -3); q.quadraticCurveTo(7, -4.4, 11, -2.6); });
+        shp(c, P, '#fff2a8', '#c98f1e', q => q.rect(-2.6, -41.4, 5.2, 4.4), 0.9); if (!(v.hair === 2 && k === 'villager') && !/soldier|mage|explorer|royal/.test(k)) ln(c, P, 0.8, lite, q => { q.moveTo(-6, -88); q.quadraticCurveTo(-2, -91.5, 3, -90.5); q.moveTo(-3, -86.5); q.quadraticCurveTo(1, -89, 6, -87.5); });
+        const hx = k === 'risen' ? 31 : 19.5, hy = k === 'risen' ? -54 : -34.5; hand(c, P, hx, hy, 4.2, 1); hand(c, P, -hx, k === 'risen' ? -52 : hy, 4.2, -1);
+      }
+      if (k === 'soldier') { shp(c, P, '#e6ebf2', '#7c8795', q => { q.ellipse(-13.5, -62.5, 6, 4.6, -0.5, 0, 7); q.moveTo(19.5, -62.5); q.ellipse(13.5, -62.5, 6, 4.6, 0.5, 0, 7); }, 1.7); ln(c, P, 0.9, 'rgba(40,50,70,.55)', q => { q.moveTo(0, -65); q.lineTo(0, -44); q.moveTo(-9, -55); q.quadraticCurveTo(0, -52, 9, -55); }); dots(c, '#f4f6fa', [[-8.5, -62], [8.5, -62], [-7, -48.5], [7, -48.5]], 0.8);
+        ln(c, P, 1.2, 'rgba(40,50,70,.6)', q => { q.moveTo(-11.5, -81); q.lineTo(11.5, -81); }); shp(c, P, acc, acc, q => { q.moveTo(-1.5, -92.5); q.quadraticCurveTo(-3, -103, 6, -105); q.quadraticCurveTo(4, -98, 2, -92.5); q.closePath(); }, 1.1); if (v.item !== 'bow') { ln(c, P, 1, lite, q => { q.arc(-21, -42, 8.2, 3.4, 5.2); }); dots(c, '#fff6cf', [[-21, -42]], 1.5); } }
+      else if (k === 'mage') { ln(c, P, 1.6, acc, q => { q.moveTo(-13, -74.5); q.quadraticCurveTo(-9, -86.5, 0, -87.5); q.quadraticCurveTo(9, -86.5, 13, -74.5); }); dots(c, acc, [[-10, -33], [-5, -31.2], [0, -30.6], [5, -31.2], [10, -33]], 1); ln(c, P, 2, acc, q => { q.moveTo(-9, -62); q.lineTo(7, -42); }); shp(c, P, '#b9853f', '#6e4a1c', q => q.rect(8, -39, 7, 8), 1.1); }
+      else if (k === 'explorer') { ln(c, P, 2, acc, q => { q.moveTo(-9, -87.6); q.quadraticCurveTo(0, -85.6, 9, -87.6); }); shp(c, P, '#b08a55', '#6e5230', q => q.rect(7.5, -39, 7, 7.5), 1.1); ln(c, P, 0.8, P.ol, q => { q.moveTo(7.5, -36); q.lineTo(14.5, -36); }); ln(c, P, 1.6, '#d9c08a', q => { q.moveTo(12, -62); q.lineTo(-10, -42); }); }
+      else if (k === 'noble' || k === 'royal') { shp(c, P, '#fbf6ee', '#cfc3c9', q => { q.moveTo(-4.5, -67); q.lineTo(4.5, -67); q.lineTo(2.5, -58); q.lineTo(0, -55); q.lineTo(-2.5, -58); q.closePath(); }, 1); dots(c, '#e0243a', [[0, -64.6]], 1.6); dots(c, '#fff', [[-0.5, -65.1]], 0.5); dots(c, '#e9c46a', [[-6, -52], [-6, -46], [6, -52], [6, -46]], 0.9); if (k === 'royal') { dots(c, '#fbf6ee', [[-14, -66.5], [-10, -67.5], [10, -67.5], [14, -66.5]], 1.7); dots(c, '#1c1420', [[-14, -66.5], [-10, -67.5], [10, -67.5], [14, -66.5]], 0.45); dots(c, '#e0243a', [[0, -92]], 1.3); } }
+      else if (k === 'risen') { ln(c, P, 0.9, 'rgba(20,30,10,.6)', q => { q.moveTo(-6, -58); q.lineTo(-2, -54); q.moveTo(-6, -54); q.lineTo(-2, -58); q.moveTo(4, -50); q.lineTo(9, -47); q.moveTo(5, -47); q.lineTo(8, -50.5); q.moveTo(-5, -73.5); q.lineTo(5, -73.5); for (let i = -4; i <= 4; i += 2) { q.moveTo(i, -74.6); q.lineTo(i, -72.4); } }); dots(c, 'rgba(40,60,30,.5)', [[-7, -46], [6, -60], [-3, -20], [8, -24]], 1.6); }
+      else if (k === 'spirit') { ln(c, P, 1, 'rgba(255,255,255,.7)', q => { q.moveTo(-8, -58); q.quadraticCurveTo(-2, -50, -7, -40); q.moveTo(6, -60); q.quadraticCurveTo(11, -48, 5, -36); q.moveTo(-2, -30); q.quadraticCurveTo(2, -20, -1, -10); }); dots(c, 'rgba(255,255,255,.8)', [[-18, -70], [20, -56], [-22, -40], [16, -20]], 0.9); }
+      else { if (a < 2) { shp(c, P, '#efe6d2', '#b9ad8f', q => { q.moveTo(-8, -58); q.lineTo(8, -58); q.lineTo(10, -31); q.quadraticCurveTo(0, -27, -10, -31); q.closePath(); }, 1.1); ln(c, P, 0.9, P.ol, q => { q.moveTo(-5, -58); q.lineTo(-7, -66); q.moveTo(5, -58); q.lineTo(7, -66); }); shp(c, P, '#fff2a8', '#c98f1e', q => q.rect(-2.6, -41.4, 5.2, 4.4), 0.9); } else { ln(c, P, 1, P.ol, q => { q.moveTo(-5, -66.5); q.lineTo(0, -58); q.lineTo(5, -66.5); }); dots(c, '#f4e2a0', [[0, -54], [0, -48.5]], 1); } if (a === 3) shp(c, P, acc, acc, q => { q.moveTo(-9, -68.5); q.quadraticCurveTo(0, -63.5, 9, -68.5); q.lineTo(8, -64); q.quadraticCurveTo(0, -59.5, -8, -64); q.closePath(); q.moveTo(5, -64); q.lineTo(9, -52); q.lineTo(5, -52); q.closePath(); }, 1.1); }
+    } else if (key === 'warden') {
+      if (face) { const sg = c.createLinearGradient(0, -87, 0, -74); sg.addColorStop(0, 'rgba(8,14,10,.6)'); sg.addColorStop(1, 'rgba(8,14,10,0)'); c.fillStyle = sg; c.beginPath(); c.ellipse(0, -76, 7.6, 9.6, 0, 0, 7); c.fill(); dots(c, 'rgba(240,255,160,.32)', [[-3.6, -77], [3.6, -77]], 3.6); dots(c, '#fbffe0', [[-3.6, -77], [3.6, -77]], 0.8); ln(c, P, 0.9, 'rgba(30,50,30,.7)', q => { q.moveTo(0, -76); q.lineTo(0.8, -72.6); q.lineTo(-0.6, -72.2); q.moveTo(-6, -79.6); q.lineTo(-1.6, -78.8); q.moveTo(6, -79.6); q.lineTo(1.6, -78.8); }); }
+      ln(c, P, 0.9, lite, q => { for (let t = 0; t < 9; t++) { const an = 3.5 + t * 0.3, x0 = Math.cos(an) * 16, y0 = -78 + Math.sin(an) * 20; q.moveTo(x0, y0); q.lineTo(x0 + Math.cos(an) * 1.8, y0 + Math.sin(an) * 1.8); } });
+      shp(c, P, '#bfe59a', '#4f8a3a', q => { q.moveTo(0, -61); q.quadraticCurveTo(6, -57, 0, -50); q.quadraticCurveTo(-6, -57, 0, -61); }, 1); ln(c, P, 0.7, P.ol, q => { q.moveTo(0, -60); q.lineTo(0, -51); });
+      ln(c, P, 1, fold, q => { q.moveTo(-13, -52); q.quadraticCurveTo(-16, -30, -12, -6); q.moveTo(13, -50); q.quadraticCurveTo(15, -28, 11, -5); q.moveTo(-1, -28); q.quadraticCurveTo(1, -16, -1, -3); });
+      ln(c, P, 1.1, acc, q => { for (let i = -13; i <= 11; i += 4) { q.moveTo(i, -5.5); q.lineTo(i + 2, -8.5); q.lineTo(i + 4, -5.5); } }); shp(c, P, '#8a5a2e', '#4a2c10', q => q.rect(7, -32, 7, 8), 1.1); dots(c, '#e9c46a', [[10.5, -29]], 0.9); hand(c, P, 27, -41, 4, 1);
+      if (v.item === 'bow') { ln(c, P, 1, '#f4efe0', q => { q.moveTo(-17, -76); q.lineTo(-19, -84); q.moveTo(-14, -77); q.lineTo(-14.5, -86); q.moveTo(-11, -76); q.lineTo(-9.5, -84); }); dots(c, acc, [[-19, -84.5], [-14.5, -86.5], [-9.5, -84.5]], 1.2); }
+    } else if (key === 'tide') {
+      c.strokeStyle = 'rgba(20,80,95,.33)'; c.lineWidth = 0.8; for (let r = 0; r < 4; r++) for (let i = -2; i <= 2; i++) { const sx = i * 6.5 + (r % 2) * 3.2, sy = -46 + r * 6.5; if (Math.abs(sx) > 13) continue; c.beginPath(); c.arc(sx, sy, 3.2, 0.2, 2.94); c.stroke(); }
+      if (face) { for (const sx of [-1, 1]) { c.fillStyle = '#f2c84a'; c.beginPath(); ci(c, sx * 6 + 0.6, -71.6, 3); c.fill(); c.fillStyle = '#120a08'; c.beginPath(); c.ellipse(sx * 6 + 0.8, -71.5, 1.1, 2.3, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); ci(c, sx * 6 - 0.6, -73.2, 1); c.fill(); ln(c, P, 1.1, P.ol, q => { q.moveTo(sx * 6 - 4.2, -73.5); q.quadraticCurveTo(sx * 6, -78, sx * 6 + 4.2, -73.5); }); }
+        dots(c, 'rgba(10,50,60,.7)', [[-1.4, -66], [1.4, -66]], 0.6); ln(c, P, 0.9, 'rgba(10,60,75,.6)', q => { for (const sx of [-1, 1]) for (const k of [0, 2.2, 4.4]) { q.moveTo(sx * 10.5, -66 + k); q.lineTo(sx * 13, -65 + k); } }); dots(c, 'rgba(255,255,255,.35)', [[-5, -80], [-8, -77]], 1.6); }
+      ln(c, P, 0.8, 'rgba(10,60,75,.7)', q => { for (const sx of [-1, 1]) { q.moveTo(sx * 14, -73); q.lineTo(sx * 25, -79); q.moveTo(sx * 13.5, -70); q.lineTo(sx * 21, -76.5); } });
+      dots(c, acc, [[-13, -5], [-8.5, -3.2], [-4, -2.2], [0.5, -2], [5, -2.4], [9.5, -3.6], [13.5, -5.4]], 1); ln(c, P, 1, fold, q => { q.moveTo(-10, -52); q.quadraticCurveTo(-15, -36, -12, -20); q.moveTo(10, -52); q.quadraticCurveTo(15, -36, 12, -20); }); hand(c, P, 24, -38, 4.5, 1);
+    } else if (key === 'ember') {
+      const hot = v.cool ? 'rgba(140,210,255,' : 'rgba(255,170,60,';
+      ln(c, P, 4.5, hot + '.22)', q => { q.moveTo(-8, -46); q.lineTo(-3, -34); q.lineTo(-9, -22); q.lineTo(-4, -8); q.moveTo(7, -48); q.lineTo(3, -30); q.lineTo(9, -16); }); ln(c, P, 0.9, hot + '.95)', q => { q.moveTo(-3, -34); q.lineTo(2, -38); q.moveTo(-9, -22); q.lineTo(-13, -18); q.moveTo(3, -30); q.lineTo(-1, -24); q.moveTo(9, -16); q.lineTo(12, -9); q.moveTo(-4, -8); q.lineTo(-1, -3); });
+      dots(c, 'rgba(0,0,0,.35)', [[-11, -40], [10, -38], [-6, -14], [12, -26], [-13, -28], [5, -6]], 1.3); dots(c, 'rgba(255,255,255,.14)', [[-10, -44], [8, -44], [-12, -12]], 1.8);
+      if (face) { dots(c, '#fffbe0', [[-4.3, -67], [4.3, -67]], 0.9); ln(c, P, 1.2, 'rgba(0,0,0,.55)', q => { q.moveTo(-7.6, -70.6); q.lineTo(-1.6, -69); q.moveTo(7.6, -70.6); q.lineTo(1.6, -69); }); ln(c, P, 2.6, hot + '.3)', q => { q.moveTo(-3, -60.5); q.quadraticCurveTo(0, -59, 3, -60.5); }); ln(c, P, 0.8, 'rgba(0,0,0,.45)', q => { q.moveTo(-8, -62); q.lineTo(-5, -58); q.moveTo(8, -63); q.lineTo(6, -59); }); }
+      ln(c, P, 1, 'rgba(255,255,255,.55)', q => { q.moveTo(-4, -78); q.quadraticCurveTo(-6, -88, 0, -96); q.moveTo(4, -78); q.quadraticCurveTo(7, -86, 3, -92); });
+    } else if (key === 'giant') {
+      for (let i = 0; i < 26; i++) { const px = -32 + rnd() * 64, py = -80 + rnd() * 56; c.fillStyle = rnd() < 0.5 ? 'rgba(40,36,30,.3)' : 'rgba(255,255,250,.3)'; c.beginPath(); ci(c, px, py, 0.6 + rnd() * 1.1); c.fill(); }
+      ln(c, P, 1, 'rgba(40,36,30,.6)', q => { q.moveTo(20, -78); q.lineTo(24, -66); q.lineTo(19, -58); q.lineTo(23, -50); q.moveTo(24, -66); q.lineTo(29, -62); q.moveTo(-26, -44); q.lineTo(-20, -38); q.lineTo(-24, -30); q.moveTo(-20, -24); q.lineTo(-16, -12); q.moveTo(18, -22); q.lineTo(15, -8); q.moveTo(-40, -76); q.lineTo(-34, -70); q.lineTo(-37, -64); });
+      ln(c, P, 0.9, 'rgba(255,255,250,.4)', q => { q.moveTo(19, -78); q.lineTo(23, -66); q.moveTo(-27, -44); q.lineTo(-21, -38); });
+      ln(c, P, 1.6, '#d9c08a', q => { q.moveTo(-31, -31); q.quadraticCurveTo(0, -23, 31, -31); }); ln(c, P, 0.7, P.ol, q => { for (let i = -28; i <= 28; i += 4) { const yy = -31 + (1 - (i / 31) ** 2) * 4; q.moveTo(i, yy - 1); q.lineTo(i + 1.6, yy + 1); } });
+      ln(c, P, 0.9, 'rgba(60,40,20,.5)', q => { q.moveTo(-18, -26); q.lineTo(-16, -9); q.moveTo(-5, -25); q.lineTo(-5, -6); q.moveTo(8, -25); q.lineTo(9, -7); q.moveTo(20, -27); q.lineTo(18, -10); });
+      if (v.item !== 'boulder') ln(c, P, 1, P.ol, q => { for (const sx of [-1, 1]) for (const k of [-3.5, 0, 3.5]) { q.moveTo(sx * 43.5 + k, -22); q.lineTo(sx * 43.5 + k * 1.1, -17.5); } });
+      ln(c, P, 0.9, P.ol, q => { for (const sx of [-1, 1]) for (const k of [-5, 0, 5]) { q.moveTo(sx * 16.5 + k, -1); q.lineTo(sx * 16.5 + k, -4.5); } });
+      if (face) { ln(c, P, 0.8, 'rgba(90,84,74,.8)', q => { q.moveTo(-4, -84); q.lineTo(-2, -70); q.moveTo(0, -84); q.lineTo(0, -66); q.moveTo(4, -84); q.lineTo(2, -70); }); dots(c, 'rgba(255,255,255,.7)', [[-4.2, -90.9], [3.4, -90.9]], 0.4); ln(c, P, 0.8, 'rgba(40,36,30,.6)', q => { q.moveTo(-6, -96.5); q.lineTo(6, -96.5); q.moveTo(-5, -98.5); q.lineTo(4, -98.5); }); }
+      c.fillStyle = 'rgba(70,120,50,.8)'; for (const m of [[-37, -81], [33, -82], [-14, -79]]) for (let i = 0; i < 4; i++) { c.beginPath(); c.ellipse(m[0] - 5 + i * 3.2, m[1] + 3.5 + (i % 2), 1.1, 2.6, 0, 0, 7); c.fill(); }
+    } else if (key === 'beast') {
+      ln(c, P, 1, 'rgba(20,14,10,.55)', q => { for (const sx of [-1, 1]) for (let i = 0; i < 6; i++) { const yy = -66 + i * 6.5, xx = sx * (21 + Math.sin(i * 1.3) * 2); q.moveTo(xx, yy); q.lineTo(xx + sx * 4, yy + 4); } for (let i = -2; i <= 2; i++) { q.moveTo(i * 4, -66 + Math.abs(i)); q.lineTo(i * 4 + 1, -61 + Math.abs(i)); q.moveTo(i * 4 + 2, -44); q.lineTo(i * 4 + 3, -39.5); } q.moveTo(-35, -40); q.lineTo(-38, -46); q.moveTo(-33, -36); q.lineTo(-37, -38); });
+      ln(c, P, 0.8, 'rgba(255,245,225,.35)', q => { for (let i = -2; i <= 2; i++) { q.moveTo(i * 4 - 1, -65 + Math.abs(i)); q.lineTo(i * 4, -60 + Math.abs(i)); } q.moveTo(-9, -93); q.lineTo(-11.5, -103); q.moveTo(9, -93); q.lineTo(11.5, -103); });
+      shp(c, P, '#e9a0a0', '#a85a5a', q => { q.moveTo(-8.6, -94); q.lineTo(-11.6, -104); q.lineTo(-5, -96.6); q.closePath(); q.moveTo(8.6, -94); q.lineTo(11.6, -104); q.lineTo(5, -96.6); q.closePath(); }, 0.8);
+      if (face) { dots(c, '#fff', [[-6.2, -88.5], [4.8, -88.5]], 0.5); ln(c, P, 0.7, 'rgba(255,255,255,.75)', q => { for (const sx of [-1, 1]) for (const k of [-1.5, 0.5, 2.5]) { q.moveTo(sx * 3, -73 + k * 0.4); q.lineTo(sx * 11, -74 + k); } }); c.fillStyle = '#fffdf2'; c.beginPath(); for (const tx of [-2.2, -0.7, 0.8, 2.3]) { c.moveTo(tx - 0.6, -70.4); c.lineTo(tx, -68.2); c.lineTo(tx + 0.6, -70.4); } c.fill(); ln(c, P, 1.3, P.s2, q => { q.moveTo(-9.5, -91); q.lineTo(-2.5, -89.6); q.moveTo(9.5, -91); q.lineTo(2.5, -89.6); }); }
+      ln(c, P, 1.6, '#d9c08a', q => { q.moveTo(-17, -34); q.quadraticCurveTo(0, -28, 17, -34); }); dots(c, '#fff6cf', [[0, -30.6]], 1.6); if (a < 2) ln(c, P, 1.1, 'rgba(250,220,210,.7)', q => { q.moveTo(-12, -58); q.lineTo(-4, -50); q.moveTo(-10, -60); q.lineTo(-2, -52); });
+      ln(c, P, 0.9, P.ol, q => { for (const sx of [-1, 1]) for (const k of [-3, 0, 3]) { q.moveTo(sx * 8.5 + k, -0.6); q.lineTo(sx * 8.5 + k, -3.4); } });
+    }
+  }
   // painterly finish: resample the picture as short brush strokes that follow a gentle flow
   function painterly(g, x, y, w, h, rnd, count, L, a) {
     let img; try { img = g.getImageData(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); } catch (e) { return; }
@@ -2591,7 +2718,7 @@ const Art = (() => {
     if (d.mimic) for (const dx of [-11, 11]) { place(cx + dx * sc, 1, lean); FIG[key](c, { mono: dx < 0 ? 'rgba(190,160,255,.33)' : 'rgba(110,220,210,.3)', ol: '#000' }, { hat: v.hat, item: 'none' }); }
     place(cx, 1, lean);
     if (fly) { c.globalAlpha = 0.7; shp(c, { ol: 'rgba(255,255,255,.9)' }, 'rgba(255,255,255,.75)', 'rgba(200,235,255,.35)', q => { for (const sgn of [-1, 1]) { q.moveTo(sgn * 8, -52); q.quadraticCurveTo(sgn * 52, -96, sgn * 60, -52); q.quadraticCurveTo(sgn * 44, -40, sgn * 8, -44); q.closePath(); q.moveTo(sgn * 8, -42); q.quadraticCurveTo(sgn * 44, -34, sgn * 40, -12); q.quadraticCurveTo(sgn * 22, -18, sgn * 8, -36); q.closePath(); } }, 1.4); c.globalAlpha = 1; }
-    FIG[key](c, P, v); if (!d.mimic) details(c, P, key, v, d, rnd);
+    FIG[key](c, P, v); if (!d.mimic) { details(c, P, key, v, d, rnd); details2(c, P, key, v, d, rnd); }
     if (d.mimic) { const hy = key === 'hob' ? -52 : key === 'warden' ? -76 : -70; shp(c, P, '#ffffff', '#e6defa', q => { q.ellipse(0, hy, 10.500, 12.500, 0, 0, 7); }, 1.8); c.fillStyle = P.ol; c.beginPath(); c.ellipse(-4.300, hy - 1.500, 3, 1.600, 0.35, 0, 7); c.fill(); c.beginPath(); c.ellipse(4.300, hy - 1.500, 3, 1.600, -0.35, 0, 7); c.fill(); }
     // light the figure from the scene: warm rim on the sun side, cool shade opposite, ground bounce below
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop';
@@ -3230,7 +3357,7 @@ function updateHUD() {
   const mp = $('mana'); mp.textContent = ''; const src = S.bf.filter(x => x.ctrl === ME && !x.tapped && (E.defOf(x).type === 'land' || (E.defOf(x).mana && !x.sick)));
   for (const x of src) { const d = E.defOf(x), c = d.produces || [d.mana], i = el('i', 'pip'); i.style.background = c.length > 1 ? `linear-gradient(135deg, ${Art.PIP[c[0]][0]} 50%, ${Art.PIP[c[1]][0]} 50%)` : Art.PIP[c[0]][0]; mp.appendChild(i); }
   if (!src.length) mp.appendChild(el('span', 'dim', 'No mana'));
-  $('phaseTxt').textContent = `${S.active === ME ? 'Your turn' : "Rival's turn"} ${S.turn} · ${PH[S.phase] || ''}${S.quiet && S.bf.some(x => E.defOf(x).feral) ? ' · Feral is on' : ''}`;
+  $('phaseTxt').textContent = `${S.active === ME ? 'Your turn' : "Rival's turn"} ${S.turn} · ${PH[S.phase] || ''}${SETK === 'grave' ? (S.quiet ? ' · \u263E Night' : ' · \u2600 Day') : ''}`;
   const last = S.log[S.log.length - 1]; if (last && !$('ticker').classList.contains('flash')) $('ticker').textContent = last.msg;
 }
 
