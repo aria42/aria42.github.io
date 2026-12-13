@@ -71,6 +71,8 @@ button{font:inherit;color:inherit}
 .seg button{min-width:38px;min-height:36px;border-radius:99px;border:1px solid transparent;background:#16303d;font-weight:800;font-size:15px;cursor:pointer;color:var(--ink)}
 .seg button.on{background:var(--gold);color:#1a1405}
 button.seg.aib{padding:4px 16px;cursor:pointer}
+#sheet{z-index:12}#zoom{z-index:13}
+#logOut{width:100%;height:110px;margin-top:10px;border-radius:12px;border:1px solid var(--line);background:#0c1b24;color:var(--ink);font:12px ui-monospace,monospace;padding:8px;-webkit-user-select:text;user-select:text}
 #keyIn{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#0c1b24;color:var(--ink);font:16px Figtree,system-ui,sans-serif;padding:0 12px;-webkit-user-select:text;user-select:text}
 .stand{width:100%;border-collapse:collapse;font-size:15px}.stand th{text-align:left;color:var(--dim);font-weight:600;font-size:13px;padding:4px 6px}.stand td{padding:7px 6px;border-top:1px solid var(--line)}.stand tr.me td{color:var(--gold);font-weight:800}
 #draftWho{font-size:13px}
@@ -138,7 +140,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
 <div id="zoom" class="overlay" hidden><div><canvas id="zoomCard"></canvas><div id="zoomSide"><div id="zoomInfo" style="display:grid;gap:8px"></div><div id="zoomBtns"></div></div></div></div>
 <div id="deckb" class="overlay" hidden><div class="panel"><div id="deckHead"><h2>Build your deck</h2><div class="rowb"><button class="btn" id="deckAuto">Auto-build</button><button class="btn primary" id="deckPlay">Play</button></div><div><div id="deckCount" style="font-weight:800"></div><div id="deckLands" class="dim"></div></div><div id="deckWarn"></div><div id="deckStats"></div></div><div id="deckGrid" class="grid"></div><div class="dim">Tap a card to add or remove it. Hold to read it. Lands are chosen for you to match your spells.</div></div></div>
 <div id="sheet" class="overlay" hidden><div class="panel"><h2 id="sheetTitle"></h2><div id="sheetBody"></div><div id="sheetBtns" class="rowb"></div></div></div>
-<div id="result" class="overlay" hidden><div class="panel"><h2 id="resTitle"></h2><div id="resWhy"></div><div class="rowb"><button class="btn primary" id="resNext" hidden>Continue</button><button class="btn primary" id="resAgain">Rematch</button><button class="btn" id="resDraft">New draft</button><button class="btn" id="resHome">Title</button></div></div></div>
+<div id="result" class="overlay" hidden><div class="panel"><h2 id="resTitle"></h2><div id="resWhy"></div><div class="rowb"><button class="btn primary" id="resNext" hidden>Continue</button><button class="btn primary" id="resAgain">Rematch</button><button class="btn" id="resDraft">New draft</button><button class="btn" id="resHome">Title</button><button class="btn" id="resReport">How am I doing?</button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 // Spire City — rules engine, card set, draft and AI. Pure JSON state so it runs in the browser and in Node.
@@ -1713,9 +1715,10 @@ const DIFF = ['', 'Novice', 'Easy', 'Standard', 'Haiku', 'Haiku + coach'];
 const LLM = { sample: null, key: '', calls: 0, fails: 0, off: 0, last: '',
   ok() { return !!(this.sample || this.key) && performance.now() >= this.off; },
   async ask(system, user, max) {
+    const t0 = performance.now();
     const run = this.sample ? this.sample([{ role: 'user', content: system + '\n\n' + user }], { model: 'claude-haiku-5-5', modelTier: 'quick', cache: false }).then(r => r.text)
       : fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': this.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: max || 40, system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }], messages: [{ role: 'user', content: user }] }) }).then(r => r.ok ? r.json() : r.text().then(t => Promise.reject(new Error('API ' + r.status + ' ' + t.slice(0, 120))))).then(j => j.content.map(c => c.text || '').join(''));
-    try { const t = await Promise.race([run, new Promise((_, rej) => setTimeout(() => rej(new Error('timed out')), 15000))]); this.calls++; this.fails = 0; this.last = ''; return t; }
+    try { const t = await Promise.race([run, new Promise((_, rej) => setTimeout(() => rej(new Error('timed out')), 15000))]); this.calls++; this.ms = (this.ms || 0) + (performance.now() - t0); this.fails = 0; this.last = ''; return t; }
     catch (e) { this.last = String(e && (e.message || e.code) || e); if (++this.fails >= 3) { this.off = performance.now() + 60000; this.fails = 0; } throw e; }
   } };
 try { LLM.key = localStorage.getItem('spireKey') || ''; } catch (e) { }
@@ -1743,6 +1746,51 @@ const STYLES = [['Tribe chaser', 'Commit early to one tribe or guild and take it
 const range = n => Array.from({ length: n }, (_, i) => i);
 const groupOf = cols => { const g = E.SETS[SETK].groups.find(q => q.colors.split('').sort().join('') === cols.slice().sort().join('')); return g ? g.name : cols.map(c => E.COLOR_NAME[c]).join('-'); };
 let TN = null, aiSeq = 0;
+
+// ---------- play log and report ----------
+const LOG = { games: [], draft: null }; try { Object.assign(LOG, JSON.parse(localStorage.getItem('spireLog') || '{}')); } catch (e) { }
+let logT = null, decT = 0;
+const logSave = () => { if (!logT) logT = setTimeout(() => { logT = null; try { localStorage.setItem('spireLog', JSON.stringify(LOG)); } catch (e) { } }, 400); };
+const curGame = () => { const g = LOG.games[LOG.games.length - 1]; return g && !g.done ? g : null; };
+function logStart() { LOG.games.push({ at: new Date().toISOString(), set: SETK, opp: oppName, diff: OPT.diff, round: TN ? TN.round : 0, ev: [], done: false }); while (LOG.games.length > 6) LOG.games.shift(); logSave(); }
+function logMine(a) {
+  const g = curGame(), d = S.decision; if (!g || !d) return;
+  const e = { t: S.turn, ph: S.phase, mine: S.active === ME, who: 'you', d: d.type, a: d.type === 'choice' ? 'choice ' + a.i : E.actText(S, a), ms: Math.round(performance.now() - decT), life: S.players.map(P => P.life).join('-') };
+  if (d.type !== 'choice') { try { const adv = E.actText(S, E.aiAct(S)); e.adv = adv; e.same = adv === e.a; } catch (x) { } }
+  if (d.type === 'priority') e.n = E.legalActions(S).length;
+  if (a.type === 'pass') logIdle();
+  g.ev.push(e); logSave();
+}
+function logIdle() { const g = curGame(), d = S.decision; if (g && d && d.player === ME && d.type === 'priority' && S.active === ME && S.phase === 'main2' && !S.stack.length) g.ev.push({ t: S.turn, who: 'you', d: 'endturn', idle: S.bf.filter(x => x.ctrl === ME && E.defOf(x).type === 'land' && !x.tapped).length, hand: S.players[ME].hand.length }); }
+function logAI(a, src, ms) { const g = curGame(); if (!g || !S.decision) return; const d = S.decision; if (d.type === 'priority' && a.type === 'pass') return; g.ev.push({ t: S.turn, ph: S.phase, who: 'rival', d: d.type, a: d.type === 'choice' ? 'choice' : E.actText(S, a), src, ms: Math.round(ms) }); logSave(); }
+function logEnd() { const g = curGame(); if (!g) return; g.done = true; g.won = S.winner === ME; g.turns = S.turn; g.life = S.players.map(P => P.life).join('-'); g.why = S.endReason; logSave(); }
+function reportData() {
+  const gs = LOG.games.filter(g => g.ev.length), out = { games: gs.length, won: gs.filter(g => g.done && g.won).length, lost: gs.filter(g => g.done && !g.won).length };
+  const mine = gs.flatMap(g => g.ev.filter(e => e.who === 'you' && e.adv != null).map(e => Object.assign({ g }, e))), real = mine.filter(e => e.d !== 'priority' || e.n > 1);
+  out.decisions = real.length; out.agree = real.length ? Math.round(100 * real.filter(e => e.same).length / real.length) : null; out.avgMs = real.length ? Math.round(real.reduce((a, e) => a + e.ms, 0) / real.length) : 0;
+  const idle = gs.flatMap(g => g.ev.filter(e => e.idle != null)); out.idleTurns = idle.length; out.idle = idle.reduce((a, e) => a + e.idle, 0);
+  const atk = mine.filter(e => e.d === 'attack'); out.attacks = atk.length; out.heldBack = atk.filter(e => !e.same && e.a === 'No attack').length; out.pushed = atk.filter(e => !e.same && e.adv === 'No attack').length;
+  out.passedOnPlay = real.filter(e => e.d === 'priority' && /^Pass/.test(e.a) && !/^Pass/.test(e.adv)).length;
+  out.notes = real.filter(e => !e.same).slice(-10).reverse();
+  if (LOG.draft && LOG.draft.picks.length) { const p = LOG.draft.picks; out.draft = { n: p.length, same: p.filter(x => x.took === x.bot).length, set: LOG.draft.set }; }
+  return out;
+}
+function reportSheet() {
+  const R = reportData(), row = (a, b) => { const r = el('div', 'srow'); r.appendChild(el('span', null, a)); r.appendChild(el('b', null, String(b))); return r; };
+  openSheet('How you are doing', b => {
+    if (!R.games) { b.appendChild(el('p', null, 'Nothing logged yet. Play a game and come back.')); return; }
+    b.appendChild(el('p', 'dim', 'Each of your decisions is compared with what the built-in rival would have done in your place. It plays by rules of thumb, so a difference is something to look at, not proof of a mistake.'));
+    const box = el('div', 'stats'), c1 = el('div'), c2 = el('div'), c3 = el('div');
+    c1.appendChild(el('h3', null, 'Games logged')); c1.appendChild(row('Won', R.won)); c1.appendChild(row('Lost', R.lost)); c1.appendChild(row('Real decisions', R.decisions)); c1.appendChild(row('Average time each', (R.avgMs / 1000).toFixed(1) + ' s'));
+    c2.appendChild(el('h3', null, 'Against the built-in rival')); c2.appendChild(row('Same choice', R.agree == null ? 'n/a' : R.agree + '%')); c2.appendChild(row('Passed when it would act', R.passedOnPlay)); c2.appendChild(row('Held back an attack', R.heldBack)); c2.appendChild(row('Attacked when it would not', R.pushed));
+    c3.appendChild(el('h3', null, 'Mana')); c3.appendChild(row('Lands left untapped, per turn', R.idleTurns ? (R.idle / R.idleTurns).toFixed(1) : 'n/a')); if (R.draft) { c3.appendChild(el('h3', null, 'Last draft')); c3.appendChild(row('Picks the same as it', `${R.draft.same} of ${R.draft.n}`)); }
+    c3.appendChild(el('h3', null, 'Haiku')); c3.appendChild(row('Calls', LLM.calls)); c3.appendChild(row('Fell back to built-in', LLM.fb || 0)); c3.appendChild(row('Average reply', LLM.calls ? (LLM.ms / LLM.calls / 1000).toFixed(1) + ' s' : 'n/a'));
+    box.appendChild(c1); box.appendChild(c2); box.appendChild(c3); b.appendChild(box);
+    if (R.notes.length) { b.appendChild(el('h3', null, 'Worth a second look (latest first)')); const ol = el('ol', 'log'); for (const e of R.notes) ol.appendChild(el('li', null, `${e.g.done ? (e.g.won ? 'Win' : 'Loss') : 'Current game'} vs ${e.g.opp}, turn ${e.t} (${PH[e.ph] || e.ph}): you chose "${e.a}"; it would have chosen "${e.adv}".`)); b.appendChild(ol); }
+    const ta = el('textarea'); ta.id = 'logOut'; ta.readOnly = true; ta.hidden = true; b.appendChild(ta);
+  }, [{ label: 'Copy full log', primary: true, keep: true, fn: () => { const txt = JSON.stringify({ app: 'Spire City play log', summary: Object.assign({}, reportData(), { notes: undefined }), haiku: { calls: LLM.calls, fallbacks: LLM.fb || 0, avgMs: LLM.calls ? Math.round(LLM.ms / LLM.calls) : 0, lastProblem: LLM.last }, draft: LOG.draft, games: LOG.games }); const ta = $('logOut'); ta.value = txt; ta.hidden = false; ta.focus(); ta.select(); const done = ok => toastSheet(ok ? 'Copied. Paste it into the chat.' : 'Select the text below and copy it.'); try { navigator.clipboard.writeText(txt).then(() => done(true), () => done(false)); } catch (e) { done(false); } } }, { label: 'Clear log', keep: true, fn: () => { LOG.games = []; LOG.draft = null; logSave(); show('sheet', false); reportSheet(); } }, { label: 'Close' }]);
+}
+function toastSheet(t) { let n = $('sheetNote'); if (!n) { n = el('p', 'note'); n.id = 'sheetNote'; $('sheetBody').insertBefore(n, $('sheetBody').firstChild); } n.textContent = t; $('sheetBody').scrollTop = 0; }
 
 // ---------- title ----------
 const showCards = () => Object.values(E.CARDS).filter(d => d.rar === 'r' && d.set === SETK).slice(0, 9);
@@ -1776,7 +1824,7 @@ function aiThink() {
   my.pend = Promise.all(range(my.n - 1).map(async k => {
     const s = k + 1, pack = my.cur[s].cards, bot = () => E.botPick(pack, my.picks[s], Math.random);
     if (!my.llm || !LLM.ok() || pack.length < 2) return bot();
-    try { const pr = E.draftPrompt(SETK, my.who[k].style[1], my.picks[s], pack, my.picks[s].length + 1, my.n), i = pr.parse(await LLM.ask(pr.system, pr.user, 8)); if (i == null) return bot(); my.llmPicks++; return i; } catch (e) { return bot(); }
+    try { const pr = E.draftPrompt(SETK, my.who[k].style[1], my.picks[s], pack, my.picks[s].length + 1, my.n), i = pr.parse(await LLM.ask(pr.system, pr.user, 8)); if (i == null) { LLM.fb = (LLM.fb || 0) + 1; return bot(); } my.llmPicks++; return i; } catch (e) { LLM.fb = (LLM.fb || 0) + 1; return bot(); }
   }));
 }
 function draftSlots(n) {
@@ -1804,6 +1852,8 @@ async function draftPick(id) {
   if (!D || D.busy) return; const my = D, n = my.n; my.busy = true;
   const pack = my.cur[0], o = objs.get(`d${pack.id}_${id}`); Snd.play('cast');
   if (o) { const t = camSlot(0, -1.5, 5); burst(o.g.position, 0xffd24a, 26, 1.5); killObj(o, { pos: t.pos, quat: t.quat, scale: o.ts * 0.5 }); }
+  if (!LOG.draft || !my.picks[0].length) LOG.draft = { set: SETK, players: my.n, picks: [] };
+  { const bi = E.botPick(pack.cards, my.picks[0]); LOG.draft.picks.push({ n: my.picks[0].length + 1, took: E.CARDS[id].name, bot: E.CARDS[pack.cards[bi]].name, pack: pack.cards.map(c => E.CARDS[c].name) }); logSave(); }
   my.picks[0].push(pack.cards.splice(pack.cards.indexOf(id), 1)[0]);
   const wait = setTimeout(() => { if (D === my) $('draftTitle').textContent = 'The other drafters are choosing…'; }, 350);
   const idx = await my.pend; clearTimeout(wait); if (D !== my) return;
@@ -1899,7 +1949,7 @@ function startMatch(deck, picks) {
 function beginMatch() {
   screen = 'match'; aiSeq++; clearObjs(); for (const id of ['title', 'deckb', 'draftbar', 'result', 'sheet', 'zoom']) show(id, false);
   for (const id of ['hudOpp', 'hudMe', 'phase', 'actbar', 'labels']) show(id, true);
-  S = E.newGame(Math.floor(Math.random() * 2e9), decks, ['You', oppName]); $('oppName').textContent = oppName;
+  S = E.newGame(Math.floor(Math.random() * 2e9), decks, ['You', oppName]); $('oppName').textContent = oppName; logStart();
   layoutPiles(); drive();
 }
 function layoutPiles() {
@@ -2007,10 +2057,11 @@ function playEvents() {
 }
 
 // ----- driver -----
+let aiSrc = 'built-in';
 async function aiMove() {
-  const d = S.decision, lvl = OPT.diff, base = E.aiActLevel(S, lvl, Math.random), s0 = S;
+  const d = S.decision, lvl = OPT.diff, base = E.aiActLevel(S, lvl, Math.random), s0 = S; aiSrc = 'built-in';
   if (lvl < 4 || !LLM.ok() || d.type === 'choice' || (d.type === 'priority' && E.legalActions(S).length < 2) || (d.type === 'attack' && !d.eligible.length)) return base;
-  try { const pr = E.playPrompt(S, SETK, lvl === 5 ? base : null); $('ticker').textContent = `${oppName} is thinking…`; const a = pr.parse(await LLM.ask(pr.system, pr.user, 30)); return (S === s0 && a) || base; } catch (e) { return base; }
+  try { const pr = E.playPrompt(S, SETK, lvl === 5 ? base : null); $('ticker').textContent = `${oppName} is thinking…`; const a = pr.parse(await LLM.ask(pr.system, pr.user, 30)); if (a) aiSrc = 'haiku'; else { aiSrc = 'fallback'; LLM.fb = (LLM.fb || 0) + 1; } return (S === s0 && a) || base; } catch (e) { aiSrc = 'fallback'; LLM.fb = (LLM.fb || 0) + 1; return base; }
 }
 function drive() {
   if (screen !== 'match') return; aiSeq++; save();
@@ -2018,15 +2069,16 @@ function drive() {
   const d = S.decision; ui = { mode: 'wait' };
   if (S.winner != null) { syncMatch(); updateHUD(); controls(); timer = setTimeout(showResult, 1100); return; }
   if (!d) { syncMatch(); updateHUD(); controls(); timer = setTimeout(() => { E.advance(S); drive(); }, 430); return; }
-  if (d.player === AI) { syncMatch(); updateHUD(); controls(); const quick = d.type === 'priority' && E.legalActions(S).length === 1; const tok = aiSeq, t0 = performance.now(); aiMove().then(a => { if (tok !== aiSeq || screen !== 'match') return; timer = setTimeout(() => { if (tok !== aiSeq || screen !== 'match') return; E.apply(S, a); drive(); }, Math.max(0, (quick ? 120 : 700) - (performance.now() - t0))); }); return; }
-  if (d.type === 'priority') { const acts = E.legalActions(S); if (acts.length === 1) { syncMatch(); updateHUD(); controls(); timer = setTimeout(() => { E.apply(S, { type: 'pass' }); drive(); }, 240); return; } ui = { mode: 'priority', acts }; }
+  if (d.player === AI) { syncMatch(); updateHUD(); controls(); const quick = d.type === 'priority' && E.legalActions(S).length === 1; const tok = aiSeq, t0 = performance.now(); aiMove().then(a => { if (tok !== aiSeq || screen !== 'match') return; timer = setTimeout(() => { if (tok !== aiSeq || screen !== 'match') return; logAI(a, aiSrc, performance.now() - t0); E.apply(S, a); drive(); }, Math.max(0, (quick ? 120 : 700) - (performance.now() - t0))); }); return; }
+  if (d.type === 'priority') { const acts = E.legalActions(S); if (acts.length === 1) { syncMatch(); updateHUD(); controls(); timer = setTimeout(() => { logIdle(); E.apply(S, { type: 'pass' }); drive(); }, 240); return; } ui = { mode: 'priority', acts }; }
   else if (d.type === 'attack') ui = { mode: 'attack', atk: new Set() };
   else if (d.type === 'block') ui = { mode: 'block', blocks: {}, sel: null };
   else if (d.type === 'target') ui = { mode: 'target', options: d.options };
   else if (d.type === 'choice') { ui = { mode: 'choice' }; openChoice(d); }
+  decT = performance.now();
   syncMatch(); updateHUD(); controls();
 }
-function act(a) { Snd.wake(); E.apply(S, a); drive(); }
+function act(a) { Snd.wake(); logMine(a); E.apply(S, a); drive(); }
 const sameT = (a, b) => a.p === b.p && a.id === b.id && a.sid === b.sid;
 function glows() {
   for (const o of objs.values()) {
@@ -2112,10 +2164,12 @@ function openChoice(d) {
 function showResult() {
   const w = S.winner; $('resTitle').textContent = w === 'draw' ? 'A draw' : w === ME ? 'Victory' : 'Defeat';
   $('resWhy').textContent = S.endReason === 'deck' ? (w === ME ? `${oppName} ran out of cards.` : 'You ran out of cards.') : `${S.players[ME].life} life to ${S.players[AI].life}, on turn ${S.turn}.`;
+  logEnd();
   const inT = !!TN; $('resAgain').hidden = $('resDraft').hidden = $('resHome').hidden = inT; $('resNext').hidden = !inT; if (inT && TN.recorded !== TN.round) tourneyResult(w !== AI);
   show('result', true); Snd.play(w === ME ? 'win' : 'lose'); if (w === ME) for (let i = 0; i < 6; i++) setTimeout(() => burst(new V3((Math.random() - 0.5) * 8, 1, (Math.random() - 0.5) * 5 - 1), [0xffd24a, 0x35d6ff, 0xff6a4a, 0x6fe39a][i % 4], 60, 4, 1.6), i * 180);
 }
 $('resAgain').onclick = () => { Snd.play('tick'); beginMatch(); };
+$('resReport').onclick = () => { Snd.play('tick'); reportSheet(); };
 $('resNext').onclick = () => { Snd.play('tick'); leaveMatch(); screen = 'tourney'; nextRound(); };
 $('resDraft').onclick = () => { Snd.play('tick'); show('result', false); for (const id of ['hudOpp', 'hudMe', 'phase', 'actbar', 'labels']) show(id, false); clearObjs(); for (const p of piles) p.lib.visible = p.gy.visible = false; startDraft(); };
 $('resHome').onclick = () => { Snd.play('tick'); goTitle(); };
@@ -2127,7 +2181,7 @@ for (const [id, p, gy] of [['lbl0g', 0, 1], ['lbl1g', 1, 1]]) $(id).onclick = ()
     show('sheet', false); openZoom(d, { buttons: [{ label: `Cast with Echo (${d.echo})`, primary: true, fn: () => { if (list[0].target) { ui = { mode: 'targetCast', iid: undefined, casts: list, options: list.map(a => a.target), name: d.name }; syncMatch(); controls(); } else act(list[0]); } }] }); });
   [...gr.children].forEach((t, i) => { if (can.some(a => S.players[ME].gy.find(h => h.iid === a.iid).c === G[i].c)) t.style.outline = '3px solid #e9c46a'; });
 });
-$('menuBtn').onclick = () => openSheet('Menu', b => { b.appendChild(el('p', null, screen === 'match' ? 'Leaving ends this match.' : 'Spire City')); }, [{ label: 'How to play', fn: howTo }, { label: Snd.on ? 'Sound: on' : 'Sound: off', fn: () => { Snd.on = !Snd.on; try { localStorage.setItem('spireSnd', Snd.on ? '1' : '0'); } catch (e) { } Snd.play('tick'); } }, { label: 'Quit to title', fn: goTitle }, { label: 'Close' }]);
+$('menuBtn').onclick = () => openSheet('Menu', b => { b.appendChild(el('p', null, screen === 'match' ? 'Leaving ends this match.' : 'Spire City')); }, [{ label: 'How to play', fn: howTo }, { label: 'How am I doing?', fn: reportSheet }, { label: Snd.on ? 'Sound: on' : 'Sound: off', fn: () => { Snd.on = !Snd.on; try { localStorage.setItem('spireSnd', Snd.on ? '1' : '0'); } catch (e) { } Snd.play('tick'); } }, { label: 'Quit to title', fn: goTitle }, { label: 'Close' }]);
 try { Snd.on = localStorage.getItem('spireSnd') !== '0'; } catch (e) { }
 
 // ---------- input ----------
@@ -2200,7 +2254,7 @@ window.claude?.hot?.snapshot?.(snapshot);
 const go = () => window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 const fontsReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 20px Cinzel'), document.fonts.load('600 16px Figtree'), document.fonts.load('800 16px Figtree')]) : Promise.resolve();
 Promise.race([fontsReady, new Promise(r => setTimeout(r, 2500))]).then(go, go);
-window.__spire = { get T() { return TN; }, OPT, LLM, simUntil(cond) { const f = new Function('S', 'return ' + cond); for (let i = 0; i < 5000 && S.winner == null; i++) { E.run(S); if (S.winner != null || (S.decision && f(S))) break; E.apply(S, E.aiAct(S)); } S.ev.length = 0; drive(); }, get S() { return S; }, get D() { return D; }, get ui() { return ui; }, objs, tap, draftPick, toScreen, get screen() { return screen; } };
+window.__spire = { LOG, reportData, reportSheet, get T() { return TN; }, OPT, LLM, simUntil(cond) { const f = new Function('S', 'return ' + cond); for (let i = 0; i < 5000 && S.winner == null; i++) { E.run(S); if (S.winner != null || (S.decision && f(S))) break; E.apply(S, E.aiAct(S)); } S.ev.length = 0; drive(); }, get S() { return S; }, get D() { return D; }, get ui() { return ui; }, objs, tap, draftPick, toScreen, get screen() { return screen; } };
 }
 
 </script>
