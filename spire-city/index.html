@@ -2687,7 +2687,7 @@ const Art = (() => {
     g.restore();
   }
   let scratch = null;
-  function drawFigure(g, d, x, y, w, h, rnd, sun) {
+  function drawFigure(g, d, x, y, w, h, rnd, sun, opt) {
     const TK = { Hob: 'hob', Warden: 'warden', Tidefolk: 'tide', Emberkin: 'ember', Stonekin: 'giant', Beastfolk: 'beast' }, HT = { Human: 0, Spirit: 'spirit', Risen: 'risen', Noble: 'noble', Company: 'explorer' }, royal = d.art === 'crown';
     let key = null, kind = null;
     if (d.mimic) key = ['hob', 'warden', 'tide'][Math.floor(rnd() * 3)]; else if (TK[d.tribe]) key = TK[d.tribe];
@@ -2710,7 +2710,7 @@ const Art = (() => {
     if (key === 'ember' && (d.colors || []).includes('U') && !(d.colors || []).includes('R')) v.cool = true;
     if (d.mimic) P = { s1: '#f4eeff', s2: '#b9a6f0', c1: '#c3b0f5', c2: '#63c9c0', h1: '#9b86e0', h2: '#4f3f9a', ol: '#2c2350', noface: true };
     const fly = kw.includes('flying'), close = d.rar === 'r' && !d.lord && !fly, bx = 0.93 + rnd() * 0.16, by = 0.95 + rnd() * 0.1;
-    const sc = h * (close ? 1.3 : d.rar === 'r' ? 0.92 : 0.84) / 112 * F0.sc * (d.token ? 0.9 : 1), cx = w * (0.5 + (rnd() - 0.5) * (close ? 0.22 : 0.12)), gy = close ? Math.max(h * 0.98, h * 0.1 + 104 * sc * by) : h * (fly ? 0.8 : 0.95), lean = (rnd() - 0.5) * 0.12 + (kw.includes('haste') ? 0.12 : 0);
+    const sc = h * (close ? 1.3 : d.rar === 'r' ? 0.92 : 0.84) / 112 * F0.sc * (d.token ? 0.9 : 1), cx = opt && opt.fx ? (rnd(), w * opt.fx) : w * (0.5 + (rnd() - 0.5) * (close ? 0.22 : 0.12)), gy = close ? Math.max(h * 0.98, h * 0.1 + 104 * sc * by) : h * (fly ? 0.8 : 0.95), lean = (rnd() - 0.5) * 0.12 + (kw.includes('haste') ? 0.12 : 0);
     if (!scratch) scratch = document.createElement('canvas'); if (scratch.width !== Math.ceil(w) || scratch.height !== Math.ceil(h)) { scratch.width = Math.ceil(w); scratch.height = Math.ceil(h); }
     const c = scratch.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, scratch.width, scratch.height);
     const place = (px, k, a) => { c.setTransform(sc * k * bx, 0, 0, sc * k * by, px, gy); c.rotate(a); };
@@ -2729,27 +2729,55 @@ const Art = (() => {
     const sh = (cx - sun.x) * 0.16, sy = fly ? h * 0.95 : gy; g.fillStyle = 'rgba(0,0,0,.34)'; g.beginPath(); g.ellipse(x + cx + sh, y + sy - 1.5 * sc, (fly ? 20 : 30) * sc * (key === 'giant' ? 1.4 : 1), (fly ? 3 : 5) * sc, 0, 0, 7); g.fill();
     if (spiritFade(kind)) g.globalAlpha = 0.82;
     if (kw.includes('haste')) { g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = h * 0.012; g.lineCap = 'round'; for (let i = 0; i < 4; i++) { const ly = y + h * (0.4 + i * 0.12), lx = x + cx - (44 + i % 2 * 10) * sc; g.beginPath(); g.moveTo(lx, ly); g.lineTo(lx - (26 + rnd() * 20) * sc, ly); g.stroke(); } }
-    g.drawImage(scratch, x, y); g.globalAlpha = 1;
+    g.save(); g.shadowColor = 'rgba(12,6,24,.85)'; g.shadowBlur = Math.max(1, h * 0.022); g.drawImage(scratch, x, y); g.restore(); g.drawImage(scratch, x, y); g.globalAlpha = 1;
     return true;
   }
-  function drawArt(g, d, x, y, w, h) {
+  // Recurring characters: the same person, dressed the same way, turns up on several cards (and casts the spells).
+  const CAST = [
+    ['Pip the lamplighter', { tribe: 'Hob', art: 'hob', colors: ['W'] }, { hollow: ['Hob Lamplighter', 'Call the Burrow', 'Hob Mustering', 'Judgment of the Moot', 'Wishing Well'], eclipse: ['Lamp Mender', 'Vigil of Ashes', 'Hold the Line', 'Rekindle'] }],
+    ['Sedge the tracker', { tribe: 'Warden', art: 'warden', colors: ['G'], kw: ['reach'] }, { hollow: ['Bramble Archer', 'Put to Rest', 'Snare Setter', 'Thornveil Tracker'], eclipse: ['Cull the Weak', 'Wither', 'Rot Away', 'Fell the Sky'] }],
+    ['Brine the tally clerk', { tribe: 'Tidefolk', art: 'tide', colors: ['U'], etb: [{ k: 'draw' }] }, { hollow: ['Tally Clerk', 'Unsay', 'Riverbend Lore', 'Ebb', 'Quench'], eclipse: ['Deny', 'Cold Reckoning', 'Seep', 'Sap Strength'] }],
+    ['Cinder of the forge', { tribe: 'Emberkin', art: 'ember', colors: ['R'] }, { hollow: ['Cinder Runner', 'Spark', 'Kindle', 'Wildfire Ring'], eclipse: ['Singe', 'Ember Rain', 'Scorch', 'Searing Wilt'] }],
+    ['Old Thunderbrow', { tribe: 'Stonekin', art: 'crown', colors: ['R'] }, { hollow: ['Old Thunderbrow', 'Rockfall Verdict', 'Standing Stone'], eclipse: ['Stonekin Warlord', 'Rubble Command', 'Crushing Verdict'] }],
+    ['Tam the angry farmer', { tribe: 'Human', art: 'torch', colors: ['R'] }, { grave: ['Angry Farmer', 'Burn the Witch', 'Mob Justice', 'Torch the Barn', 'Burn at the Stake', 'Fan the Flames'] }],
+    ['The Night Countess', { tribe: 'Noble', art: 'crown', colors: ['B'] }, { grave: ['Night Countess', 'Feed the Night', 'Midnight Feast', 'Feast of Blood', 'Dead of Night'] }],
+    ['Osric the gate guard', { tribe: 'Human', art: 'soldier', colors: ['W'] }, { grave: ['Gate Guard', 'Steadfast', 'Last Stand', 'Smite the Wicked', 'Holy Light'] }],
+    ['Greyback the howler', { tribe: 'Beastfolk', art: 'beast', colors: ['R'] }, { grave: ['Moon Howler', 'Savage Bite', 'Feral Strength', 'Night of the Hunt', 'Savage Howl'] }],
+    ['Wren the trail guide', { tribe: 'Company', art: 'banner', colors: ['W'] }, { far: ['Trail Guide', 'Explore', 'Chart the Course', 'Safe Passage', 'Harrow the Trail', 'Open the Frontier'] }],
+    ['Dell the prospector', { art: 'mage', colors: ['R'] }, { far: ['Prospector', 'Landslide', 'Rock Shot', 'Seismic Shock', 'Rockfall'] }],
+    ['Constable Harl', { art: 'soldier', colors: ['W'] }, { spire: ['Street Patrol', 'Quick Citation', 'Shield of the Watch', 'Night Watch'] }],
+    ['The Queen of the Midway', { art: 'crown', colors: ['R'] }, { spire: ['Queen of the Midway', 'Fireworks', 'Shakedown', 'Street Fight'] }],
+    ['Ilva the archive clerk', { art: 'scroll', colors: ['U'] }, { spire: ['Archive Clerk', 'Second Draft', 'Flash of Insight', 'Hush'] }],
+  ], CASTBY = {};
+  for (const [who, fig, where] of CAST) for (const set of Object.keys(where)) for (const n of where[set]) CASTBY[set + '|' + n] = { who, fig };
+  function drawArt(g, d, x, y, w, h, opt) {
+    const G = (opt && opt.fg) || g;
     const F = FR[frameKey(d)]; let sd = hash(d.name); const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
     g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
     const sun = scenery(g, d, x, y, w, h, rnd);
     if (d.rar === 'r') { const hl = g.createRadialGradient(x + w / 2, y + h * 0.5, h * 0.1, x + w / 2, y + h * 0.5, h * 0.6); hl.addColorStop(0, 'rgba(255,240,170,.55)'); hl.addColorStop(1, 'rgba(255,240,170,0)'); g.fillStyle = hl; g.fillRect(x, y, w, h); }
     const area = w * h, bigN = Math.round(Math.max(140, Math.min(1000, area / 62)));
     painterly(g, x, y, w, h, rnd, bigN, h * 0.085, 0.62);
-    const built = d.type === 'creature' && drawFigure(g, d, x, y, w, h, rnd, sun);
+    const cs = CASTBY[(d.set || '') + '|' + d.name]; let built = false, spellCast = false;
+    if (cs) { let s2 = hash(cs.who); const r2 = () => (s2 = (s2 * 16807) % 2147483647) / 2147483647, isC = d.type === 'creature';
+      built = drawFigure(G, Object.assign({ kw: [], rar: 'c', type: 'creature' }, cs.fig, { name: cs.who, kw: isC ? d.kw : (cs.fig.kw || []) }), x, y, w, h, r2, sun, isC ? null : { fx: 0.3 }); spellCast = built && !isC; }
+    if (!built) built = d.type === 'creature' && drawFigure(G, d, x, y, w, h, rnd, sun);
+    if (spellCast) { const s = h * 0.46 / 48, gx = x + w * 0.7, gy0 = y + h * 0.36, gl = G.createRadialGradient(gx, gy0, 2, gx, gy0, h * 0.42); gl.addColorStop(0, 'rgba(255,250,220,.8)'); gl.addColorStop(0.4, F[0] + 'aa'); gl.addColorStop(1, F[0] + '00'); G.fillStyle = gl; G.fillRect(x, y, w, h);
+      G.strokeStyle = 'rgba(255,250,220,.6)'; G.lineWidth = h * 0.012; G.lineCap = 'round'; G.beginPath(); G.moveTo(x + w * 0.42, y + h * 0.5); G.quadraticCurveTo(x + w * 0.52, y + h * 0.34, gx - 20 * s, gy0 + 4 * s); G.stroke();
+      const sk = SKIN[d.art]; drawGlyph(G, d.art, gx - 24 * s, gy0 - 24 * s, s, sk ? sk[0] : '#fffdf2', sk ? sk[1] : F[0] === '#f6efd6' ? '#e4d5a0' : F[0], sk ? '#2a1c12' : F[2], true);
+      for (let i = 0; i < 7; i++) { const an = rnd() * 7, rr0 = h * (0.2 + rnd() * 0.16); G.fillStyle = 'rgba(255,250,220,.85)'; G.beginPath(); G.arc(gx + Math.cos(an) * rr0, gy0 + Math.sin(an) * rr0 * 0.8, h * (0.006 + rnd() * 0.01), 0, 7); G.fill(); } }
     if (!built) {
+      { const gl = G.createRadialGradient(x + w / 2, y + h * 0.5, 2, x + w / 2, y + h * 0.5, h * 0.52); gl.addColorStop(0, 'rgba(255,250,225,.5)'); gl.addColorStop(1, 'rgba(255,250,225,0)'); G.fillStyle = gl; G.fillRect(x, y, w, h); }
       const big = d.rar === 'r' ? 0.9 : 0.8, s = h * big / 48, ox = x + w / 2 - 24 * s, oy = y + h * 0.54 - 24 * s, sk = SKIN[d.art];
-      g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x + w / 2, oy + 47 * s, 17 * s, 3.2 * s, 0, 0, 7); g.fill();
+      G.fillStyle = 'rgba(0,0,0,.35)'; G.beginPath(); G.ellipse(x + w / 2, oy + 47 * s, 17 * s, 3.2 * s, 0, 0, 7); G.fill();
       const dark = (d.colors || []).includes('B') && frameKey(d) !== 'M';
-      drawGlyph(g, d.art, ox, oy, s, sk ? sk[0] : dark ? '#f1e8ff' : '#fffdf2', sk ? sk[1] : dark ? '#a99ac4' : F[0] === '#f6efd6' ? '#e4d5a0' : F[0], sk ? '#2a1c12' : F[2], true);
+      drawGlyph(G, d.art, ox, oy, s, sk ? sk[0] : dark ? '#f1e8ff' : '#fffdf2', sk ? sk[1] : dark ? '#a99ac4' : F[0] === '#f6efd6' ? '#e4d5a0' : F[0], sk ? '#2a1c12' : F[2], true);
     }
     { const dk = sun.dark; g.fillStyle = dk; for (const sgn of [0, 1]) for (let i = 0; i < 7; i++) { const bx = x + (sgn ? w - rnd() * w * 0.2 : rnd() * w * 0.2), bh = h * (0.1 + rnd() * 0.16), bw = h * 0.02; g.beginPath(); g.moveTo(bx - bw, y + h); g.quadraticCurveTo(bx + (rnd() - 0.5) * bw * 4, y + h - bh * 0.6, bx + (rnd() - 0.5) * bw * 6, y + h - bh); g.quadraticCurveTo(bx + bw * 0.5, y + h - bh * 0.5, bx + bw, y + h); g.fill(); } }
     painterly(g, x, y, w, h, rnd, Math.round(bigN * 0.8), h * 0.032, 0.3);
     const fog = g.createLinearGradient(0, y + h * 0.72, 0, y + h); fog.addColorStop(0, 'rgba(255,255,255,0)'); fog.addColorStop(1, 'rgba(255,255,255,.16)'); g.fillStyle = fog; g.fillRect(x, y, w, h);
     for (let i = 0; i < 320; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.05)'; g.fillRect(x + rnd() * w, y + rnd() * h, h * 0.012, h * 0.006); }
+    { const vg = g.createRadialGradient(x + w / 2, y + h * 0.48, h * 0.42, x + w / 2, y + h * 0.5, w * 0.72); vg.addColorStop(0, 'rgba(10,6,24,0)'); vg.addColorStop(1, 'rgba(10,6,24,.5)'); g.fillStyle = vg; g.fillRect(x, y, w, h); }
     g.restore();
   }
   function pips(cost) { const c = E.parseCost(cost), out = []; if (c.n || !(c.W + c.U + c.B + c.R + c.G)) out.push(String(c.n)); for (const k of E.COLORS) for (let i = 0; i < c[k]; i++) out.push(k); return out; }
@@ -2850,7 +2878,29 @@ const Art = (() => {
     cols.forEach((c, i) => { const a = i * Math.PI * 2 / 5 - Math.PI / 2; g.beginPath(); g.arc(Math.cos(a) * 26 * u, Math.sin(a) * 26 * u, 3 * u, 0, 7); g.fillStyle = c; g.fill(); g.strokeStyle = '#0a1626'; g.lineWidth = 0.600 * u; g.stroke(); });
     g.restore();
   }
-  return { CUR, paint, paintBack, FR, PIP, frameKey, drawPip, pips, rr };
+  // ---------- living cards: the art in two layers, moved a little every frame ----------
+  const LIVE = new Map();
+  function layers(d, W, H) {
+    const k = (d.id || 'tok:' + d.name) + '|' + W + '|' + CUR.set; let L = LIVE.get(k); if (L) return L;
+    const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }, bg = mk(), fg = mk();
+    drawArt(bg.getContext('2d'), d, 0, 0, W, H, { fg: fg.getContext('2d') });
+    L = { bg, fg }; LIVE.set(k, L); if (LIVE.size > 8) LIVE.delete(LIVE.keys().next().value); return L;
+  }
+  const PARTS = { W: ['255,244,200', -0.05, 1], U: ['170,225,255', -0.09, 1.2], B: ['190,170,230', 0.05, 1.3], R: ['255,160,70', -0.16, 1], G: ['190,235,140', 0.07, 1.5], C: ['235,235,240', -0.03, 1] };
+  function animate(cv, d, t, age) {
+    const g = cv.getContext('2d'), u = cv.width / 100, x = 6.7 * u, y = 18.7 * u, w = 86.6 * u, h = 54.6 * u, DS = DRESS[d.set === 'all' || !d.set ? CUR.set : d.set] || DRESS.hollow, L = layers(d, Math.round(88 * u), Math.round(56 * u));
+    const pan = Math.sin(t * 0.35) * w * 0.012, br = Math.sin(t * 2.1), fly = (d.kw || []).includes('flying'), bob = fly ? Math.sin(t * 1.6) * h * 0.022 : 0, pk = PARTS[(d.colors || [])[0] || 'C'];
+    g.save(); winPath(g, DS.win, x, y, w, h, u); g.clip();
+    g.drawImage(L.bg, x - w * 0.02 + pan, y - h * 0.02, w * 1.04, h * 1.04);
+    { const sh = 0.05 + 0.05 * Math.sin(t * 0.9), lg = g.createLinearGradient(x + w * (0.2 + 0.1 * Math.sin(t * 0.3)), y, x + w * 0.7, y + h); lg.addColorStop(0, `rgba(255,245,210,${sh})`); lg.addColorStop(1, 'rgba(255,245,210,0)'); g.fillStyle = lg; g.fillRect(x, y, w, h); }
+    const part = (n, off, big) => { g.globalCompositeOperation = 'lighter'; for (let i = 0; i < n; i++) { const s1 = Math.sin((i + off) * 12.9898) * 43758.5453, s2 = Math.sin((i + off) * 78.233) * 12543.123, fx = s1 - Math.floor(s1), fy = s2 - Math.floor(s2), sp = pk[1] * (0.6 + fx), yy = ((fy + t * sp) % 1 + 1) % 1, xx = fx + Math.sin(t * (0.5 + fy) + i) * 0.03, al = Math.sin(yy * Math.PI) * (0.35 + 0.3 * Math.sin(t * 2 + i)); g.fillStyle = `rgba(${pk[0]},${Math.max(0, al)})`; g.beginPath(); g.arc(x + xx * w, y + yy * h, h * 0.008 * pk[2] * big * (0.6 + fy), 0, 7); g.fill(); } g.globalCompositeOperation = 'source-over'; };
+    part(9, 3, 0.9);
+    g.save(); g.translate(x + w / 2 - pan * 0.7, y + h + bob); g.rotate(Math.sin(t * 1.05) * 0.009); g.scale(1 + br * 0.007, 1 + br * 0.015); g.drawImage(L.fg, -w / 2, -h, w, h); g.restore();
+    part(7, 40, 1.5);
+    if (age != null && age < 0.9) { const k = age / 0.9, sx = x - w * 0.4 + k * w * 1.8, sw = g.createLinearGradient(sx - w * 0.25, y, sx + w * 0.25, y + h * 0.4); sw.addColorStop(0, 'rgba(255,255,255,0)'); sw.addColorStop(0.5, `rgba(255,255,255,${0.55 * (1 - k * 0.5)})`); sw.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = sw; g.fillRect(x, y, w, h); }
+    g.restore();
+  }
+  return { animate, layers, CAST, CUR, paint, paintBack, FR, PIP, frameKey, drawPip, pips, rr };
 })();
 
 // Spire City — three.js table, screens and input.
@@ -2996,7 +3046,7 @@ function pipsEl(cost) { const s = el('span', 'pips'); for (const p of Art.pips(c
 
 // ---------- zoom / inspect ----------
 function openZoom(def, opts) {
-  opts = opts || {}; const z = $('zoomCard'), g = z.getContext('2d'); z.width = 600; z.height = 840; Art.paint(z, def);
+  opts = opts || {}; const z = $('zoomCard'), g = z.getContext('2d'); z.width = 600; z.height = 840; Art.paint(z, def); zoomDef = OPT.still ? null : def; zoomT0 = performance.now();
   const info = $('zoomInfo'); info.textContent = '';
   for (const h of E.mechHints(def)) info.appendChild(el('p', 'hint', h));
   const KW = { dread: E.MECH.dread, stoneskin: E.MECH.stoneskin, flying: 'Flying: can only be blocked by creatures with flying or reach.', reach: 'Reach: can block creatures with flying.', 'first strike': 'First strike: deals combat damage before creatures without it.', trample: 'Trample: extra damage beyond what kills the blockers hits the player.', lifelink: 'Lifelink: damage it deals also gains you that much life.', deathtouch: 'Deathtouch: any damage it deals to a creature destroys it.', haste: 'Haste: can attack the turn it arrives.', vigilance: "Vigilance: attacking doesn't tap it.", flash: 'Flash: you can cast it any time you could cast an instant.' };
@@ -3379,11 +3429,11 @@ function playEvents() {
       case 'dmg': { const p = objPos(e.id); if (p) { burst(p, 0xff6a3a, 22, 2.2); const s = toScreen(p); floater(s.x, s.y - 20, '-' + e.n, 'bad'); } break; }
       case 'die': { const o = objs.get(e.id); if (o) { burst(o.g.position, 0xb9a8ff, 34, 2.4); o.dieFx = true; } Snd.play('die'); break; }
       case 'zap': { const a = e.from != null && objPos(e.from) || (S.stack.length ? null : null) || camSlot(0.8, 0.16, 4.6).pos, b = e.to.p != null ? FACE[e.to.p] : objPos(e.to.id); if (b) shoot(a, b, e.dark ? 0xb06aff : 0xff8a3a); Snd.play('zap'); break; }
-      case 'cast': Snd.play('cast'); break;
+      case 'cast': Snd.play('cast'); goLive(e.iid); break;
       case 'wager': wagerPop(e); break;
       case 'resolve': Snd.play('resolve'); { const p = objPos(e.iid); if (p) burst(p, 0xffe08a, 26, 2); } break;
       case 'countered': { const p = objPos(e.iid); if (p) burst(p, 0x5aa0ff, 50, 3); Snd.play('zap'); break; }
-      case 'enter': Snd.play('land'); break;
+      case 'enter': Snd.play('land'); goLive(e.id); break;
       case 'buff': { const p = objPos(e.id); if (p) burst(p, 0x6fe39a, 24, 1.8); break; }
       case 'arrest': { const p = objPos(e.id); if (p) burst(p, 0x7ab8ff, 30, 2); break; }
       case 'bounce': { const p = objPos(e.id); if (p) burst(p, 0x7ad8ff, 24, 2); break; }
@@ -3539,6 +3589,17 @@ cvs.addEventListener('pointercancel', () => { clearTimeout(lpT); pd = null; });
 
 // ---------- frame loop ----------
 let last = performance.now(), shake = 0, T = 0;
+// ---------- living cards: a just-played card's art moves for a few seconds; the inspected card moves while open ----------
+const liveQ = []; let zoomDef = null, zoomT0 = 0;
+function goLive(key) { if (OPT.still) return; const i = liveQ.findIndex(l => l.key === key); if (i >= 0) liveQ.splice(i, 1); liveQ.push({ key, t0: performance.now(), o: null, cv: null, tex: null }); while (liveQ.length > 3) endLive(liveQ.shift()); }
+function endLive(l) { if (l.o && l.tex) { if (objs.get(l.key) === l.o) l.o.front.material.map = texFor(l.o.def); l.tex.dispose(); } }
+function liveTick(now) {
+  for (let i = liveQ.length - 1; i >= 0; i--) { const l = liveQ[i], age = (now - l.t0) / 1000;
+    if (age > 5 || (l.o && objs.get(l.key) !== l.o)) { endLive(l); liveQ.splice(i, 1); continue; }
+    if (!l.o) { const o = objs.get(l.key); if (!o || !o.def || o.def.type === 'land' && !o.def.etb) { if (age > 1.2) liveQ.splice(i, 1); continue; } l.o = o; l.cv = document.createElement('canvas'); l.cv.width = 384; l.cv.height = 538; l.cv.getContext('2d').drawImage(texFor(o.def).image, 0, 0); l.tex = mkTex(l.cv); o.front.material.map = l.tex; }
+    try { Art.animate(l.cv, l.o.def, now / 1000, age); l.tex.needsUpdate = true; } catch (e) { endLive(l); liveQ.splice(i, 1); } }
+  if (zoomDef && !$('zoom').hidden) { try { Art.animate($('zoomCard'), zoomDef, now / 1000, (now - zoomT0) / 1000); } catch (e) { zoomDef = null; } }
+}
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt;
   if (screen === 'title') { const n = SHOWN.length; for (let i = 0; i < n; i++) { const o = objs.get('t' + i); if (!o) continue; const a = T * 0.22 + i * Math.PI * 2 / n, front = Math.cos(a), t = camSlot(Math.sin(a) * (L.narrow ? 0.78 : 0.72), (L.narrow ? 0.34 : 0.2) + front * 0.05 + Math.sin(T * 0.8 + i) * 0.015, 7 - front * 1.6, Math.sin(a) * -0.12); o.tp.copy(t.pos); o.tq.copy(t.quat).multiply(new Q4().setFromEuler(new THREE.Euler(0, Math.sin(a) * 0.6, 0))); o.ts = camScale(7, L.narrow ? 0.26 : 0.4); } }
@@ -3552,6 +3613,7 @@ function frame(now) {
   pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true;
   motes.rotation.y = T * 0.02; motes.position.y = Math.sin(T * 0.3) * 0.15;
   if (L.cam0) { camera.position.copy(L.cam0); if (shake > 0) { shake = Math.max(0, shake - dt); camera.position.x += (Math.random() - 0.5) * shake * 0.6; camera.position.y += (Math.random() - 0.5) * shake * 0.6; } }
+  liveTick(now);
   renderer.render(scene, camera); requestAnimationFrame(frame);
 }
 function onResize() { fitCamera(); if (screen === 'match' && S) { layoutPiles(); syncMatch(); } else if (screen === 'draft' && D) syncDraft(1); }
