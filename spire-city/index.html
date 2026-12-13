@@ -1267,6 +1267,73 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   rl('Climbing Gear', '1', 'c', 2.4, 'gear', { act: A('2', true, pu(1, 1)) });
   cr('Guardian of the Lost City', '6', 6, 6, 'r', 4.1, 'gear', { kw: ['vigilance', 'hexproof'] });
 
+  // ---------- balance pass 1, from automated playtests (2,000 games per set) ----------
+  const TW = (set, name, o) => { const d = Object.values(CARDS).find(c => c.set === set && c.name === name); if (!d) throw new Error('tweak: no ' + name); Object.assign(d, o); if (o.cost) d.colors = COLORS.filter(c => d.cost.includes(c)); };
+  TW('spire', 'Archon of Harmony', { p: 4, t: 4 }); TW('spire', 'Hymn Leader', { cost: '2GW' }); TW('spire', 'Garden Matron', { etb: [tk(1, WATCH)] }); TW('spire', 'Stampede Leader', { p: 3, t: 3 });
+  TW('spire', 'Bridge Lookout', { t: 3 }); TW('spire', 'Registry Mage', { act: A('1U', true, dr(1)) }); TW('spire', 'Ledger Keeper', { act: A('1', true, sf(1)) }); TW('spire', 'Informant Network', { cost: 'U' }); TW('spire', 'Double Agent', { t: 3 });
+  TW('hollow', 'Graftwood Archer', { p: 1 }); TW('hollow', 'Wold Reclaimer', { kin: undefined }); TW('hollow', 'Thornfall', { rar: 'u' });
+  TW('hollow', 'Ferry Poler', { p: 2 }); TW('hollow', 'Weir Warden', { p: 2 }); TW('hollow', 'Mistlight Wanderer', { t: 2 });
+  TW('eclipse', 'Briar Ghoul', { rar: 'u', t: 1 }); TW('eclipse', 'Blight Command', { modes: [M(wi(2)), M(rg(), gn(2)), M(pu(2, 2, ['deathtouch']))] }); TW('eclipse', 'Rotbloom Elder', { act: A('1BG', true, rg()) }); TW('eclipse', 'Murk Diviner', { p: 2 });
+  TW('grave', 'Stitched Hulk', { etb: [ml(2)] }); TW('grave', 'Deep Dig', { fx: [ml(2), dr(3)] }); TW('grave', 'Unlife', { fx: [ml(2), rg(), rg()] }); TW('grave', 'Stitcher Supreme', { etb: [ml(2)] }); TW('grave', 'Stitcher\'s Apprentice', { etb: [ml(2), rg()] }); TW('grave', 'Mad Alchemist', { etb: [ml(2)] }); TW('grave', 'Lab Assistant', { act: A('U', true, ml(1)) });
+  TW('grave', 'Drowned Scholar', { p: 2 }); TW('grave', 'Bloated Risen', { p: 3 }); TW('grave', 'Corpse Reader', { act: A('U', true, dr(1), ml(1)) }); TW('grave', 'Tome Keeper', { act: A('1U', true, dr(1)) });
+  TW('far', 'Guildmaster of the Road', { p: 3, lord: undefined }); TW('far', 'Pathfinder', { t: 1 }); TW('far', 'Vine Climber', { landfall: [ps(2, 1)] });
+  TW('far', 'Tidal Mystic', { cost: '2U', t: 4 }); TW('far', 'Ruin Scholar', { p: 2 }); TW('far', 'Mist Gull', { p: 2, t: 1 }); TW('far', 'Deep Delver', { p: 3 }); TW('far', 'Vault Breaker', { p: 3 });
+
+  // ---------- flavour text (shown when there is room in the text box) ----------
+  const FLV = (set, o) => { for (const n of Object.keys(o)) { const d = Object.values(CARDS).find(c => c.set === set && c.name === n); if (!d) throw new Error('flavour: no ' + n); d.flavor = o[n]; } };
+  FLV('hollow', {
+    'Hob Lamplighter': 'He lights every lamp in the burrow, then complains about the glare.', 'Hearthside Hob': 'First to the fire, last to the washing-up.', 'Burrow Sentry': '"Password?" "There isn\'t one." "Correct."',
+    'Dawn Mimic': 'It woke up as a rooster and decided to go with it.', 'Quarry Shieldbearer': 'The shield used to be a door. The door used to be a hill.', 'Hob Mustering': 'A Hob army assembles in the time it takes to say "free pie".',
+    'Reedbank Trader': 'Sells you the river, then the bucket.', 'Shoal Mimic': 'Fish by morning, heron by lunch. It keeps the pond guessing.', 'Mistlight Wanderer': 'You only see it leaving.',
+    'Unsay': 'The best spells are the ones your opponent never finishes.', 'Riverbend Lore': 'The river has seen everything and will tell you for a small fee.', 'Nettle Stalker': 'You feel the sting about a mile later.',
+    'Bog Mimic': 'It has been a log for three years. Commitment.', 'Hob Gravetender': 'Keeps the plots tidy and the spares handy.', 'Put to Rest': 'The Wardens bury what they hunt. It is only polite.',
+    'Cinder Runner': 'Fast enough to scorch its own footprints.', 'Ember Mimic': 'Pretending to be fire is the one act it cannot drop.', 'Crag Stomper': 'Stonekin do not walk around things.',
+    'Spark': 'Small, quick, and personal.', 'Wildfire Ring': 'Everyone inside the circle regrets the circle.', 'Briar Scout': 'Knows every path, and which ones bite.',
+    'Mossback Tidefolk': 'Sit still long enough and the pond moves in.', 'Thicket Mimic': 'The bush was not there yesterday. It is closer today.', 'Bramble Archer': 'She has never missed a bird. The birds have noticed.',
+    'Elder Stag': 'Older than the wold, and not shy about it.', 'Heart of the Wold': 'Every tribe swears it is one of theirs.', 'Hob Ringleader': 'Nobody elected him. Nobody dares mention it.',
+    'Candle Thief': 'Takes the candle, leaves the dark.', 'Thornveil Tracker': 'Hunts alone only when she has to.', 'Steamwalker': 'Half flame, half river, wholly late.',
+    'Ridge Brawler': 'Picks fights with weather.', 'Wandering Mimic': 'It joins whichever supper is nearest.', 'Stonework Mimic': 'The giants assumed it was a cousin.',
+    'Thimble Knight': 'Sworn to defend the pantry to the last crumb.', 'Larder Guard': 'Guards the cheese. Also audits the cheese.', 'Hillside Mason': 'Builds walls by standing in the right place.',
+    'Sunward Mimic': 'It saw a lark once and never got over it.', 'Call the Burrow': 'One whistle and the hill empties.', 'Judgment of the Moot': 'The Moot is fair. It is also very loud.',
+    'Mayfly Rider': 'The mount lives a day. The stories last all season.', 'Tally Clerk': '"Hold still. You are being counted."', 'Weir Warden': 'Nothing passes the weir without a receipt.',
+    'Steam Sprite': 'A kettle\'s idea of freedom.', 'Ebb': 'The tide takes a little of everything.', 'Quench': 'Fire is only an opinion until water weighs in.',
+    'Gutter Hob': 'Friendly, in company. Check your pockets, in company.', 'Thorn Whisperer': 'The brambles miss her when she is gone.', 'Mire Stalker': 'The mud keeps his secrets and his boots.',
+    'Night Mimic': 'It borrows a face and a little of what is behind it.', 'Ash Strider': 'Leaves a trail you can warm your hands on.', 'Forge Wanderer': 'Homesick for a fire that walks with it.',
+    'Scree Giant': 'A landslide with opinions.', 'Blaze Mimic': 'Tried being a candle. Overcommitted.', 'Kindle': 'It starts with something small. It always does.',
+    'Glade Runner': 'Two sets of footprints, one sound.', 'Snare Setter': 'The trap is the patient kind of arrow.', 'Reed Shepherd': 'Herds minnows. It is harder than it sounds.',
+    'Mosswood Mimic': 'Soft, green and listening.', 'Thornback Boar': 'The wold\'s way of saying "private".', 'Moot Speaker': 'Give her a stump and a minute and she will raise a village.',
+    'Graftwood Archer': 'Her arrows take root.', 'Floodplain Elder': 'Remembers every flood and who was warned.', 'Vapor Dancer': 'Gone before the applause.',
+    'Causeway Sentinel': 'The toll is whatever he says it is.', 'Rockfall Verdict': 'The mountain has heard enough.', 'Patchwork Mimic': 'A little bit of everyone it has ever met.',
+    'Mirror-Mask Mimic': 'Ask who it is and it asks who you would like.', 'Standing Stone': 'It has outlasted every argument about what it is for.', 'Wicker Colossus': 'Built for the festival. Nobody told it the festival ended.',
+    'The Hollow Crown': 'Light to wear. Heavy to keep.', 'Wishing Well': 'Most wishes are for the coin back.', 'Mire Curse': 'The bog remembers a grudge.',
+    'Bramble Lurker': 'You cannot find what the wold is hiding.', 'Twinshadow Hob': 'One Hob, two shadows, three alibis.', 'Mistveil Tidefolk': 'She is around here somewhere. That is the point.',
+    'Howling Emberkin': 'It is not angry. Fire just sounds like that.', 'Wandering Trader': 'Buys anything, sells everything, belongs nowhere.' });
+  FLV('spire', { 'Dawn Recruit': 'First watch, first day, first regret.', 'Street Patrol': 'Walks the same block until the block behaves.', 'Rooftop Lancer': 'The city looks orderly from up here.', 'Seraph of the Spires': 'The city built upward hoping someone would notice.',
+    'Canal Sprite': 'Knows which bridges are listening.', 'Archive Clerk': 'Filed under "eventually".', 'Mist Drake': 'Rain with teeth.', 'Hush': 'In the Whisper Court, silence is the loudest move.', 'Gutter Rat': 'The true mayor of the lower city.', 'Alley Cutthroat': 'Offers a discount for bleeding customers.',
+    'Rubble Runner': 'Every collapse is a shortcut.', 'Street Brawler': 'Undefeated, according to him.', 'Scrapyard Ogre': 'Collects things. Mostly pieces of things.', 'Zap': 'Brief, bright, and addressed to you.', 'Vine Tender': 'The Chorus plants first and zones later.',
+    'Rowdy Boar': 'Festival mascot, festival hazard.', 'Parade Wurm': 'The parade is wherever it decides to go.', 'Brass Golem': 'Does one job, forever, without comment.', 'Rookie Constable': 'Still reads the suspects their full rights.', 'Tower Archer': 'From here, everyone is within reach of the law.',
+    'Spire Gargoyle': 'Paid in rainwater.', 'Back-Alley Thug': 'He brought a friend. The friend is also him.', 'Stilt Walker': 'The carnival sees over every wall.', 'Park Ranger': 'Keeps the peace between the benches and the bears.', 'Messenger Hawk': 'Faster than rumour, and more accurate.',
+    'Bronze Guardian': 'It was told to wait here. That was four mayors ago.', 'Spire Colossus': 'The city\'s last argument.', 'Night Watch': 'Lantern in one hand, paperwork in the other.', 'Clockwork Hound': 'Fetches. Does not understand why.', 'Gate Sentinel': 'Nobody has ever asked it to move.' });
+  FLV('eclipse', { 'Ashen Hob': 'Buried twice. Annoyed both times.', 'Gravestone Giant': 'Carries his own marker, to save the others the trouble.', 'Pale Mimic': 'It copies the living from memory now.', 'Last Light': 'When the sun went out, one thing stayed lit.',
+    'Vigil of Ashes': 'They gather where the lamp used to be.', 'Drowned Trader': 'Still open for business.', 'Gloom Mimic': 'It forgot what it was pretending to be.', 'Deny': 'In the dark, "no" is a complete spell.', 'Cellar Lurker': 'Every scratch it leaves stays.',
+    'Bog Revenant': 'The bog gives back what it cannot digest.', 'Cinder Stray': 'A spark with nowhere to be.', 'Scorched Mimic': 'Borrowed a shape. Burnt it.', 'Dimsun Tyrant': 'He rules what the dark left him.', 'Singe': 'Even a small flame is a lot of light now.',
+    'Rotwood Stag': 'Its antlers are still growing. Nothing else is.', 'Unquiet Oak': 'Cut it down and it sulks, then stands up.', 'Heart of the Dusk': 'Every tribe swears it is none of theirs.', 'Mountain of Ash': 'It walked out of the old quarry and kept going.', 'Scarecrow King': 'Crowned by crows.',
+    'Hollow Mimic': 'Nobody is home, and it answers the door anyway.', 'Dusk Piper': 'Plays the burrow to sleep. Mostly.', 'Toppled Colossus': 'Falls down. Gets up. Does not discuss it.', 'Smoke Wraith': 'What a flame leaves when it leaves.', 'Hob Ghoul': 'Still wants seconds.',
+    'Soot Runner': 'Leaves prints on the air.', 'Slag Giant': 'Cooled badly.', 'Dusk Forager': 'Gathers what grows without sun. It is a short list.', 'Unquiet Boar': 'Bacon with a grievance.', 'Rag Scarecrow': 'The crows do the thinking.',
+    'Tattered Scarecrow': 'Held together by spite and twine.', 'Mourning Dove': 'It sings the same note until morning, and there is no morning.', 'Scarecrow Titan': 'Somebody built it to frighten something bigger.' });
+  FLV('grave', { 'Village Watch': 'Sleeps in shifts. Screams in shifts.', 'Lantern Spirit': 'Still looking for the path home.', 'Fog Wisp': 'The fog has a favourite.', 'Crypt Rat': 'Small bite. Long funeral.', 'Blood Page': 'Carries the goblets. Tastes them first.',
+    'Shambling Risen': 'In no hurry. You are not going anywhere.', 'Torch Mob': 'Bravery is mostly numbers and kindling.', 'Village Firebrand': 'He volunteered. He always volunteers.', 'Moon Howler': 'Quiet nights make him nervous. Then make you nervous.', 'Hill Prowler': 'Silence is the dinner bell.',
+    'Burn the Witch': 'The village is rarely right and never sorry.', 'Woodland Hermit': 'Left the village for his health.', 'Night Stalker': 'Follows the hush.', 'Orchard Keeper': 'The apples are safe. The pickers, less so.', 'Old Growth Stag': 'The forest keeps one thing it is proud of.',
+    'Field Scarecrow': 'Works nights now.', 'Silver Golem': 'Forged for one enemy. It has been busy.', 'Pitchfork Militia': 'Trained on hay.', 'Dawn Watchman': 'Paid by the sunrise.', 'Gutter Ghoul': 'Was the lamplighter. Still does the rounds.',
+    'Pyre Keeper': 'Someone has to mind the fire between burnings.', 'Angry Farmer': 'It was a good cow.', 'Wolf Pup': 'Adorable, for now.', 'Woodcutter': 'Knows which trees to leave alone.', 'Giant Spider': 'The web was here before the road.',
+    'Gate Guard': '"Nobody in after dark." "It is always dark." "Then you see the problem."', 'Night Porter': 'Carries bags. Does not ask whose.', 'Straw Effigy': 'They burn it every year. It keeps coming back.', 'Bone Colossus': 'The graveyard, standing up.', 'Wailing Geist': 'It has one complaint and all night.' });
+  FLV('far', { 'Trail Guide': 'Knows the way. Knows three worse ways, too.', 'Skyline Scout': 'Reports back from tomorrow.', 'Cliff Shepherd': 'Loses very few sheep. Loses them a long way.', 'Cloud Skimmer': 'The map ends. It keeps going.', 'Chart the Course': 'Half of exploring is deciding where the edge is.',
+    'Bog Leech': 'A souvenir that keeps you.', 'Cave Stalker': 'The dark down here has legs.', 'Scree Runner': 'Downhill is a lifestyle.', 'Canyon Brute': 'Echoes run from it.', 'Landslide': 'The frontier objects.',
+    'Seed Carrier': 'Plants a road of green behind the Company.', 'Camp Cook': 'Morale comes in a ladle.', 'Trailblazer Wurm': 'It made the pass. Then it made the pass wider.', 'Pack Mule': 'The only member of the expedition who read the contract.', 'Stone Idol': 'Smiling. Nobody knows at what.',
+    'Ledge Hawk': 'Owns the wind above the ridge.', 'Cave Bat': 'Thousands of them agree you should leave.', 'Trail Sprout': 'It grows where the Company camped.', 'Grazing Baloth': 'Peaceful until the grass runs out.', 'Explore': 'There is always one more ridge.',
+    'Gull Rider': 'The view is worth the screaming.', 'Outpost Sentry': 'Last friendly face for a hundred miles.', 'Sky Whale': 'Drifts over the peaks, singing to no one.', 'Ridge Goat': 'It was on that ledge before you were born.', 'Crater Giant': 'Sleeps in the hole it made.',
+    'Timber Bear': 'The forest\'s way of checking who is passing through.', 'Ancient Tortoise': 'It has been crossing this valley for an age.', 'Expedition Wagon': 'Three wheels, one prayer.', 'Guardian of the Lost City': 'The city is gone. The orders stand.', 'Ruin Crawler': 'Lives in what the last expedition left.' });
+
   const COMMON_MECHS = [['Relics and Auras', MECH.relic + ' ' + MECH.aura], ['Choose one', MECH.modes], ['Menace, hexproof, defender', MECH.menace + ' ' + MECH.hexproof + ' ' + MECH.defender]];
   const SETS = {
     spire: { key: 'spire', name: 'Guilds of the Spire', tag: 'Five guilds of a great city', groupWord: 'The five guilds',
@@ -1842,7 +1909,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
       if (f.ifKick && !a.kick) continue; if (f.ifGrim && !s.died) continue;
       if (f.per) f = Object.assign({}, f, { n: num(s, f, me) });
       switch (f.k) {
-        case 'mill': v = P.lib.length < 9 ? -9 : 0.5; break;
+        case 'mill': v = P.lib.length < 14 ? -9 : 0.5; break;
         case 'wager': v = 1.5; break;
         case 'sweepOpp': v = 6; break;
         case 'wiltOpp': v = creatures(s, opp).length ? 3 + creatures(s, opp).length * 2 : -1; break;
@@ -1948,8 +2015,8 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     for (const a of acts) if (a.type === 'act') {
       const x = perm(s, a.id), A = defOf(x).act; let v = 0;
       for (const f of A.fx) switch (f.k) {
-        case 'draw': v += P.lib.length < 7 ? -9 : s.phase === 'end' || s.phase === 'main2' ? 5 : -1; break;
-        case 'mill': v += P.lib.length < 9 ? -9 : 0; break;
+        case 'draw': v += P.lib.length < 9 ? -9 : s.phase === 'end' || s.phase === 'main2' ? 5 : -1; break;
+        case 'mill': v += P.lib.length < 14 ? -9 : 0; break;
         case 'gain': v += 1; break; case 'drain': case 'ping': v += f.n >= s.players[opp].life ? 1000 : s.phase === 'end' || s.phase === 'main2' ? 4 : -1; break;
         case 'token': v += mainNow && s.phase === 'main2' ? 5 : -1; break; case 'regrow': v += P.gy.some(g => CARDS[g.c].type === 'creature') && (s.phase === 'end' || s.phase === 'main2') ? 5 : -5; break;
         case 'grow': v += s.phase === 'end' || s.phase === 'main2' ? 4 : -1; break;
@@ -2155,6 +2222,7 @@ const Art = (() => {
     const sky = g.createLinearGradient(0, y, 0, y + h * 0.8); sky.addColorStop(0, S0[0]); sky.addColorStop(1, S0[1]); g.fillStyle = sky; g.fillRect(x, y, w, h);
     const sx = x + w * (0.2 + rnd() * 0.6), sy = y + h * (0.2 + rnd() * 0.14), sr = h * 0.13;
     const gl = g.createRadialGradient(sx, sy, sr * 0.4, sx, sy, sr * 4.5); gl.addColorStop(0, 'rgba(255,255,255,.55)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gl; g.fillRect(x, y, w, h);
+    g.fillStyle = 'rgba(255,250,220,.07)'; for (let i = 0; i < 5; i++) { const a0 = 0.5 + rnd() * 2.1, a1 = a0 + 0.07 + rnd() * 0.1; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + Math.cos(a0) * w * 1.5, sy + Math.sin(a0) * w * 1.5); g.lineTo(sx + Math.cos(a1) * w * 1.5, sy + Math.sin(a1) * w * 1.5); g.fill(); }
     g.fillStyle = S0[2]; g.beginPath(); g.arc(sx, sy, sr, 0, 7); g.fill();
     if (setk === 'eclipse') { g.fillStyle = '#120a1e'; g.beginPath(); g.arc(sx, sy, sr * 0.88, 0, 7); g.fill(); }
     if (setk === 'far') { g.fillStyle = S1[5]; for (let i = 0; i < 2; i++) { const fx = x + w * (0.15 + rnd() * 0.7), fy = y + h * (0.18 + rnd() * 0.2), fw = w * (0.08 + rnd() * 0.08); g.globalAlpha = 0.75; g.beginPath(); g.moveTo(fx - fw, fy); g.lineTo(fx + fw, fy); g.lineTo(fx + fw * 0.3, fy + fw * 0.9); g.lineTo(fx - fw * 0.4, fy + fw * 0.6); g.fill(); g.globalAlpha = 1; } }
@@ -2178,7 +2246,7 @@ const Art = (() => {
     }
     if (!city) { g.fillStyle = k1 === 'B' ? '#c9f5a0' : '#fffbe0'; for (let i = 0; i < 14; i++) { g.globalAlpha = 0.25 + rnd() * 0.5; g.beginPath(); g.arc(x + rnd() * w, y + h * (0.35 + rnd() * 0.6), h * (0.006 + rnd() * 0.008), 0, 7); g.fill(); } g.globalAlpha = 1; }
     if (dusk) { g.fillStyle = setk === 'eclipse' ? 'rgba(38,16,70,.4)' : 'rgba(20,28,40,.42)'; g.fillRect(x, y, w, h); if (setk === 'grave') { g.fillStyle = 'rgba(220,230,240,.16)'; for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(x + rnd() * w, y + h * (0.6 + rnd() * 0.3), w * 0.3, h * 0.05, 0, 0, 7); g.fill(); } } }
-    const SUN = { x: sx - x, y: sy - y, warm: k0 === 'B' || dusk ? '200,215,255' : k0 === 'R' ? '255,200,130' : '255,244,200', ground: dusk ? 'rgba(30,20,60,.35)' : k1 === 'G' ? 'rgba(40,90,40,.28)' : k1 === 'R' ? 'rgba(120,40,10,.28)' : k1 === 'U' ? 'rgba(20,70,110,.28)' : 'rgba(60,50,20,.25)' };
+    const SUN = { dark: 'rgba(12,16,10,.72)', x: sx - x, y: sy - y, warm: k0 === 'B' || dusk ? '200,215,255' : k0 === 'R' ? '255,200,130' : '255,244,200', ground: dusk ? 'rgba(30,20,60,.35)' : k1 === 'G' ? 'rgba(40,90,40,.28)' : k1 === 'R' ? 'rgba(120,40,10,.28)' : k1 === 'U' ? 'rgba(20,70,110,.28)' : 'rgba(60,50,20,.25)' };
     const vg = g.createRadialGradient(x + w / 2, y + h * 0.5, h * 0.35, x + w / 2, y + h * 0.5, w * 0.72); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); g.fillStyle = vg; g.fillRect(x, y, w, h);
     return SUN;
   }
@@ -2257,7 +2325,7 @@ const Art = (() => {
       ln(c, P, 1.8, '#ff9a2e', c => { c.moveTo(-8, -46); c.lineTo(-3, -34); c.lineTo(-9, -22); c.lineTo(-4, -8); c.moveTo(7, -48); c.lineTo(3, -30); c.lineTo(9, -16); });
       ln(c, P, 5, P.ol, c => { c.moveTo(-16, -48); c.quadraticCurveTo(-28, -40, -25, -26); c.moveTo(16, -48); c.quadraticCurveTo(28, -40, 25, -26); }); ln(c, P, 2.6, P.c1, c => { c.moveTo(-16, -48); c.quadraticCurveTo(-28, -40, -25, -26); c.moveTo(16, -48); c.quadraticCurveTo(28, -40, 25, -26); });
       const k = v.crown ? 1.25 : 1;
-      shp(c, P, '#ffe27a', '#ff6a14', c => { c.moveTo(-13, -70); c.quadraticCurveTo(-25 * k, -90, -8, -98 * k); c.quadraticCurveTo(-9, -88, 0, -113 * k); c.quadraticCurveTo(7, -94, 13, -101 * k); c.quadraticCurveTo(24 * k, -84, 13, -70); c.quadraticCurveTo(0, -62, -13, -70); }, 1.8);
+      shp(c, P, v.cool ? '#e6f7ff' : '#ffe27a', v.cool ? '#3f8fe0' : '#ff6a14', c => { c.moveTo(-13, -70); c.quadraticCurveTo(-25 * k, -90, -8, -98 * k); c.quadraticCurveTo(-9, -88, 0, -113 * k); c.quadraticCurveTo(7, -94, 13, -101 * k); c.quadraticCurveTo(24 * k, -84, 13, -70); c.quadraticCurveTo(0, -62, -13, -70); }, 1.8);
       shp(c, P, '#fffbd6', '#ffd24a', c => { c.moveTo(-6, -74); c.quadraticCurveTo(-10, -86, 0, -98); c.quadraticCurveTo(9, -86, 6, -74); c.closePath(); }, 0.01);
       shp(c, P, P.c1, P.c2, c => ci(c, 0, -66, 11));
       if (!P.mono && !P.noface) { c.fillStyle = '#ffd24a'; c.beginPath(); c.ellipse(-4.300, -67, 2.600, 1.700, -0.25, 0, 7); c.fill(); c.beginPath(); c.ellipse(4.300, -67, 2.600, 1.700, 0.25, 0, 7); c.fill(); ln(c, P, 1.2, '#ff9a2e', c => { c.moveTo(-3, -60.500); c.quadraticCurveTo(0, -59, 3, -60.500); }); }
@@ -2281,33 +2349,119 @@ const Art = (() => {
       if (!up && v.item === 'club') item(c, P, 'club', 43, -30);
     },
   };
+  FIG.human = function (c, P, v) {
+    const k = v.kind, spirit = k === 'spirit';
+    if (k === 'noble' || k === 'royal') shp(c, P, '#8a1f2a', '#3d0c14', c => { c.moveTo(-17, -70); c.quadraticCurveTo(-30, -30, -27, 0); c.lineTo(27, 0); c.quadraticCurveTo(30, -30, 17, -70); c.closePath(); });
+    if (k === 'explorer') shp(c, P, '#9a7a48', '#5e4526', c => { c.rect(-21, -64, 14, 26); });
+    if (spirit) shp(c, P, P.c1, P.c2, c => { c.moveTo(-15, -30); c.quadraticCurveTo(-13, -10, -5, 2); c.quadraticCurveTo(0, -12, 5, -3); c.quadraticCurveTo(10, -16, 15, -30); c.closePath(); });
+    else { shp(c, P, P.t1, P.t2, c => { c.moveTo(-10, 0); c.lineTo(-12, -34); c.lineTo(-1, -34); c.lineTo(-2, 0); c.closePath(); c.moveTo(10, 0); c.lineTo(12, -34); c.lineTo(1, -34); c.lineTo(2, 0); c.closePath(); });
+      shp(c, P, '#4a3526', '#2a1c12', c => { c.ellipse(-7, -1.500, 7, 3.200, 0, 0, 7); c.moveTo(14, -1.500); c.ellipse(7, -1.500, 7, 3.200, 0, 0, 7); }); }
+    shp(c, P, P.c1, P.c2, c => { c.moveTo(-15, -30); c.quadraticCurveTo(-19, -58, -11, -67); c.lineTo(11, -67); c.quadraticCurveTo(19, -58, 15, -30); c.quadraticCurveTo(0, -24, -15, -30); });
+    if (k === 'risen') ln(c, P, 1.6, P.ol, c => { c.moveTo(-14, -31); c.lineTo(-10, -26); c.lineTo(-6, -31); c.lineTo(-2, -25); c.lineTo(3, -30); c.lineTo(8, -25); c.lineTo(13, -31); });
+    ln(c, P, 2.6, k === 'noble' || k === 'royal' ? '#e9c46a' : '#5a3a1e', c => { c.moveTo(-16, -40); c.quadraticCurveTo(0, -36, 16, -40); });
+    if (k === 'soldier') shp(c, P, '#d5dbe3', '#8792a0', c => { c.moveTo(-13, -66); c.lineTo(13, -66); c.lineTo(11, -46); c.quadraticCurveTo(0, -41, -11, -46); c.closePath(); }, 1.8);
+    const fwd = k === 'risen';
+    shp(c, P, P.c1, P.c2, c => { if (fwd) { c.moveTo(-12, -63); c.lineTo(-30, -56); c.lineTo(-29, -49); c.lineTo(-11, -54); c.closePath(); c.moveTo(12, -63); c.lineTo(30, -58); c.lineTo(29, -51); c.lineTo(11, -54); c.closePath(); } else { c.moveTo(-12, -64); c.quadraticCurveTo(-25, -52, -22, -36); c.lineTo(-16, -37); c.quadraticCurveTo(-17, -50, -9, -57); c.closePath(); c.moveTo(12, -64); c.quadraticCurveTo(25, -52, 22, -36); c.lineTo(16, -37); c.quadraticCurveTo(17, -50, 9, -57); c.closePath(); } }, 1.8);
+    const hx = fwd ? 31 : 19.500, hy = fwd ? -54 : -34.500;
+    shp(c, P, P.s1, P.s2, c => { ci(c, -hx, fwd ? -52 : hy, 4.200); ci(c, hx, hy, 4.200); }, 1.6);
+    if (k === 'noble' || k === 'royal') shp(c, P, '#8a1f2a', '#3d0c14', c => { c.moveTo(-13, -66); c.lineTo(-18, -84); c.lineTo(-7, -70); c.closePath(); c.moveTo(13, -66); c.lineTo(18, -84); c.lineTo(7, -70); c.closePath(); }, 1.8);
+    shp(c, P, P.s1, P.s2, c => ci(c, 0, -78, 10.500));
+    if (!P.mono && !P.noface) {
+      c.fillStyle = k === 'noble' ? '#d21f2f' : spirit ? '#ffffff' : P.ol; c.beginPath(); ci(c, -3.900, -79, k === 'risen' ? 2.300 : 1.500); c.fill(); c.beginPath(); ci(c, 3.900, -79, 1.500); c.fill();
+      ln(c, P, 1.2, P.ol, c => { c.moveTo(-6.500, -82.500); c.lineTo(-2, v.grim ? -81 : -83); c.moveTo(6.500, -82.500); c.lineTo(2, v.grim ? -81 : -83); });
+      ln(c, P, 1.2, P.ol, c => { c.moveTo(-3.500, -72.500); c.quadraticCurveTo(0, v.grim ? -74 : -70.500, 3.500, -72.500); });
+      if (k === 'noble') { c.fillStyle = '#fff'; c.beginPath(); c.moveTo(-2.500, -72.500); c.lineTo(-1.500, -69.500); c.lineTo(-0.5, -72.500); c.moveTo(0.5, -72.500); c.lineTo(1.500, -69.500); c.lineTo(2.500, -72.500); c.fill(); }
+      if (k === 'risen') ln(c, P, 1, P.ol, c => { c.moveTo(-8, -86); c.lineTo(4, -84); c.moveTo(-5, -87.500); c.lineTo(-4.500, -83.500); c.moveTo(0, -86.500); c.lineTo(0.5, -82.500); });
+      if (v.beard) shp(c, P, P.h1, P.h2, c => { c.moveTo(-8, -75); c.quadraticCurveTo(0, -70, 8, -75); c.quadraticCurveTo(6, -62, 0, -58); c.quadraticCurveTo(-6, -62, -8, -75); }, 1.4);
+    }
+    if (k === 'soldier') { shp(c, P, '#d5dbe3', '#8792a0', c => { c.moveTo(-11.500, -80); c.quadraticCurveTo(-12, -93, 0, -93); c.quadraticCurveTo(12, -93, 11.500, -80); c.closePath(); c.rect(-1.200, -81, 2.400, 6); }, 1.8); }
+    else if (k === 'mage') shp(c, P, P.c1, P.c2, c => { c.moveTo(-13, -74); c.quadraticCurveTo(-15, -94, 0, -97); c.quadraticCurveTo(15, -94, 13, -74); c.quadraticCurveTo(9, -86, 0, -87); c.quadraticCurveTo(-9, -86, -13, -74); });
+    else if (k === 'explorer') shp(c, P, '#b08a55', '#6e5230', c => { c.ellipse(0, -86, 17, 3.500, 0, 0, 7); c.moveTo(-9, -86); c.quadraticCurveTo(-8, -96, 0, -96); c.quadraticCurveTo(8, -96, 9, -86); c.closePath(); });
+    else if (k === 'royal') crown(c, P, -87, 9);
+    else if (v.hair !== 2 || k === 'noble') shp(c, P, P.h1, P.h2, c => { c.moveTo(-10.500, -79); c.quadraticCurveTo(-12, -92, 0, -92); c.quadraticCurveTo(12, -92, 10.500, -79); if (v.hair === 1 && k !== 'noble') { c.lineTo(12, -64); c.lineTo(8, -70); c.quadraticCurveTo(6, -85, 0, -85); c.quadraticCurveTo(-6, -85, -8, -70); c.lineTo(-12, -64); } else { c.quadraticCurveTo(5, -87, 0, -85.500); c.quadraticCurveTo(-5, -87, -10.500, -79); } c.closePath(); }, 1.6);
+    if (k === 'soldier' && v.item !== 'bow') shp(c, P, P.c1, P.c2, c => ci(c, -21, -42, 11), 2.2), ln(c, P, 1.6, '#e9c46a', c => ci(c, -21, -42, 4.500));
+    item(c, P, v.item, hx, hy);
+  };
+  FIG.beast = function (c, P, v) {
+    ln(c, P, 7, P.ol, c => { c.moveTo(-12, -24); c.quadraticCurveTo(-34, -22, -34, -42); }); ln(c, P, 4.4, P.s2, c => { c.moveTo(-12, -24); c.quadraticCurveTo(-34, -22, -34, -42); });
+    shp(c, P, P.s1, P.s2, c => { c.moveTo(-13, 0); c.lineTo(-8, -16); c.lineTo(-15, -30); c.lineTo(-3, -32); c.lineTo(0, -16); c.lineTo(-4, 0); c.closePath(); c.moveTo(13, 0); c.lineTo(8, -16); c.lineTo(15, -30); c.lineTo(3, -32); c.lineTo(0, -16); c.lineTo(4, 0); c.closePath(); });
+    shp(c, P, P.s1, P.s2, c => { c.moveTo(-18, -28); c.quadraticCurveTo(-27, -62, -15, -74); c.lineTo(-10, -70); c.lineTo(-5, -76); c.lineTo(0, -71); c.lineTo(5, -76); c.lineTo(10, -70); c.lineTo(15, -74); c.quadraticCurveTo(27, -62, 18, -28); c.quadraticCurveTo(0, -20, -18, -28); });
+    shp(c, P, P.c1, P.c2, c => { c.moveTo(-17, -34); c.quadraticCurveTo(0, -28, 17, -34); c.lineTo(11, -18); c.lineTo(0, -24); c.lineTo(-11, -18); c.closePath(); }, 1.8);
+    ln(c, P, 1.3, P.ol, c => { c.moveTo(-8, -58); c.lineTo(-5, -52); c.lineTo(-2, -58); c.moveTo(3, -50); c.lineTo(6, -44); c.lineTo(9, -50); });
+    shp(c, P, P.s1, P.s2, c => { c.moveTo(-19, -68); c.quadraticCurveTo(-33, -56, -29, -32); c.lineTo(-22, -34); c.quadraticCurveTo(-23, -52, -14, -60); c.closePath(); c.moveTo(19, -68); c.quadraticCurveTo(33, -56, 29, -32); c.lineTo(22, -34); c.quadraticCurveTo(23, -52, 14, -60); c.closePath(); }, 1.8);
+    ln(c, P, 1.6, '#f4efe0', c => { for (const sx of [-1, 1]) for (const dx of [-3, 0, 3]) { c.moveTo(sx * 25.500 + dx, -32); c.lineTo(sx * 25.500 + dx * 1.400, -25); } });
+    shp(c, P, P.s1, P.s2, c => { c.moveTo(-9, -92); c.lineTo(-13, -108); c.lineTo(-3, -96); c.closePath(); c.moveTo(9, -92); c.lineTo(13, -108); c.lineTo(3, -96); c.closePath(); }, 1.8);
+    shp(c, P, P.s1, P.s2, c => { c.ellipse(0, -85, 11.500, 10.500, 0, 0, 7); });
+    shp(c, P, '#efe3cf', '#b9a686', c => { c.moveTo(-5.500, -84); c.quadraticCurveTo(0, -88, 5.500, -84); c.lineTo(2.500, -71); c.quadraticCurveTo(0, -69, -2.500, -71); c.closePath(); }, 1.5);
+    if (!P.mono && !P.noface) { c.fillStyle = '#ffd84a'; c.beginPath(); c.ellipse(-5.500, -88, 2.600, 1.500, 0.4, 0, 7); c.fill(); c.beginPath(); c.ellipse(5.500, -88, 2.600, 1.500, -0.4, 0, 7); c.fill(); c.fillStyle = P.ol; c.beginPath(); ci(c, -5.500, -88, 0.9); ci(c, 5.500, -88, 0.9); ci(c, 0, -72, 1.800); c.fill(); if (v.grim) { c.fillStyle = '#fff'; c.beginPath(); c.moveTo(-2.500, -73); c.lineTo(-1.800, -68.500); c.lineTo(-1, -73); c.moveTo(1, -73); c.lineTo(1.800, -68.500); c.lineTo(2.500, -73); c.fill(); } }
+    if (v.crown) crown(c, P, -96, 8);
+    item(c, P, v.item, 25.500, -32);
+  };
+  const HK = { soldier: 'soldier', shield: 'soldier', gavel: 'soldier', mage: 'mage', scroll: 'mage', banner: 'herald', dagger: 'rogue', eye: 'rogue', flame: 'torch', crown: 'royal', sprout: 'villager' };
+  const HUM = { W: [['#f4efe2', '#b9b19a'], ['#d9c9a0', '#8f7f55']], U: [['#5f86cf', '#2f477f'], ['#7fb5c9', '#3f6f85']], B: [['#5a4a6e', '#2a2038'], ['#3f3f4a', '#191922']], R: [['#c9573f', '#7a2a1c'], ['#b5743a', '#6e4016']], G: [['#5f9a52', '#2c5a2a'], ['#8a9a4a', '#4f5a22']], C: [['#9aa3ad', '#5a626c']] };
+  const SKINS = [['#f6d9bd', '#d4a57c'], ['#e9bf95', '#b98455'], ['#c68f5f', '#8a5a34'], ['#8f623f', '#5a3a22']], HAIRS = [['#3a2a1e', '#1c130c'], ['#8a5a2e', '#5a3516'], ['#d9b86a', '#a8843a'], ['#e9e6df', '#a9a59a'], ['#b5482e', '#70250f']];
   const FP = {
+    human: { s: SKINS[0], cl: HUM.C, items: ['none'], sc: 0.98 }, beast: { s: ['#8f7a66', '#4f3f33'], cl: [['#7a3f2a', '#3f1c10'], ['#4a5a3a', '#243018']], items: ['none', 'none', 'club', 'spear'], sc: 1.02 },
     hob: { s: ['#f6d3a0', '#c98f55'], cl: [['#c2523f', '#7a2a22'], ['#4a8fa3', '#24505e'], ['#9c8a40', '#5a4f22'], ['#7a5aa8', '#43306a']], items: ['lantern', 'sack', 'dagger', 'lantern', 'none'], sc: 0.74 },
     warden: { s: ['#d7ebbd', '#8fb07a'], cl: [['#3a6e48', '#183422'], ['#55436e', '#2a2038'], ['#6b5730', '#33290f']], items: ['bow', 'spear', 'bow', 'dagger'], sc: 0.98 },
     tide: { s: ['#a3e6de', '#3f9aa8'], cl: [['#f1ead2', '#b9ad85'], ['#6c82cc', '#333f7a'], ['#d9a0c6', '#8a4f7a']], items: ['staff', 'none', 'staff', 'spear'], sc: 0.9 },
     ember: { s: ['#3a2626', '#1a0f0f'], cl: [['#3f2a2a', '#1a0f0f'], ['#33303f', '#14121c']], items: ['none', 'torch', 'none', 'staff'], sc: 0.9 },
     giant: { s: ['#cfc8bb', '#7d766b'], cl: [['#9a5f35', '#5e3518'], ['#5a6e8a', '#2f3b50'], ['#7a3f3f', '#451f1f']], items: ['club', 'none', 'boulder', 'club'], sc: 1.04 },
   };
+  const spiritFade = k => k === 'spirit';
+  // small per-card touches so two cards of the same tribe don't look alike
+  function details(c, P, key, v, d, rnd) {
+    if (P.mono) return; const a = Math.floor(rnd() * 4), acc = ['#e9c46a', '#d9573f', '#5fa8d9', '#8fd97a'][Math.floor(rnd() * 4)];
+    if (key === 'hob') { if (a < 2) { shp(c, P, acc, acc, q => { q.moveTo(-12, -42); q.quadraticCurveTo(0, -36, 12, -42); q.lineTo(12, -37); q.quadraticCurveTo(0, -31, -12, -37); q.closePath(); q.moveTo(8, -38); q.lineTo(14, -24); q.lineTo(9, -24); q.lineTo(5, -36); q.closePath(); }, 1.5); } if (a === 1 || a === 3) { shp(c, P, '#d9c08a', '#a8905a', q => q.rect(-13, -15, 8, 8), 1.2); ln(c, P, 0.9, P.ol, q => { q.moveTo(-13, -11); q.lineTo(-5, -11); q.moveTo(-9, -15); q.lineTo(-9, -7); }); }
+      if (/elder|matron|king|queen|chaplain|ringleader|moot/i.test(d.name)) shp(c, P, '#f4f1ea', '#bdb7aa', q => { q.moveTo(-7, -45); q.quadraticCurveTo(0, -41, 7, -45); q.lineTo(0, -28); q.closePath(); }, 1.4);
+      if (a === 2 && !v.crown && v.hat === 0) ln(c, P, 2, acc, q => { q.moveTo(8, -86); q.quadraticCurveTo(20, -92, 22, -104); }); }
+    else if (key === 'warden') { ln(c, P, 1.4, acc, q => { q.moveTo(-6.500, -74); q.lineTo(-3.500, -72); q.moveTo(6.500, -74); q.lineTo(3.500, -72); }); for (let i = 0; i < 3; i++) { const lx = -12 + rnd() * 24, ly = -50 + rnd() * 40; c.fillStyle = 'rgba(160,210,120,.55)'; c.beginPath(); c.ellipse(lx, ly, 3.200, 1.500, rnd() * 3, 0, 7); c.fill(); } if (v.item === 'bow') shp(c, P, '#8a5a2e', '#4a2c10', q => { q.moveTo(-20, -74); q.lineTo(-13, -76); q.lineTo(-9, -52); q.lineTo(-16, -50); q.closePath(); }, 1.4); }
+    else if (key === 'tide') { c.fillStyle = 'rgba(30,110,125,.5)'; for (let i = 0; i < 4; i++) { c.beginPath(); ci(c, -9 + rnd() * 18, -82 + rnd() * 8, 1.200 + rnd()); c.fill(); } c.fillStyle = '#fff6e6'; for (let i = -2; i <= 2; i++) { c.beginPath(); ci(c, i * 4.200, -55 + Math.abs(i) * -1.200 + 3, 1.900); c.fill(); c.lineWidth = 0.7; c.strokeStyle = P.ol; c.stroke(); } if (a < 2) ln(c, P, 1.2, P.ol, q => { q.moveTo(-5, -62); q.quadraticCurveTo(-12, -56, -11, -48); q.moveTo(5, -62); q.quadraticCurveTo(12, -56, 11, -48); }); }
+    else if (key === 'ember') { for (let i = 0; i < 9; i++) { c.fillStyle = v.cool ? 'rgba(160,220,255,.9)' : `rgba(255,${150 + Math.floor(rnd() * 90)},60,.9)`; c.beginPath(); ci(c, -34 + rnd() * 68, -110 + rnd() * 80, 0.8 + rnd() * 1.500); c.fill(); } }
+    else if (key === 'giant') { ln(c, P, 1.6, 'rgba(70,120,190,.75)', q => { q.moveTo(-22, -62); q.lineTo(-16, -56); q.lineTo(-22, -50); q.moveTo(-14, -66); q.lineTo(-14, -46); q.moveTo(16, -40); q.lineTo(22, -46); q.lineTo(16, -52); }); if ((d.colors || []).includes('R') && !v.crown) shp(c, P, '#f4efe0', '#b9ad8f', q => { q.moveTo(-8, -97); q.quadraticCurveTo(-18, -100, -17, -112); q.quadraticCurveTo(-11, -104, -5, -99); q.closePath(); q.moveTo(8, -97); q.quadraticCurveTo(18, -100, 17, -112); q.quadraticCurveTo(11, -104, 5, -99); q.closePath(); }, 1.4); }
+    else if (key === 'human' && v.kind !== 'spirit') { if (a === 0) shp(c, P, acc, acc, q => { q.moveTo(-9, -68); q.quadraticCurveTo(0, -63, 9, -68); q.lineTo(9, -64); q.quadraticCurveTo(0, -59, -9, -64); q.closePath(); }, 1.3); if (v.kind === 'explorer') ln(c, P, 1.8, '#d9c08a', q => { q.moveTo(-12, -62); q.lineTo(10, -42); }); if (v.kind === 'herald') { ln(c, P, 2.4, '#5a3a1e', q => { q.moveTo(-19.500, -30); q.lineTo(-19.500, -104); }); shp(c, P, acc, acc, q => { q.moveTo(-19.500, -104); q.lineTo(-44, -98); q.lineTo(-36, -92); q.lineTo(-44, -86); q.lineTo(-19.500, -84); q.closePath(); }, 1.5); } }
+  }
+  // painterly finish: resample the picture as short brush strokes that follow a gentle flow
+  function painterly(g, x, y, w, h, rnd, count, L, a) {
+    let img; try { img = g.getImageData(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); } catch (e) { return; }
+    const W = img.width, H = img.height, D = img.data; g.save(); g.lineCap = 'round';
+    for (let i = 0; i < count; i++) { const px = rnd() * W, py = rnd() * H, k = ((py | 0) * W + (px | 0)) * 4, j = 0.9 + rnd() * 0.24, ang = Math.sin(px / W * 5 + py / H * 3) * 0.9 + (rnd() - 0.5) * 0.5 - 0.3, dx = Math.cos(ang) * L / 2, dy = Math.sin(ang) * L / 2;
+      g.strokeStyle = `rgba(${Math.min(255, D[k] * j) | 0},${Math.min(255, D[k + 1] * j) | 0},${Math.min(255, D[k + 2] * j) | 0},${a})`; g.lineWidth = L * (0.26 + rnd() * 0.22); g.beginPath(); g.moveTo(x + px - dx, y + py - dy); g.lineTo(x + px + dx, y + py + dy); g.stroke(); }
+    g.restore();
+  }
   let scratch = null;
   function drawFigure(g, d, x, y, w, h, rnd, sun) {
-    const TK = { Hob: 'hob', Warden: 'warden', Tidefolk: 'tide', Emberkin: 'ember', Stonekin: 'giant' }, royal = d.art === 'crown';
-    let key = d.mimic ? ['hob', 'warden', 'tide'][Math.floor(rnd() * 3)] : TK[d.tribe] || d.art; if (!FIG[key]) return false;
+    const TK = { Hob: 'hob', Warden: 'warden', Tidefolk: 'tide', Emberkin: 'ember', Stonekin: 'giant', Beastfolk: 'beast' }, HT = { Human: 0, Spirit: 'spirit', Risen: 'risen', Noble: 'noble', Company: 'explorer' }, royal = d.art === 'crown';
+    let key = null, kind = null;
+    if (d.mimic) key = ['hob', 'warden', 'tide'][Math.floor(rnd() * 3)]; else if (TK[d.tribe]) key = TK[d.tribe];
+    else if (d.tribe in HT) { key = 'human'; kind = HT[d.tribe] || HK[d.art] || 'villager'; if (royal && !HT[d.tribe]) kind = 'royal'; }
+    else if (!d.tribe && HK[d.art] && d.art !== 'sprout') { key = 'human'; kind = HK[d.art]; }
+    else if (FIG[d.art] && d.art !== 'human' && d.art !== 'beast') key = d.art;
+    if (!key || !FIG[key]) return false;
     const F0 = FP[key], cl = F0.cl[Math.floor(rnd() * F0.cl.length)], hatc = F0.cl[Math.floor(rnd() * F0.cl.length)], kw = d.kw || [], fx = [].concat(d.etb || [], d.act ? d.act.fx : []);
-    const v = { hat: Math.floor(rnd() * 3), crown: !!d.lord || royal || (d.rar === 'r' && key !== 'hob'), item: F0.items[Math.floor(rnd() * F0.items.length)] };
+    const v = { hat: Math.floor(rnd() * 3), crown: !!d.lord || royal || (d.rar === 'r' && key !== 'hob' && key !== 'human'), item: F0.items[Math.floor(rnd() * F0.items.length)], kind, hair: Math.floor(rnd() * 3), beard: rnd() < 0.22, grim: (d.colors || []).includes('B') || (d.colors || []).includes('R') && rnd() < 0.5 };
+    if (key === 'human') v.item = ({ soldier: ['spear', 'spear', 'dagger'], mage: ['staff'], herald: ['spear'], rogue: ['dagger'], torch: ['torch'], villager: ['none', 'torch', 'spear', 'lantern'], explorer: ['lantern', 'none', 'spear'], noble: ['none', 'dagger'], risen: ['none'], spirit: ['none', 'lantern'], royal: ['staff'] })[kind].slice().sort(() => rnd() - 0.5)[0];
     const nm = d.name.toLowerCase(), pick = (re, it) => { if (re.test(nm)) v.item = it; };
     if (kw.includes('deathtouch') && key !== 'giant') v.item = 'dagger'; if (kw.includes('reach') && key === 'warden') v.item = 'bow'; if (fx.some(f => f.k === 'dmg') && key === 'giant') v.item = 'boulder'; if (fx.some(f => f.k === 'dmg') && key === 'ember') v.item = 'torch'; if (fx.some(f => f.k === 'draw') && key === 'tide') v.item = 'staff';
     pick(/lamp|lantern|candle|light|chaplain|vigil/, 'lantern'); pick(/torch|kiln|forge|spark|pyre/, key === 'ember' ? 'torch' : v.item); pick(/archer|bowyer|arrow|huntress|tracker|stalker/, key === 'warden' ? 'bow' : v.item); pick(/thief|picker|catcher|trader|courier|merchant/, key === 'hob' ? 'sack' : v.item); pick(/boulder|thrower|tosser|roller|avalanche/, key === 'giant' ? 'boulder' : v.item); pick(/guard|sentry|sentinel|knight|keeper|shieldbearer/, key === 'giant' ? 'club' : key === 'ember' ? v.item : 'spear');
     let P = { s1: F0.s[0], s2: F0.s[1], c1: cl[0], c2: cl[1], h1: key === 'warden' ? cl[1] : hatc[0], h2: key === 'warden' ? '#0f1a12' : hatc[1], ol: '#2a1a10' };
+    if (key === 'human') { const ck = (d.colors || [])[Math.floor(rnd() * Math.max(1, (d.colors || []).length))] || 'C', tn = HUM[ck][Math.floor(rnd() * HUM[ck].length)], sk = SKINS[Math.floor(rnd() * SKINS.length)], hr = HAIRS[Math.floor(rnd() * HAIRS.length)];
+      P = { s1: sk[0], s2: sk[1], c1: tn[0], c2: tn[1], h1: hr[0], h2: hr[1], t1: '#5a4a3a', t2: '#2f2419', ol: '#2a1a10' };
+      if (kind === 'risen') { P.s1 = '#b9c9a0'; P.s2 = '#6f8a5f'; P.c1 = '#7a7366'; P.c2 = '#3f3a33'; } if (kind === 'noble') { P.s1 = '#efe6ea'; P.s2 = '#b9a9b5'; P.c1 = '#2a2030'; P.c2 = '#120c18'; P.h1 = '#1c1420'; P.h2 = '#000'; }
+      if (kind === 'spirit') P = { s1: '#f4fbff', s2: '#a9d4ee', c1: '#dff2ff', c2: '#8fbfe0', h1: '#ffffff', h2: '#b9dcf2', t1: '#dff2ff', t2: '#8fbfe0', ol: '#4f7fa8' }; }
+    if (key === 'beast') { const fur = [['#9a8672', '#4f3f33'], ['#6f6f78', '#2f2f38'], ['#b08a55', '#5e4526'], ['#3f3a3a', '#151212']][Math.floor(rnd() * 4)]; P.s1 = fur[0]; P.s2 = fur[1]; }
+    if (key === 'ember' && (d.colors || []).includes('U') && !(d.colors || []).includes('R')) v.cool = true;
     if (d.mimic) P = { s1: '#f4eeff', s2: '#b9a6f0', c1: '#c3b0f5', c2: '#63c9c0', h1: '#9b86e0', h2: '#4f3f9a', ol: '#2c2350', noface: true };
-    const fly = kw.includes('flying'), sc = h * (d.rar === 'r' ? 0.92 : 0.84) / 112 * F0.sc * (d.token ? 0.9 : 1), cx = w * (0.5 + (rnd() - 0.5) * 0.12), gy = h * (fly ? 0.8 : 0.95), lean = (rnd() - 0.5) * 0.12 + (kw.includes('haste') ? 0.12 : 0);
+    const fly = kw.includes('flying'), close = d.rar === 'r' && !d.lord && !fly, bx = 0.93 + rnd() * 0.16, by = 0.95 + rnd() * 0.1;
+    const sc = h * (close ? 1.3 : d.rar === 'r' ? 0.92 : 0.84) / 112 * F0.sc * (d.token ? 0.9 : 1), cx = w * (0.5 + (rnd() - 0.5) * (close ? 0.22 : 0.12)), gy = close ? Math.max(h * 0.98, h * 0.1 + 104 * sc * by) : h * (fly ? 0.8 : 0.95), lean = (rnd() - 0.5) * 0.12 + (kw.includes('haste') ? 0.12 : 0);
     if (!scratch) scratch = document.createElement('canvas'); if (scratch.width !== Math.ceil(w) || scratch.height !== Math.ceil(h)) { scratch.width = Math.ceil(w); scratch.height = Math.ceil(h); }
     const c = scratch.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, scratch.width, scratch.height);
-    const place = (px, k, a) => { c.setTransform(sc * k, 0, 0, sc * k, px, gy); c.rotate(a); };
+    const place = (px, k, a) => { c.setTransform(sc * k * bx, 0, 0, sc * k * by, px, gy); c.rotate(a); };
     if (d.lord) for (const [dx, k] of [[-0.3, 0.62], [0.3, 0.66], [-0.16, 0.5]]) { place(cx + w * dx, k, 0); FIG[key](c, { mono: 'rgba(24,16,32,.62)', ol: '#000' }, { hat: 0, item: 'none' }); }
     if (d.mimic) for (const dx of [-11, 11]) { place(cx + dx * sc, 1, lean); FIG[key](c, { mono: dx < 0 ? 'rgba(190,160,255,.33)' : 'rgba(110,220,210,.3)', ol: '#000' }, { hat: v.hat, item: 'none' }); }
     place(cx, 1, lean);
     if (fly) { c.globalAlpha = 0.7; shp(c, { ol: 'rgba(255,255,255,.9)' }, 'rgba(255,255,255,.75)', 'rgba(200,235,255,.35)', q => { for (const sgn of [-1, 1]) { q.moveTo(sgn * 8, -52); q.quadraticCurveTo(sgn * 52, -96, sgn * 60, -52); q.quadraticCurveTo(sgn * 44, -40, sgn * 8, -44); q.closePath(); q.moveTo(sgn * 8, -42); q.quadraticCurveTo(sgn * 44, -34, sgn * 40, -12); q.quadraticCurveTo(sgn * 22, -18, sgn * 8, -36); q.closePath(); } }, 1.4); c.globalAlpha = 1; }
-    FIG[key](c, P, v);
+    FIG[key](c, P, v); if (!d.mimic) details(c, P, key, v, d, rnd);
     if (d.mimic) { const hy = key === 'hob' ? -52 : key === 'warden' ? -76 : -70; shp(c, P, '#ffffff', '#e6defa', q => { q.ellipse(0, hy, 10.500, 12.500, 0, 0, 7); }, 1.8); c.fillStyle = P.ol; c.beginPath(); c.ellipse(-4.300, hy - 1.500, 3, 1.600, 0.35, 0, 7); c.fill(); c.beginPath(); c.ellipse(4.300, hy - 1.500, 3, 1.600, -0.35, 0, 7); c.fill(); }
     // light the figure from the scene: warm rim on the sun side, cool shade opposite, ground bounce below
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop';
@@ -2316,8 +2470,9 @@ const Art = (() => {
     const bg = c.createLinearGradient(0, gy - 30 * sc, 0, gy); bg.addColorStop(0, 'rgba(0,0,0,0)'); bg.addColorStop(1, sun.ground); c.fillStyle = bg; c.fillRect(0, 0, w, h);
     c.globalCompositeOperation = 'source-over';
     const sh = (cx - sun.x) * 0.16, sy = fly ? h * 0.95 : gy; g.fillStyle = 'rgba(0,0,0,.34)'; g.beginPath(); g.ellipse(x + cx + sh, y + sy - 1.5 * sc, (fly ? 20 : 30) * sc * (key === 'giant' ? 1.4 : 1), (fly ? 3 : 5) * sc, 0, 0, 7); g.fill();
+    if (spiritFade(kind)) g.globalAlpha = 0.82;
     if (kw.includes('haste')) { g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = h * 0.012; g.lineCap = 'round'; for (let i = 0; i < 4; i++) { const ly = y + h * (0.4 + i * 0.12), lx = x + cx - (44 + i % 2 * 10) * sc; g.beginPath(); g.moveTo(lx, ly); g.lineTo(lx - (26 + rnd() * 20) * sc, ly); g.stroke(); } }
-    g.drawImage(scratch, x, y);
+    g.drawImage(scratch, x, y); g.globalAlpha = 1;
     return true;
   }
   function drawArt(g, d, x, y, w, h) {
@@ -2325,13 +2480,17 @@ const Art = (() => {
     g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
     const sun = scenery(g, d, x, y, w, h, rnd);
     if (d.rar === 'r') { const hl = g.createRadialGradient(x + w / 2, y + h * 0.5, h * 0.1, x + w / 2, y + h * 0.5, h * 0.6); hl.addColorStop(0, 'rgba(255,240,170,.55)'); hl.addColorStop(1, 'rgba(255,240,170,0)'); g.fillStyle = hl; g.fillRect(x, y, w, h); }
-    const built = d.type === 'creature' && (d.set === 'hollow' || d.set === 'eclipse' || d.token) && drawFigure(g, d, x, y, w, h, rnd, sun);
+    const area = w * h, bigN = Math.round(Math.max(140, Math.min(1000, area / 62)));
+    painterly(g, x, y, w, h, rnd, bigN, h * 0.085, 0.62);
+    const built = d.type === 'creature' && drawFigure(g, d, x, y, w, h, rnd, sun);
     if (!built) {
       const big = d.rar === 'r' ? 0.9 : 0.8, s = h * big / 48, ox = x + w / 2 - 24 * s, oy = y + h * 0.54 - 24 * s, sk = SKIN[d.art];
       g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x + w / 2, oy + 47 * s, 17 * s, 3.2 * s, 0, 0, 7); g.fill();
       const dark = (d.colors || []).includes('B') && frameKey(d) !== 'M';
       drawGlyph(g, d.art, ox, oy, s, sk ? sk[0] : dark ? '#f1e8ff' : '#fffdf2', sk ? sk[1] : dark ? '#a99ac4' : F[0] === '#f6efd6' ? '#e4d5a0' : F[0], sk ? '#2a1c12' : F[2], true);
     }
+    { const dk = sun.dark; g.fillStyle = dk; for (const sgn of [0, 1]) for (let i = 0; i < 7; i++) { const bx = x + (sgn ? w - rnd() * w * 0.2 : rnd() * w * 0.2), bh = h * (0.1 + rnd() * 0.16), bw = h * 0.02; g.beginPath(); g.moveTo(bx - bw, y + h); g.quadraticCurveTo(bx + (rnd() - 0.5) * bw * 4, y + h - bh * 0.6, bx + (rnd() - 0.5) * bw * 6, y + h - bh); g.quadraticCurveTo(bx + bw * 0.5, y + h - bh * 0.5, bx + bw, y + h); g.fill(); } }
+    painterly(g, x, y, w, h, rnd, Math.round(bigN * 0.8), h * 0.032, 0.3);
     const fog = g.createLinearGradient(0, y + h * 0.72, 0, y + h); fog.addColorStop(0, 'rgba(255,255,255,0)'); fog.addColorStop(1, 'rgba(255,255,255,.16)'); g.fillStyle = fog; g.fillRect(x, y, w, h);
     for (let i = 0; i < 320; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.05)'; g.fillRect(x + rnd() * w, y + rnd() * h, h * 0.012, h * 0.006); }
     g.restore();
@@ -2389,9 +2548,12 @@ const Art = (() => {
     const paras = E.rulesText(d), maxW = 84 * u, room = th - 4 * u - (isC ? 9 * u : 0);
     let size = 6 * u, lines;
     for (; size >= 3.900 * u; size -= 0.300 * u) { g.font = `600 ${size}px Figtree, system-ui, sans-serif`; lines = []; paras.forEach((p, i) => { if (i) lines.push(null); lines.push(...wrap(g, p, maxW, size)); }); const hh = lines.reduce((a, l) => a + (l === null ? size * 0.45 : size * 1.220), 0); if (hh <= room) break; }
+    let flav = null, used = lines.reduce((a, l) => a + (l === null ? size * 0.45 : size * 1.220), 0);
+    if (d.flavor) { const fsz = Math.min(size * 0.9, 4.6 * u); g.font = `italic 400 ${fsz}px Georgia, 'Times New Roman', serif`; const fl = wrap(g, d.flavor, maxW - (isC ? 0 : 0), fsz); if (used + fsz * 0.9 + fl.length * fsz * 1.2 <= room - (isC && fl.length ? 0 : 0)) flav = { fl, fsz }; g.font = `600 ${size}px Figtree, system-ui, sans-serif`; }
     g.fillStyle = '#17130f'; g.textBaseline = 'top'; let y = ty + 3 * u;
     for (const l of lines) { if (l === null) { y += size * 0.450; continue; } richDraw(g, l, 8 * u, y + size * 0.86, size); y += size * 1.220; }
     g.textBaseline = 'top';
+    if (flav) { y += flav.fsz * 0.35; if (lines.length) { g.strokeStyle = 'rgba(60,45,20,.3)'; g.lineWidth = 0.25 * u; g.beginPath(); g.moveTo(20 * u, y); g.lineTo(80 * u, y); g.stroke(); y += flav.fsz * 0.55; } g.font = `italic 400 ${flav.fsz}px Georgia, 'Times New Roman', serif`; g.fillStyle = '#4a3d2a'; for (const l of flav.fl) { g.fillText(l, 8 * u, y); y += flav.fsz * 1.2; } }
     if (isC) {
       rr(g, 71 * u, H - 17.500 * u, 24 * u, 12 * u, 2.600 * u); g.fillStyle = '#17130f'; g.fill(); g.lineWidth = 0.800 * u; g.strokeStyle = '#e9c46a'; g.stroke();
       g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${7.600 * u}px Cinzel, Georgia, serif`; g.fillText(d.p + '/' + d.t, 83 * u, H - 11.200 * u);
