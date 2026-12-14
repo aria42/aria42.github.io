@@ -115,6 +115,7 @@ h1{font-size:clamp(1.6rem,4vw,2.3rem)} h2{font-size:1.2rem;color:var(--muted);fo
 .panel{background:var(--surface);color:var(--ink);border:2px solid var(--ink);border-radius:22px;padding:20px;width:min(100%,460px);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:14px}
 .field{display:flex;flex-direction:column;gap:4px;font-size:.95rem;font-weight:600}
 .field input,.field select{padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-family:system-ui,sans-serif;font-size:1rem;font-weight:400;min-width:0}
+.secret{-webkit-text-security:disc}
 .field small{font-weight:400;color:var(--muted);font-family:system-ui,sans-serif}
 .row{display:flex;gap:10px;flex-wrap:wrap} .row .field{flex:1 1 140px;min-width:0}
 
@@ -227,12 +228,14 @@ h1{font-size:clamp(1.6rem,4vw,2.3rem)} h2{font-size:1.2rem;color:var(--muted);fo
       <small id="listenerNow"></small>
     </label>
     <div class="row">
-      <label class="field">Azure Speech key<input id="setKey" type="password" autocomplete="off" spellcheck="false"></label>
+      <label class="field">Azure Speech key<input id="setKey" class="secret" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other"><small id="keyNow"></small></label>
       <label class="field">Azure region<input id="setRegion" type="text" autocomplete="off" spellcheck="false" placeholder="eastus"></label>
     </div>
     <label class="field">Boolen's voice
       <select id="setVoice"><option value="en-US-AnaNeural">Ana (a child's voice)</option><option value="en-US-JennyNeural">Jenny (warm)</option><option value="en-US-AriaNeural">Aria (bright)</option></select>
       <small>Used with the Azure key. Without a key, Boolen uses the device's own voice.</small>
+      <span><button class="ghostbtn" id="testVoice" type="button">Test Boolen's voice</button></span>
+      <small id="voiceNow"></small>
     </label>
     <label class="field">How picky Boolen is: <span id="pickyVal"></span>
       <input id="setPicky" type="range" min="30" max="85" step="5">
@@ -362,27 +365,24 @@ const VOICES = ["en-US-AnaNeural", "en-US-JennyNeural", "en-US-AriaNeural"];
 const xml = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const ssml = (text, rate) => '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-US"><voice name="' +
   (VOICES.includes(settings.voice) ? settings.voice : VOICES[0]) + '"><prosody rate="' + rate + '">' + xml(text) + "</prosody></voice></speak>";
-/* Azure neural voice, used when a key is saved. Audio comes back as data so the page can play all of it, or only the first part of a word. */
+/* Azure neural voice, used when a key is saved. The page asks Azure for a recording and plays all of it, or only the first part of a word. */
 const Voice = {
-  ctx: null, src: null, cache: new Map(),
-  ok(){ return !inClaude && !!settings.azureKey.trim(); },
+  ctx: null, src: null, cache: new Map(), state: "", badFor: "",
+  id(){ return settings.azureKey.trim() + "|" + settings.azureRegion.trim(); },
+  ok(){ return !inClaude && !!settings.azureKey.trim() && this.badFor !== this.id(); },
   async synth(markup){
     const k = settings.azureRegion + markup; if (this.cache.has(k)) return this.cache.get(k);
-    if (!window.SpeechSDK) await loadScript(AZURE_SDK);
-    const S = window.SpeechSDK, sc = S.SpeechConfig.fromSubscription(settings.azureKey.trim(), settings.azureRegion.trim());
-    sc.speechSynthesisOutputFormat = S.SpeechSynthesisOutputFormat.Riff24Khz16BitMonoPcm;
-    const syn = new S.SpeechSynthesizer(sc, null), marks = [];
-    syn.visemeReceived = (s, e) => marks.push({ t: e.audioOffset / 1e7, id: e.visemeId });   /* mouth shapes, with their times: these mark where each sound starts */
-    const data = await new Promise((ok, no) => syn.speakSsmlAsync(markup, r => { syn.close(); r && r.audioData && r.audioData.byteLength ? ok(r.audioData) : no(new Error("tts")); }, e => { syn.close(); no(e); }));
+    let r; try { r = await fetch("https://" + settings.azureRegion.trim().replace(/[^a-z0-9-]/gi, "") + ".tts.speech.microsoft.com/cognitiveservices/v1", { method: "POST", body: markup,
+      headers: { "Ocp-Apim-Subscription-Key": settings.azureKey.trim(), "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": "riff-24khz-16bit-mono-pcm" } }); }
+    catch (e) { this.state = "Could not reach Azure for the voice. Check the region name and the connection."; throw e; }
+    if (!r.ok){ const denied = r.status === 401 || r.status === 403; if (denied) this.badFor = this.id();
+      this.state = denied ? "Azure rejected this key, so Boolen is using the device's own voice." : "Azure's voice answered with error " + r.status + "."; throw new Error("tts " + r.status); }
     this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
-    const out = { buf: await this.ctx.decodeAudioData(data.slice(0)), marks }; this.cache.set(k, out); return out;
+    const out = { buf: await this.ctx.decodeAudioData(await r.arrayBuffer()) }; this.state = "Azure accepted the key. Boolen is speaking with the Azure voice."; this.cache.set(k, out); return out;
   },
-  /* Where the first part of the word ends: after its opening sounds and first vowel. Mouth shapes 1 to 11 are vowels. */
-  firstPart(v){ const m = v.marks.filter(x => x.id !== 0), i = m.findIndex(x => x.id >= 1 && x.id <= 11);
-    if (i >= 0 && m[i + 1]) return Math.min(v.buf.duration, m[i + 1].t + 0.04);
-    /* No mouth-shape timings: fall back to a little under half of the spoken part of the recording. */
-    const d = v.buf.getChannelData(0); let a = 0, b = d.length - 1; while (a < b && Math.abs(d[a]) < 0.02) a++; while (b > a && Math.abs(d[b]) < 0.02) b--;
-    return (a + (b - a) * 0.45) / v.buf.sampleRate; },
+  /* Where to stop for a hint: a fraction of the way through the spoken part of the recording. */
+  firstPart(buf, frac){ const d = buf.getChannelData(0); let a = 0, b = d.length - 1; while (a < b && Math.abs(d[a]) < 0.02) a++; while (b > a && Math.abs(d[b]) < 0.02) b--;
+    return (a + (b - a) * frac) / buf.sampleRate; },
   play(buf, until){ return new Promise(done => { const c = this.ctx; c.resume(); this.stop(); const s = this.src = c.createBufferSource(), g = c.createGain(); s.buffer = buf; s.connect(g); g.connect(c.destination);
     const end = until ? Math.min(until, buf.duration) : buf.duration;
     if (until){ g.gain.setValueAtTime(1, c.currentTime + Math.max(0, end - 0.07)); g.gain.linearRampToValueAtTime(0, c.currentTime + end); }
@@ -391,7 +391,7 @@ const Voice = {
 };
 async function speakOut(text, opt){
   if (cap.tts) return cap.tts.speak(text, { voice: "airy", rate: opt.slow ? 0.8 : 1, language: "en" });
-  if (Voice.ok()){ try { const v = await Voice.synth(ssml(text, opt.rate || (opt.slow ? "-30%" : "0%"))); return await Voice.play(v.buf, opt.firstPart ? Voice.firstPart(v) : 0); } catch {} }
+  if (Voice.ok()){ try { const v = await Voice.synth(ssml(text, opt.rate || (opt.slow ? "-30%" : "0%"))); return await Voice.play(v.buf, opt.firstPart ? Voice.firstPart(v.buf, opt.firstPart) : 0); } catch {} }
   if (!inClaude && window.speechSynthesis) return new Promise(done => { const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = opt.slow ? 0.6 : 0.95; u.pitch = 1.5;
     u.onend = u.onerror = done; speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(done, 9000); });
 }
@@ -545,7 +545,7 @@ function showParts(first, rest){ const b = $("bubble"); b.textContent = ""; cons
   if (rest){ const r = document.createElement("span"); r.className = "rest"; r.textContent = rest; b.appendChild(r); } }
 $("helpBtn").onclick = async () => { const c = cur(); if (!c) return; const w = c.replace(/[^A-Za-z'-]/g, ""); tricky.add(w.toLowerCase()); helps++;
   const first = (w.match(/^[^aeiouy]*[aeiouy]+/i) || [w])[0], rest = w.slice(first.length);
-  if (helps === 1 && rest && Voice.ok() && !cap.tts){ await say("It starts like this.", { must: true }); showParts(first, rest); await say(w, { must: true, quiet: true, rate: "-55%", firstPart: true }); }
+  if (helps === 1 && rest && Voice.ok() && !cap.tts){ await say("It starts like this.", { must: true }); showParts(first, rest); await say(w, { must: true, quiet: true, rate: "-55%", firstPart: Math.min(0.6, Math.max(0.3, first.length / w.length * 0.9)) }); }
   else { await say("This word is... " + w + ". Now you say it!", { must: true, slow: true }); showParts(w, ""); }
   markNow(); };
 $("skipBtn").onclick = () => { const c = cur(); if (!c) return; tricky.add(norm(c)); advance(false); };
@@ -561,11 +561,18 @@ function refreshListenerUI(){
   const L = listener(); let t = "Right now Boolen listens with " + L.label + ".";
   if (inClaude && (settings.listener === "azure" || settings.azureKey)) t += " Azure works once this page is on your own website; it cannot reach the microphone from inside Claude.";
   $("listenerNow").textContent = t;
+  const kl = settings.azureKey.trim().length;
+  $("keyNow").textContent = !kl ? "" : kl === 32 || kl === 84 ? "" : "This has " + kl + " characters. Azure keys have 32 or 84, so this is probably not the key. Paste Key 1 from the Keys and Endpoint page.";
+  $("voiceNow").textContent = Voice.state;
   $("homeTitle").textContent = (settings.name ? settings.name + ", pick" : "Pick") + " a story";
   if (mode === "read"){ $("micBtn").hidden = L.id === "tap"; $("words").classList.toggle("tappable", L.id === "tap"); if (!listening) status(idleHint()); }
 }
 function openSheet(open){ if (open && listening) listener().stop(); $("sheet").hidden = !open; if (open){ $("setName").value = settings.name; $("setLevel").value = settings.level; $("setListener").value = settings.listener;
     $("setKey").value = settings.azureKey; $("setRegion").value = settings.azureRegion; $("setPicky").value = settings.picky; $("setVoice").value = settings.voice; $("pickyVal").textContent = settings.picky; refreshListenerUI(); $("setName").focus(); } else $("gearBtn").focus(); }
+$("testVoice").onclick = async () => { const out = $("voiceNow"); Voice.badFor = ""; Voice.state = "";
+  if (inClaude){ out.textContent = "Inside Claude, Boolen uses Claude's own voice."; say("Hi! I am Boolen."); return; }
+  if (!settings.azureKey.trim()){ out.textContent = "No Azure key is saved, so Boolen uses the device's own voice."; say("Hi! I am Boolen."); return; }
+  out.textContent = "Asking Azure..."; try { const v = await Voice.synth(ssml("Hi! I am Boolen. Let's read a story!", "0%")); Voice.play(v.buf); } catch {} out.textContent = Voice.state; };
 $("gearBtn").onclick = () => openSheet(true); $("closeSheet").onclick = () => openSheet(false);
 $("sheet").onclick = e => { if (e.target === $("sheet")) openSheet(false); };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheet").hidden){ e.preventDefault(); openSheet(false); } });
