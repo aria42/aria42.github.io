@@ -48,12 +48,26 @@ button{cursor:pointer}
   text-align:center;position:relative;width:100%;min-height:3.4em;display:flex;align-items:center;justify-content:center;text-wrap:balance}
 .bubble::after{content:"";position:absolute;bottom:-11px;left:50%;width:18px;height:18px;background:var(--surface);
   border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateX(-50%) rotate(45deg)}
-.boolen{width:min(100%,230px);height:auto;margin-top:10px;overflow:visible}
-.boolen .float{animation:float 3.6s ease-in-out infinite;transform-origin:100px 120px}
+.boolen{width:min(100%,260px);height:auto;margin-top:6px;overflow:visible}
+.boolen .float{animation:float 3.6s ease-in-out infinite}
 .boolen.happy .float{animation:hop .6s ease-out 2}
+.boolen .eyes{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+.boolen .wisp{transform-box:fill-box;transform-origin:20% 0;animation:sway 3.2s ease-in-out infinite}
+.boolen .twinkle{transform-box:fill-box;transform-origin:center;animation:twinkle 2.4s ease-in-out infinite}
+.boolen .twinkle.b{animation-delay:1.1s}
+.boolen .chat{display:none}
+.boolen.talk .chat{display:block;transform-box:fill-box;transform-origin:center;animation:chat .26s ease-in-out infinite alternate}
+.boolen.talk .smile{display:none}
+.boolen .glow{opacity:.4;transition:opacity .6s}
 .boolen .hat,.boolen .shades{opacity:0;transition:opacity .4s}
 .m1 .boolen .hat{opacity:1} .m2 .boolen .shades{opacity:1}
-.m3 .boolen{filter:drop-shadow(0 0 14px var(--sun))}
+.m3 .boolen .glow{opacity:1}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+@keyframes twinkle{0%,100%{transform:scale(.6);opacity:.4}50%{transform:scale(1.1);opacity:1}}
+@keyframes chat{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+.bubble .part{font-family:var(--read);font-size:1.7em;font-weight:700;color:var(--accent);letter-spacing:.06em}
+.bubble .rest{font-family:var(--read);font-size:1.7em;font-weight:700;opacity:.35;letter-spacing:.06em}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 @keyframes hop{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-22px) rotate(-6deg)}70%{transform:translateY(0) rotate(4deg)}}
 
@@ -131,21 +145,35 @@ h1{font-size:clamp(1.6rem,4vw,2.3rem)} h2{font-size:1.2rem;color:var(--muted);fo
   <main class="stage">
     <section class="buddy" aria-label="Boolen the ghost kitty">
       <p class="bubble" id="bubble" aria-live="polite">Hi! I am Boolen. What should our story be about?</p>
-      <svg class="boolen" id="boolen" viewBox="0 -24 200 250" role="img" aria-label="Boolen, a smiling ghost kitty">
-        <g class="float" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-          <path d="M158 170 q34 -4 30 -34 q-3 -16 -16 -10" fill="none"/>
-          <path d="M50 66 L56 20 L90 46 Z" fill="var(--ghost)"/><path d="M150 66 L144 20 L110 46 Z" fill="var(--ghost)"/>
-          <path d="M60 50 L62 32 L76 44 Z" fill="var(--pink)" stroke="none"/><path d="M140 50 L138 32 L124 44 Z" fill="var(--pink)" stroke="none"/>
-          <path d="M40 200 V98 a60 60 0 0 1 120 0 V200 q-10 -16 -20 0 q-10 16 -20 0 q-10 -16 -20 0 q-10 16 -20 0 q-10 -16 -20 0 q-10 16 -20 0 Z" fill="var(--ghost)"/>
-          <circle cx="62" cy="124" r="10" fill="var(--pink)" stroke="none" opacity=".6"/><circle cx="138" cy="124" r="10" fill="var(--pink)" stroke="none" opacity=".6"/>
-          <ellipse cx="78" cy="102" rx="9" ry="13" fill="#1F2340" stroke="none"/><ellipse cx="122" cy="102" rx="9" ry="13" fill="#1F2340" stroke="none"/>
-          <circle cx="81" cy="97" r="3.5" fill="#fff" stroke="none"/><circle cx="125" cy="97" r="3.5" fill="#fff" stroke="none"/>
-          <path d="M94 116 h12 l-6 7 Z" fill="var(--pink)" stroke="#1F2340" stroke-width="2.5"/>
-          <path d="M100 124 q-8 11 -17 3 M100 124 q8 11 17 3" fill="none" stroke="#1F2340" stroke-width="3"/>
-          <path d="M52 108 l-22 -5 M52 116 l-22 4 M148 108 l22 -5 M148 116 l22 4" fill="none" stroke="#1F2340" stroke-width="2.5"/>
-          <ellipse cx="66" cy="158" rx="11" ry="8" fill="var(--ghost)"/><ellipse cx="134" cy="158" rx="11" ry="8" fill="var(--ghost)"/>
-          <g class="shades"><rect x="62" y="90" width="32" height="24" rx="9" fill="#1F2340"/><rect x="106" y="90" width="32" height="24" rx="9" fill="#1F2340"/><path d="M94 100 h12" stroke="#1F2340"/><path d="M68 97 l8 0 M112 97 l8 0" stroke="#fff" stroke-width="3"/></g>
-          <g class="hat"><path d="M78 42 L100 -8 L122 42 Z" fill="var(--sun)"/><path d="M86 24 l26 6 M92 10 l14 4" fill="none" stroke-width="3"/><circle cx="100" cy="-10" r="8" fill="var(--rose)"/></g>
+      <svg class="boolen" id="boolen" viewBox="0 -30 240 300" role="img" aria-label="Boolen, a smiling ghost kitty">
+        <defs>
+          <radialGradient id="bGlow"><stop offset="0" stop-color="#FFD98A" stop-opacity=".8"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient>
+          <linearGradient id="bBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFCF5"/><stop offset=".5" stop-color="#F3ECFF"/><stop offset="1" stop-color="#D9CBF5" stop-opacity=".5"/></linearGradient>
+          <radialGradient id="bEye" cx=".5" cy=".3" r=".75"><stop offset="0" stop-color="#FFCB5E"/><stop offset="1" stop-color="#E67E2A"/></radialGradient>
+        </defs>
+        <ellipse class="glow" cx="120" cy="130" rx="118" ry="128" fill="url(#bGlow)"/>
+        <path class="twinkle" d="M24 52 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4 Z" fill="#FFD98A"/>
+        <path class="twinkle b" d="M218 190 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3 Z" fill="#FFD98A"/>
+        <g class="float" stroke="#4B2E5E" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+          <g class="wisp"><path d="M82 150 C66 190 74 232 108 242 C138 250 150 266 178 260 C200 254 208 234 198 222 C194 242 172 244 162 230 C150 212 170 186 158 150 Z" fill="url(#bBody)"/></g>
+          <path d="M104 178 l8 8 l8 -8 l8 8 l8 -8" fill="none" stroke="#CDBBEA" stroke-width="3.5"/>
+          <ellipse cx="92" cy="196" rx="13" ry="10" fill="#FFFCF5"/><ellipse cx="148" cy="196" rx="13" ry="10" fill="#FFFCF5"/>
+          <path d="M58 76 Q42 12 66 8 Q94 24 110 48 Z" fill="#FFFCF5"/><path d="M182 76 Q198 12 174 8 Q146 24 130 48 Z" fill="#FFFCF5"/>
+          <path d="M66 58 Q59 28 70 25 Q84 35 93 48 Z" fill="#F7A6B5" stroke="none"/><path d="M174 58 Q181 28 170 25 Q156 35 147 48 Z" fill="#F7A6B5" stroke="none"/>
+          <path d="M120 40 C168 40 196 68 196 106 C196 118 192 128 202 134 C189 136 186 142 191 153 C177 150 170 158 166 162 C150 170 136 171 120 171 C104 171 90 170 74 162 C70 158 63 150 49 153 C54 142 51 136 38 134 C48 128 44 118 44 106 C44 68 72 40 120 40 Z" fill="#FFFCF5"/>
+          <path d="M108 50 q3 10 0 19 M120 46 q3 12 0 23 M132 50 q-3 10 0 19" fill="none" stroke="#CDBBEA" stroke-width="5"/>
+          <ellipse cx="68" cy="134" rx="13" ry="8" fill="#F7A6B5" stroke="none" opacity=".6"/><ellipse cx="172" cy="134" rx="13" ry="8" fill="#F7A6B5" stroke="none" opacity=".6"/>
+          <g class="eyes">
+            <ellipse cx="90" cy="108" rx="17" ry="21" fill="#fff" stroke-width="4"/><ellipse cx="91" cy="110" rx="12" ry="16" fill="url(#bEye)" stroke="none"/><ellipse cx="91" cy="111" rx="5.5" ry="11" fill="#2E1B3D" stroke="none"/><circle cx="96" cy="101" r="4.5" fill="#fff" stroke="none"/><circle cx="86" cy="119" r="2.2" fill="#fff" stroke="none"/>
+            <ellipse cx="150" cy="108" rx="17" ry="21" fill="#fff" stroke-width="4"/><ellipse cx="149" cy="110" rx="12" ry="16" fill="url(#bEye)" stroke="none"/><ellipse cx="149" cy="111" rx="5.5" ry="11" fill="#2E1B3D" stroke="none"/><circle cx="154" cy="101" r="4.5" fill="#fff" stroke="none"/><circle cx="144" cy="119" r="2.2" fill="#fff" stroke="none"/>
+          </g>
+          <path d="M74 80 q14 -9 28 -2 M166 80 q-14 -9 -28 -2" fill="none" stroke-width="3.5"/>
+          <path d="M113 127 h14 l-7 8 Z" fill="#F7A6B5" stroke-width="3"/>
+          <g class="smile"><path d="M120 136 q-10 12 -22 2 M120 136 q10 12 22 2" fill="none" stroke-width="3.5"/><path d="M127 141 l4 9 l4 -8" fill="#fff" stroke-width="2.5"/></g>
+          <ellipse class="chat" cx="120" cy="147" rx="9" ry="9" fill="#8E3B55" stroke-width="3"/>
+          <path d="M54 118 q-18 -7 -32 -4 M54 128 q-16 2 -30 9 M186 118 q18 -7 32 -4 M186 128 q16 2 30 9" fill="none" stroke-width="2.5"/>
+          <g class="shades"><rect x="69" y="92" width="43" height="32" rx="12" fill="#2E1B3D"/><rect x="128" y="92" width="43" height="32" rx="12" fill="#2E1B3D"/><path d="M112 104 h16"/><path d="M77 101 l10 0 M136 101 l10 0" stroke="#fff" stroke-width="3"/></g>
+          <g class="hat"><path d="M96 44 L120 -12 L144 44 Z" fill="var(--sun)"/><path d="M105 24 l29 7 M112 8 l15 4" fill="none" stroke-width="3"/><circle cx="120" cy="-15" r="9" fill="var(--rose)"/></g>
         </g>
       </svg>
     </section>
@@ -202,6 +230,10 @@ h1{font-size:clamp(1.6rem,4vw,2.3rem)} h2{font-size:1.2rem;color:var(--muted);fo
       <label class="field">Azure Speech key<input id="setKey" type="password" autocomplete="off" spellcheck="false"></label>
       <label class="field">Azure region<input id="setRegion" type="text" autocomplete="off" spellcheck="false" placeholder="eastus"></label>
     </div>
+    <label class="field">Boolen's voice
+      <select id="setVoice"><option value="en-US-AnaNeural">Ana (a child's voice)</option><option value="en-US-JennyNeural">Jenny (warm)</option><option value="en-US-AriaNeural">Aria (bright)</option></select>
+      <small>Used with the Azure key. Without a key, Boolen uses the device's own voice.</small>
+    </label>
     <label class="field">How picky Boolen is: <span id="pickyVal"></span>
       <input id="setPicky" type="range" min="30" max="85" step="5">
       <small>Azure only. The lowest pronunciation score (out of 100) that counts as reading the word.</small>
@@ -220,7 +252,7 @@ const store = {
   get(k, d){ try { const v = localStorage.getItem("boolen." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v){ try { localStorage.setItem("boolen." + k, JSON.stringify(v)); } catch {} }
 };
-const settings = Object.assign({ name: "Rellen", listener: "auto", azureKey: "", azureRegion: "eastus", picky: 50, level: 1, sound: true }, store.get("settings", {}));
+const settings = Object.assign({ name: "Rellen", listener: "auto", azureKey: "", azureRegion: "eastus", picky: 50, level: 1, sound: true, voice: "en-US-AnaNeural" }, store.get("settings", {}));
 const save = () => store.set("settings", settings);
 
 /* ---------- Claude page helpers (only inside Claude; absent when hosted elsewhere) ---------- */
@@ -269,7 +301,7 @@ const Azure = {
         const bad = this.tainted || now() < deafUntil; this.tainted = false;
         if (bad || !this.running){ heardLive(""); return; }
         let words = []; try { const j = JSON.parse(e.result.properties.getProperty(S.PropertyId.SpeechServiceResponse_JsonResult));
-          words = ((j.NBest && j.NBest[0] && j.NBest[0].Words) || []).map(w => ({ word: w.Word, score: w.PronunciationAssessment ? w.PronunciationAssessment.AccuracyScore : null, error: (w.PronunciationAssessment && w.PronunciationAssessment.ErrorType) || "None" })); } catch {}
+          words = ((j.NBest && j.NBest[0] && j.NBest[0].Words) || []).map(w => { const pa = w.PronunciationAssessment || w; return { word: w.Word, score: pa.AccuracyScore == null ? null : pa.AccuracyScore, error: pa.ErrorType || "None" }; }); } catch {}
         heardScored(words);
       };
       this.scored.canceled = (s, e) => { if (e && e.errorDetails) this.fail(); };
@@ -282,7 +314,7 @@ const Azure = {
     if (!this.running || mode !== "read") return done();
     const S = window.SpeechSDK, ref = story.pages[page];
     const go = () => { if (!this.running) return done();
-      S.PronunciationAssessmentConfig.fromJSON(JSON.stringify({ referenceText: ref, gradingSystem: "HundredMark", granularity: "Word", enableMiscue: true })).applyTo(this.scored);
+      S.PronunciationAssessmentConfig.fromJSON(JSON.stringify({ referenceText: ref, gradingSystem: "HundredMark", granularity: "Word", dimension: "Comprehensive", enableMiscue: true })).applyTo(this.scored);
       this.scored.startContinuousRecognitionAsync(() => { this.live = true; done(); }, () => { this.fail(); done(); }); };
     if (this.live){ this.live = false; this.scored.stopContinuousRecognitionAsync(go, go); } else go();
   })); },
@@ -326,22 +358,55 @@ function listener(){
 
 /* ---------- Boolen's voice ---------- */
 let deafUntil = 0, listening = false, mode = "idle";
+const VOICES = ["en-US-AnaNeural", "en-US-JennyNeural", "en-US-AriaNeural"];
+const xml = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const ssml = (text, rate) => '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-US"><voice name="' +
+  (VOICES.includes(settings.voice) ? settings.voice : VOICES[0]) + '"><prosody rate="' + rate + '">' + xml(text) + "</prosody></voice></speak>";
+/* Azure neural voice, used when a key is saved. Audio comes back as data so the page can play all of it, or only the first part of a word. */
+const Voice = {
+  ctx: null, src: null, cache: new Map(),
+  ok(){ return !inClaude && !!settings.azureKey.trim(); },
+  async synth(markup){
+    const k = settings.azureRegion + markup; if (this.cache.has(k)) return this.cache.get(k);
+    if (!window.SpeechSDK) await loadScript(AZURE_SDK);
+    const S = window.SpeechSDK, sc = S.SpeechConfig.fromSubscription(settings.azureKey.trim(), settings.azureRegion.trim());
+    sc.speechSynthesisOutputFormat = S.SpeechSynthesisOutputFormat.Riff24Khz16BitMonoPcm;
+    const syn = new S.SpeechSynthesizer(sc, null), marks = [];
+    syn.visemeReceived = (s, e) => marks.push({ t: e.audioOffset / 1e7, id: e.visemeId });   /* mouth shapes, with their times: these mark where each sound starts */
+    const data = await new Promise((ok, no) => syn.speakSsmlAsync(markup, r => { syn.close(); r && r.audioData && r.audioData.byteLength ? ok(r.audioData) : no(new Error("tts")); }, e => { syn.close(); no(e); }));
+    this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
+    const out = { buf: await this.ctx.decodeAudioData(data.slice(0)), marks }; this.cache.set(k, out); return out;
+  },
+  /* Where the first part of the word ends: after its opening sounds and first vowel. Mouth shapes 1 to 11 are vowels. */
+  firstPart(v){ const m = v.marks.filter(x => x.id !== 0), i = m.findIndex(x => x.id >= 1 && x.id <= 11);
+    if (i >= 0 && m[i + 1]) return Math.min(v.buf.duration, m[i + 1].t + 0.04);
+    /* No mouth-shape timings: fall back to a little under half of the spoken part of the recording. */
+    const d = v.buf.getChannelData(0); let a = 0, b = d.length - 1; while (a < b && Math.abs(d[a]) < 0.02) a++; while (b > a && Math.abs(d[b]) < 0.02) b--;
+    return (a + (b - a) * 0.45) / v.buf.sampleRate; },
+  play(buf, until){ return new Promise(done => { const c = this.ctx; c.resume(); this.stop(); const s = this.src = c.createBufferSource(), g = c.createGain(); s.buffer = buf; s.connect(g); g.connect(c.destination);
+    const end = until ? Math.min(until, buf.duration) : buf.duration;
+    if (until){ g.gain.setValueAtTime(1, c.currentTime + Math.max(0, end - 0.07)); g.gain.linearRampToValueAtTime(0, c.currentTime + end); }
+    s.onended = done; s.start(0, 0, end); }); },
+  stop(){ try { this.src && this.src.stop(); } catch {} this.src = null; }
+};
+async function speakOut(text, opt){
+  if (cap.tts) return cap.tts.speak(text, { voice: "airy", rate: opt.slow ? 0.8 : 1, language: "en" });
+  if (Voice.ok()){ try { const v = await Voice.synth(ssml(text, opt.rate || (opt.slow ? "-30%" : "0%"))); return await Voice.play(v.buf, opt.firstPart ? Voice.firstPart(v) : 0); } catch {} }
+  if (!inClaude && window.speechSynthesis) return new Promise(done => { const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = opt.slow ? 0.6 : 0.95; u.pitch = 1.5;
+    u.onend = u.onerror = done; speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(done, 9000); });
+}
 async function say(text, opt = {}){
-  $("bubble").textContent = text;
+  if (!opt.quiet) $("bubble").textContent = text;
   if (!settings.sound) return;
   const L = listener();
   if (listening && L.needsTap){ if (!opt.must) return; await L.stop(); nudge($("micBtn")); status("Tap the microphone, then read to Boolen."); }
-  deafUntil = Infinity;
-  try {
-    if (cap.tts) await cap.tts.speak(text, { voice: "airy", rate: opt.slow ? 0.8 : 1, language: "en" });
-    else if (!inClaude && window.speechSynthesis) await new Promise(done => { const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = opt.slow ? 0.6 : 0.95; u.pitch = 1.5;
-      u.onend = u.onerror = done; speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(done, 9000); });
-  } catch {} finally { deafUntil = now() + 500; }
+  deafUntil = Infinity; $("boolen").classList.add("talk");
+  try { await speakOut(text, opt); } catch {} finally { $("boolen").classList.remove("talk"); deafUntil = now() + 500; }
 }
-function hush(){ try { cap.tts && cap.tts.stop().catch(() => {}); } catch {} try { window.speechSynthesis && speechSynthesis.cancel(); } catch {} }
+function hush(){ try { cap.tts && cap.tts.stop().catch(() => {}); } catch {} try { window.speechSynthesis && speechSynthesis.cancel(); } catch {} Voice.stop(); }
 
 /* ---------- Game state ---------- */
-let story = null, page = 0, wi = 0, wordsRead = 0, totalWords = 0, misses = 0, stuckTimer = 0, tricky = new Set(), phrase = { id: null, used: 0, hit: false };
+let story = null, page = 0, wi = 0, wordsRead = 0, totalWords = 0, misses = 0, helps = 0, stuckTimer = 0, tricky = new Set(), phrase = { id: null, used: 0, hit: false };
 const PRAISE = ["Yes! You read it!", "Boo-tiful reading!", "Paw-some!", "You are a reading star!", "Wow, NAME!", "Purr-fect!"];
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const cur = () => (mode === "read" && story ? pageWords()[wi] : null);
@@ -377,13 +442,16 @@ function heardLive(text){
   ahead = n; paint();
 }
 function paint(){ for (const s of $("words").children){ const i = +s.dataset.i; s.classList.toggle("now", i === wi + ahead); s.classList.toggle("heard", i >= wi && i < wi + ahead); } }
-/* Scored words: a word counts when it is the next word on the page and its score is high enough. */
+/* Scored words. Azure answers with every word of the page in order: words she did not say come back as "Omission",
+   extra words as "Insertion", and each spoken word carries a score out of 100. A word counts when it is the next
+   word on the page and its score is high enough. */
 function heardScored(words){
-  ahead = 0; if (mode !== "read") return; let hit = false, low = false;
-  const spoken = words.filter(w => w.error !== "Omission");
-  for (const w of spoken){ const c = cur(); if (!c) break; if (!same(w.word, c)) continue;
-    if (w.score == null || w.score >= settings.picky){ advance(); hit = true; } else { low = true; break; } }
-  if (cur()){ markNow(); if (low || (!hit && spoken.length)) miss(); }
+  ahead = 0; if (mode !== "read") return; let hit = false, tried = false;
+  const silent = w => w.error === "Omission" || w.score === 0, good = w => w.score == null || w.score >= settings.picky;
+  const ref = words.filter(w => w.error !== "Insertion"), n = $("words").children.length, spoke = words.some(w => !silent(w));
+  if (ref.length === n){ for (let i = wi; i < n && mode === "read"; i++){ const w = ref[i]; if (silent(w)) break; if (good(w)){ advance(); hit = true; } else { tried = true; break; } } }
+  else for (const w of words){ const c = cur(); if (!c) break; if (silent(w) || !same(w.word, c)) continue; if (good(w)){ advance(); hit = true; } else { tried = true; break; } }
+  if (cur()){ markNow(); if (tried || (!hit && spoke)) miss(); }
 }
 
 function renderPage(){
@@ -401,7 +469,7 @@ function markNow(){
 }
 function advance(counted = true){
   const spans = $("words").children; if (wi >= spans.length) return;
-  spans[wi].classList.add("done"); spans[wi].classList.remove("now"); wi++; misses = 0;
+  spans[wi].classList.add("done"); spans[wi].classList.remove("now"); wi++; misses = 0; helps = 0;
   if (counted){ wordsRead++; meter(); }
   if (wi >= spans.length) pageDone(); else markNow();
 }
@@ -472,8 +540,14 @@ $("sayTopic").onclick = () => { const L = listener(); if (L.id === "tap"){ $("ho
   if (listening){ L.stop(); mode = "idle"; return; } hush(); mode = "topic"; $("bubble").textContent = "Tell me! What should our story be about?"; startListening(); };
 $("makeBtn").onclick = () => begin();
 $("topic").onkeydown = e => { if (e.key === "Enter") begin(); };
-$("helpBtn").onclick = async () => { const c = cur(); if (!c) return; const w = c.replace(/[^A-Za-z'-]/g, ""); tricky.add(w.toLowerCase());
-  await say("This word is... " + w + ". Now you say it!", { must: true, slow: true }); $("bubble").textContent = w.split("").join(" · ") + "  →  " + w; markNow(); };
+/* Help comes in two steps. First tap: a hint, the first part of the word said slowly and clearly. Second tap: the whole word. */
+function showParts(first, rest){ const b = $("bubble"); b.textContent = ""; const a = document.createElement("span"); a.className = "part"; a.textContent = first; b.appendChild(a);
+  if (rest){ const r = document.createElement("span"); r.className = "rest"; r.textContent = rest; b.appendChild(r); } }
+$("helpBtn").onclick = async () => { const c = cur(); if (!c) return; const w = c.replace(/[^A-Za-z'-]/g, ""); tricky.add(w.toLowerCase()); helps++;
+  const first = (w.match(/^[^aeiouy]*[aeiouy]+/i) || [w])[0], rest = w.slice(first.length);
+  if (helps === 1 && rest && Voice.ok() && !cap.tts){ await say("It starts like this.", { must: true }); showParts(first, rest); await say(w, { must: true, quiet: true, rate: "-55%", firstPart: true }); }
+  else { await say("This word is... " + w + ". Now you say it!", { must: true, slow: true }); showParts(w, ""); }
+  markNow(); };
 $("skipBtn").onclick = () => { const c = cur(); if (!c) return; tricky.add(norm(c)); advance(false); };
 $("words").onclick = e => { const s = e.target.closest(".w"); if (s && listener().id === "tap" && s.classList.contains("now")) advance(); };
 $("nextBtn").onclick = () => { hush(); if (page >= story.pages.length - 1) return finish(); page++; renderPage(); $("bubble").textContent = "Keep going!"; };
@@ -491,12 +565,12 @@ function refreshListenerUI(){
   if (mode === "read"){ $("micBtn").hidden = L.id === "tap"; $("words").classList.toggle("tappable", L.id === "tap"); if (!listening) status(idleHint()); }
 }
 function openSheet(open){ if (open && listening) listener().stop(); $("sheet").hidden = !open; if (open){ $("setName").value = settings.name; $("setLevel").value = settings.level; $("setListener").value = settings.listener;
-    $("setKey").value = settings.azureKey; $("setRegion").value = settings.azureRegion; $("setPicky").value = settings.picky; $("pickyVal").textContent = settings.picky; refreshListenerUI(); $("setName").focus(); } else $("gearBtn").focus(); }
+    $("setKey").value = settings.azureKey; $("setRegion").value = settings.azureRegion; $("setPicky").value = settings.picky; $("setVoice").value = settings.voice; $("pickyVal").textContent = settings.picky; refreshListenerUI(); $("setName").focus(); } else $("gearBtn").focus(); }
 $("gearBtn").onclick = () => openSheet(true); $("closeSheet").onclick = () => openSheet(false);
 $("sheet").onclick = e => { if (e.target === $("sheet")) openSheet(false); };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheet").hidden){ e.preventDefault(); openSheet(false); } });
 const bind = (id, key, conv = v => v) => { $(id).oninput = $(id).onchange = () => { settings[key] = conv($(id).value); save(); $("pickyVal").textContent = settings.picky; refreshListenerUI(); }; };
-bind("setName", "name", v => v.trim()); bind("setLevel", "level", Number); bind("setListener", "listener"); bind("setKey", "azureKey", v => v.trim()); bind("setRegion", "azureRegion", v => v.trim()); bind("setPicky", "picky", Number);
+bind("setName", "name", v => v.trim()); bind("setLevel", "level", Number); bind("setListener", "listener"); bind("setKey", "azureKey", v => v.trim()); bind("setRegion", "azureRegion", v => v.trim()); bind("setPicky", "picky", Number); bind("setVoice", "voice");
 
 soundUI(); refreshListenerUI();
 if (settings.name) $("bubble").textContent = "Hi " + settings.name + "! I am Boolen. What should our story be about?";
