@@ -286,6 +286,16 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     inherit: 'Inheritance (set rule): when a creature dies, its +1/+1 counters and trait counters move to another creature its owner controls.',
     trait: 'Trait counters: a creature with a flying counter has flying, a reach counter gives reach, and so on. The ability is permanent while the counter stays on that creature. When the creature dies, its counters pass to another of its owner\'s creatures.',
     evolve: 'Evolve: when a creature with greater power enters under your control, this gets a +1/+1 counter.',
+    tongue: 'Tongues: the tower\'s five peoples are Masons, Scribes, Unspoken, Stokers and Climbers. Many cards count, find or reward creatures and spells of one Tongue.',
+    polyglot: 'Polyglot: speaks every Tongue. It counts as a Mason, a Scribe, an Unspoken, a Stoker and a Climber.',
+    build: 'Build: add a storey to your tower. "Height N" bonuses are on while your tower has N or more storeys. Your height is shown beside your life.',
+    confound: 'Confound: until end of turn the creature loses its keywords, abilities and Tongue.',
+    speak: 'Speak: the spell costs {2} more unless you reveal another card of that Tongue from your hand.',
+    hands: 'Many hands: costs {1} less for each creature of that Tongue you control.',
+    feed: 'Sacrifice costs: you choose which of your creatures to give up. Tokens are the cheapest fuel.',
+    page: 'Second page: triggers when you draw your second card in a turn, on either player\'s turn.',
+    heights: 'Giants: this bonus happens only if you control a creature with power 4 or greater.',
+    harbinger: 'Harbingers find a card of their Tongue in your deck.',
     quick: 'Quickening (set rule): the first instant or sorcery you cast each turn costs {1} less.',
     craft: 'Spellcraft: triggers whenever you cast an instant or sorcery.',
     numbers: 'Strength in numbers (set rule): a creature gets +1/+1 while you control three or more creatures of its tribe.',
@@ -1691,6 +1701,223 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     C5('c', 3.1, ['Kennel Runt', 'Tank Fry', 'Gutter Grub', 'Ash Cub', 'Root Pup'], '*', [[1, 1], [1, 1], [1, 1], [1, 1], [1, 1]], 'beast', i => ({ ecp: 1, evolve: true }));
   }
 
+  // ================= BABEL: The Unfinished Tower (flagship set; see BABEL.md) =================
+  _set = 'babel';
+  { const M = 'Mason', S = 'Scribe', U = 'Unspoken', K = 'Stoker', C = 'Climber';
+    const AX = (cost, tap, o, ...fx) => Object.assign({ cost, tap, fx }, o), bd = n => ({ k: 'build', n }), cf = () => ({ k: 'confound', tg: 'creature' }), tu = (t, hand) => ({ k: 'tutor', tribe: t, hand: !!hand }), ed = () => ({ k: 'edict' }), re = o => Object.assign({ k: 'reanimate' }, o), lo = n => ({ k: 'loot', n }), bite = () => ({ k: 'bite', tg: 'oppCreature' }), Hh = (n, f) => Object.assign({ ifHeight: n }, f), Bg = f => Object.assign({ ifBig: true }, f), pm = (p, t, kw) => ({ k: 'pump', tg: 'mine', p, t, kw }), grow = n => ({ k: 'grow', n });
+    const LAB = tok('Labourer', 1, 1, 'sprout', [], M), CIN = tok('Cinderling', 1, 1, 'flame', [], K), PAGE = tok('Page', 1, 1, 'bird', ['flying'], S), SAP = tok('Sapling', 1, 1, 'sprout');
+    const c = (name, cost, p, t, rar, r, art, tribe, x, fl) => cr(name, cost, p, t, rar, r, art, Object.assign(tribe ? { tribe } : {}, x, fl ? { flavor: fl } : {}));
+    const z = (name, cost, type, rar, r, art, fx, x, fl) => sp(name, cost, type, rar, r, art, fx, Object.assign({}, x, fl ? { flavor: fl } : {}));
+    // ---- white
+    c('Hod Carrier', 'W', 1, 2, 'c', 3.2, 'sprout', M, { etb: [bd(1)] }, 'He has carried the same hundred bricks up the same stair for nine years.');
+    c('Water Bearer', 'W', 2, 1, 'c', 3.2, 'sprout', M, { etb: [gn(2)] }, '"Thirst is the one word everybody still shares."');
+    c('Plumb-Line Mason', '1W', 2, 2, 'c', 3.2, 'soldier', M, { otherEnters: { tribe: M, fx: [ps(1, 1)] } }, 'True is true in every Tongue.');
+    c('Shift Foreman', '2W', 2, 2, 'c', 3.4, 'banner', M, { etb: [tk(1, LAB)] }, 'He points. That is the whole language.');
+    c('Keystone Setter', '2W', 1, 4, 'c', 3.2, 'soldier', M, { act: AX('1', true, {}, bd(1)) });
+    c('Terrace Gardener', '1W', 1, 3, 'c', 3, 'sprout', M, { dies: [gn(3)] }, 'She planted beans where the plans said "altar".');
+    c('Stairwell Sentry', '3W', 3, 4, 'c', 3.2, 'shield', M, { kw: ['vigilance'], high: { n: 3, p: 1, t: 1 } });
+    c('Lamp-Hall Copyist', '1W', 1, 2, 'c', 3.1, 'scroll', S, { kw: ['flying'] }, 'Copies what she cannot read, perfectly.');
+    c('Tablet Courier', '2W', 2, 2, 'c', 3.3, 'scroll', S, { kw: ['flying'], draw2: [gn(2)] });
+    c('Lift-Crew Veteran', '2W', 3, 3, 'c', 3.4, 'soldier', null, { atk: [gn(1)] }, 'Nineteen floors up and he still checks the rope.');
+    c('Rope Team', '3W', 3, 3, 'c', 3.2, 'soldier', null, { atk: [pm(1, 1)] });
+    c('Stone Dove', '2W', 2, 2, 'c', 3.1, 'bird', null, { kw: ['flying'] }, 'They nest in the gaps the builders left for a god.');
+    c('Pillar Saint', '4W', 4, 6, 'c', 3.1, 'mage', null, { kw: ['vigilance'], high: { n: 4, p: 1, t: 0, kw: ['flying'] } }, 'He climbed a column to be nearer heaven. They built past him.');
+    c('Arbiter of Dialects', '3W', 2, 4, 'c', 3.3, 'gavel', S, { etb: [cf()] }, '"Overruled," she says, in whatever you speak.');
+    c('Hall Polyglot', '1W', 2, 2, 'c', 3.1, 'scroll', null, { mimic: true }, 'Fluent in five Tongues and trusted in none.');
+    z('Call the Morning Shift', '2W', 'sorcery', 'c', 3.4, 'banner', [tk(2, LAB), Hh(3, tk(1, LAB))], { tribe: M }, 'The bell means "work" on every floor.');
+    z('Marginal Gloss', 'W', 'instant', 'c', 3, 'scroll', [pu(1, 3), Hh(3, dr(1))], { tribe: S });
+    z('Strike the Scaffold', '1W', 'instant', 'c', 3.5, 'shield', [xx('tapped')], {}, 'The tower forgives nothing that leans.');
+    z('Sealed by Decree', '2W', 'sorcery', 'c', 3.4, 'gavel', [ar()]);
+    z('Many Hands', '1W', 'instant', 'c', 3.2, 'banner', [{ k: 'gain', per: M }, dr(1)], { tribe: M });
+    z('Lay the Course', '1W', 'sorcery', 'c', 3.1, 'shield', [bd(1), tk(1, LAB)], {}, 'One row of stone is one day nearer to whatever is up there.');
+    au('Lost for Words', '1W', 'c', 3.5, 'gavel', { pacify: true });
+    c('Journeyman of the Square', '1W', 3, 3, 'u', 3.8, 'soldier', M, { speak: M }, 'He will not lift a stone until someone vouches for it.');
+    c('Roll-Call Captain', '3W', 3, 3, 'u', 3.9, 'banner', M, { castTribe: { tribe: M, fx: [tk(1, LAB)] } });
+    c('Tally-Keeper', '2W', 0, 0, 'u', 3.7, 'scroll', M, { countPT: M }, 'She counts heads. The tower counts her.');
+    c('Wake-Keeper', '2W', 2, 3, 'u', 3.6, 'mage', null, { otherDies: { fx: [gn(1)] }, act: AX('1', false, { sac: 'token' }, dr(1)) });
+    c('Lift Marshal', '2W', 2, 2, 'u', 3.7, 'soldier', null, { kw: ['first strike'], atk: [tk(1, LAB)] });
+    z('Cornerstone Rite', '2W', 'sorcery', 'u', 3.6, 'shield', [bd(2), Hh(4, dr(2))]);
+    z('Count the Fallen', '1W', 'instant', 'u', 3.4, 'scroll', [{ k: 'gain', perGy: true }, dr(1)], {}, 'The ledger of the dead is the only complete record on any floor.');
+    c('Oren, Who Laid the First Stone', '2WW', 3, 4, 'r', 4.7, 'crown', M, { legend: true, lord: { tribe: M, p: 1, t: 1 }, act: AX('', true, {}, bd(1)) }, 'He remembers the order to build. He does not remember who gave it.');
+    z('Chorus of One Voice', '2WW', 'sorcery', 'r', 4.5, 'banner', [{ k: 'token', per: M, n: 0, tok: LAB }], { tribe: M }, 'For one breath, a whole shift understood itself.');
+    c('The Lintel Angel', '3WW', 4, 5, 'r', 4.6, 'angel', null, { kw: ['flying', 'vigilance'], high: { n: 5, p: 2, t: 2, kw: ['lifelink'] } }, 'Carved to guard a door that has not been built yet.');
+    z('The Word Withheld', '1WW', 'instant', 'r', 4.4, 'gavel', [xx(), bd(1)], {}, 'Some names were taken back in the Sundering. Things without names do not last.');
+    // ---- blue
+    c('Ink Grinder', 'U', 0, 2, 'c', 2.9, 'scroll', S, { act: AX('2', true, {}, lo(1)) });
+    c('Marginalia Sprite', '1U', 1, 1, 'c', 3.1, 'bird', S, { kw: ['flying'], etb: [sf(1)] }, 'It lives in the white space and corrects your spelling.');
+    c('Scriptorium Novice', '1U', 1, 3, 'c', 3.1, 'scroll', S, { draw2: [ps(2, 0)] });
+    c('Keeper of the Common Script', '2U', 2, 2, 'c', 3.4, 'mage', S, { etb: [lo(1)] }, 'Twenty-two letters survived. She guards all of them.');
+    c('Ledger Heron', '3U', 2, 3, 'c', 3.3, 'bird', S, { kw: ['flying'], draw2: [grow(1)] });
+    c('Whisper Without a Mouth', '1U', 2, 1, 'c', 3.1, 'wisp', U, { dies: [ml(2)] }, 'A word nobody is left to say.');
+    c('Drowned Syllable', '2U', 2, 3, 'c', 3.2, 'wisp', U, { etb: [ml(3)] });
+    c('Gap-Dweller', '4U', 3, 4, 'c', 3.2, 'serpent', null, { kw: ['hexproof'] }, 'It lives between two languages, where nothing can be said about it.');
+    c('Babble-Fish', '2U', 2, 2, 'c', 3.2, 'serpent', null, { mimic: true }, 'It repeats everything, to everyone.');
+    c('Apprentice Glossator', '2U', 2, 2, 'c', 3.3, 'mage', null, { craft: [sf(1)] });
+    c('Scaffold Gull', '1U', 1, 1, 'c', 3, 'bird', null, { kw: ['flying'], atk: [sf(1)] });
+    c('Archive Diver', '3U', 2, 4, 'c', 3.2, 'mage', S, { etb: [tu(S)] }, 'The stacks flooded years ago. The good books sank.');
+    z('Lose the Thread', '2U', 'instant', 'c', 3.4, 'wave', [cs()], {}, '"As I was saying..." He never was.');
+    z('Mistranslate', 'U', 'instant', 'c', 3.2, 'eye', [cf(), dr(1)], {}, 'He asked for mortar and was brought a goat.');
+    z('Return to Sender', '1U', 'instant', 'c', 3.2, 'wave', [bo()]);
+    z('Read Ahead', '2U', 'sorcery', 'c', 3.3, 'scroll', [dr(2)], { tribe: S });
+    z('Recite from Memory', '1U', 'instant', 'c', 3.1, 'scroll', [lo(2)], { echo: '3U' });
+    z('Erase the Line', '2U', 'sorcery', 'c', 3.1, 'wave', [{ k: 'tap', tg: 'oppCreature' }, dr(1)]);
+    z('Flooded Stacks', '1U', 'sorcery', 'c', 3, 'wave', [ml(4), dr(1)], { tribe: U }, 'What the water took, the Unspoken kept.');
+    c('Tongue-Tied Sentinel', '2U', 1, 5, 'u', 3.6, 'shield', null, { kw: ['defender'], act: AX('3', true, {}, cf()) });
+    c('Harbinger of the Last Page', '2U', 1, 2, 'u', 3.6, 'bird', S, { kw: ['flying'], etb: [tu(S)] });
+    c('Lector of the Second Reading', '2U', 1, 4, 'u', 3.8, 'mage', S, { draw2: [dr(1)] }, 'Everything is clearer the second time. He insists on it.');
+    c('Custodian of Lost Vowels', '2U', 2, 3, 'u', 3.6, 'wisp', U, { etb: [ml(3)], dies: [rg()] });
+    c('Silence Between Floors', '3U', 3, 3, 'u', 3.7, 'wisp', U, { kw: ['flying'], etb: [cf()] }, 'On the landing between two peoples, nobody says anything at all.');
+    z('The Second Draft', '2U', 'instant', 'u', 3.7, 'scroll', [dr(2), Hh(3, sf(2))], { tribe: S });
+    z('Unwrite', '1UU', 'instant', 'u', 3.8, 'wave', [cs(), bd(1)]);
+    z('Speak in Tongues', '1U', 'sorcery', 'u', 3.6, 'eye', [dr(1), tk(1, PAGE)], { echo: '2U' });
+    c('Ysmet, Keeper of the Common Script', '1UU', 2, 4, 'r', 4.7, 'crown', S, { legend: true, draw2: [dr(1)], act: AX('U', true, {}, lo(1)) }, '"There was one alphabet once. I have most of it."');
+    c('Archivist of Unfinished Sentences', '2U', 1, 4, 'r', 4.6, 'mage', S, { castTribe: { tribe: S, fx: [tk(1, PAGE)] } });
+    z('Total Recall', '2UU', 'sorcery', 'r', 4.5, 'scroll', [{ k: 'draw', perHeight: true }], {}, 'Every storey is a shelf.');
+    c('Echo of the First Word', '2UU', 3, 3, 'r', 4.6, 'wisp', U, { kw: ['flying'], etb: [re({ max: 3 })] }, 'It is still being spoken. It has not reached the end yet.');
+    // ---- black
+    c('Coal Urchin', 'B', 1, 1, 'c', 3, 'goblin', K, { dies: [pg(1)] }, 'Small enough for the flues. Nobody asks how old.');
+    c('Furnace Feeder', '1B', 2, 1, 'c', 3.3, 'flame', K, { act: AX('', false, { sac: 'any', sorc: true }, grow(1)) });
+    c('Ash Sweeper', '2B', 2, 2, 'c', 3.3, 'goblin', K, { dies: [tk(1, CIN)] });
+    c('Clinker Hound', '2B', 3, 2, 'c', 3.2, 'beast', K, { otherDies: { fx: [ps(1, 0)] } });
+    c('Wall-Buried Builder', '1B', 2, 2, 'c', 3.1, 'skull', U, { etb: [ml(2)] }, 'The first shift is still on site.');
+    c('Paid Mourner', '1B', 1, 3, 'c', 3.1, 'mage', null, { kw: ['lifelink'] }, 'Weeps fluently in all five Tongues.');
+    c('Foundation Lurker', '3B', 3, 3, 'c', 3.2, 'skull', U, { kw: ['menace'] });
+    c('The Thing in the Mortar', '4B', 4, 4, 'c', 3.3, 'wisp', U, { etb: [rg()] });
+    c('Soot-Lung Stoker', '3B', 3, 3, 'c', 3.3, 'flame', K, { act: AX('1', false, { sac: 'any' }, dn(1)) });
+    c('Gutter Polyglot', '1B', 2, 1, 'c', 3.1, 'eye', null, { mimic: true }, 'Knows the word for "bribe" on every floor.');
+    c('Lift-Shaft Bat', '2B', 2, 1, 'c', 3.1, 'bat', null, { kw: ['flying'], atk: [pg(1)] });
+    c('Tallow Chandler', '1B', 1, 2, 'c', 3.1, 'flame', K, { dies: [tk(1, CIN)] });
+    c('Grave-Mould Shambler', '4B', 5, 4, 'c', 3.1, 'skull', U, {}, 'It grew in the dark, in the shape of whoever was nearest.');
+    z('Feed the Furnace', 'B', 'instant', 'c', 3.3, 'flame', [dr(2)], { sac: 'any', tribe: K }, '"The lifts do not rise on prayer."');
+    z('Silence the Witness', '1B', 'instant', 'c', 3.4, 'dagger', [xx('small')]);
+    z('Struck from the Rolls', '3B', 'sorcery', 'c', 3.5, 'skull', [xx()], {}, 'No name, no wage, no grave.');
+    z('Buried in the Wall', '2B', 'sorcery', 'c', 3.3, 'skull', [ed(), ml(2)]);
+    z('Dredge the Foundations', '1B', 'sorcery', 'c', 3.2, 'skull', [ml(3), rg()], { tribe: U });
+    z('A Debt of Breath', '1B', 'sorcery', 'c', 3.1, 'dagger', [dc(), pg(1)]);
+    z('Last Words', 'B', 'instant', 'c', 3, 'dagger', [wi(1), Hh(3, pg(2))]);
+    c('Harbinger of Cinders', '2B', 2, 2, 'u', 3.6, 'flame', K, { etb: [tu(K)], dies: [tk(1, CIN)] });
+    c('Mourner Without a Name', '2B', 2, 3, 'u', 3.7, 'mage', null, { otherDies: { fx: [pg(1)] } }, 'She grieves for everyone, to be safe.');
+    c('Ossuary Clerk', '1B', 1, 3, 'u', 3.6, 'skull', U, { act: AX('1B', true, {}, ml(2)), act2: AX('4B', true, {}, re({ max: 3 })) });
+    c('Cinder Tithe-Collector', '3B', 3, 3, 'u', 3.7, 'flame', K, { otherDies: { token: true, fx: [dr(1)] } });
+    c('Wall-Whisperer', '2B', 2, 2, 'u', 3.7, 'wisp', U, { kw: ['deathtouch'], etb: [ml(2)] });
+    z('The Furnace Must Eat', '1B', 'instant', 'u', 3.8, 'flame', [xx()], { sac: 'any', tribe: K });
+    z('What the Walls Remember', '3B', 'sorcery', 'u', 3.8, 'skull', [re({})], {}, 'Everything that was ever dropped down the shaft is still down there, listening.');
+    z('Collective Amnesia', '2B', 'sorcery', 'u', 3.5, 'eye', [dc(), dc(), ml(2)]);
+    c('Varr, Stokemaster of the Ninth Furnace', '2BB', 4, 3, 'r', 4.7, 'crown', K, { legend: true, kw: ['menace'], act: AX('1', false, { sac: 'any' }, dn(1)), otherDies: { tribe: K, fx: [grow(1)] } }, '"The lifts run on coal. Coal is a word for whatever burns."');
+    z('Mass Grave of Meanings', '2BB', 'sorcery', 'r', 4.5, 'skull', [{ k: 'drain', perGy: true }]);
+    c('The Unspoken Name', '3BB', 5, 5, 'r', 4.6, 'wisp', U, { kw: ['menace'], etb: [ed()], dies: [re({ max: 3 })] }, 'Say it and the floor you stand on forgets you.');
+    c('Coal-Mother', '1BB', 1, 3, 'r', 4.5, 'flame', K, { turn: [tk(1, CIN)], act: AX('1', false, { sac: 'token' }, ps(2, 0)) });
+    // ---- red
+    c('Spark Runner', 'R', 1, 1, 'c', 3, 'flame', K, { kw: ['haste'] }, 'Carries fire between floors faster than the lifts carry news.');
+    c('Bellows Brute', '2R', 3, 2, 'c', 3.2, 'goblin', K, { act: AX('', false, { sac: 'token' }, ps(2, 0)) });
+    c('Slag Tipper', '1R', 2, 1, 'c', 3.2, 'flame', K, { dies: [dm(1, 'any')] });
+    c('Cinder Raker', '2R', 2, 2, 'c', 3.3, 'goblin', K, { etb: [tk(1, CIN)] }, 'Whatever falls out of the furnace and walks, he keeps.');
+    c('Rope-Runner', '1R', 2, 1, 'c', 3.1, 'dagger', C, { kw: ['haste'] });
+    c('Scaffold Leaper', '2R', 3, 2, 'c', 3.3, 'dagger', C, { etb: [Bg(dm(2, 'any'))] });
+    c('Summit-Mad Climber', '3R', 4, 3, 'c', 3.3, 'beast', C, { kw: ['trample'] }, 'He has seen the top. He will not say what is there, only that he is going back.');
+    c('Girder Ape', '4R', 5, 4, 'c', 3.2, 'beast', C, { atk: [ps(1, 0)] });
+    c('Lift-Cable Cutter', '2R', 2, 2, 'c', 3.2, 'dagger', null, { kw: ['first strike'], atk: [pg(1)] });
+    c('Shouting Foreman', '2R', 2, 2, 'c', 3.2, 'banner', null, { atk: [pm(2, 0)] }, 'Volume is a kind of translation.');
+    c('Loud Polyglot', '2R', 3, 1, 'c', 3.1, 'flame', null, { mimic: true, kw: ['haste'] }, 'Speaks every Tongue at once.');
+    c('Raving Glossolalist', '1R', 1, 3, 'c', 3.2, 'mage', null, { kw: ['reach'], craft: [ps(2, 0)] });
+    c('Smoke-Stack Drake', '4R', 4, 3, 'c', 3.3, 'dragon', null, { kw: ['flying'] }, 'The furnaces vent somewhere. Something decided to live there.');
+    c('Counterweight Crew', '3R', 3, 3, 'c', 3.3, 'soldier', null, { kw: ['reach'], atk: [bd(1)] });
+    z('Throw from the Scaffold', 'R', 'instant', 'c', 3.4, 'flame', [dm(2, 'any')], {}, 'It is a long way down, and every floor watches.');
+    z('Furnace Blast', '2R', 'sorcery', 'c', 3.5, 'flame', [dm(4, 'creature')]);
+    z('Push Higher', '1R', 'instant', 'c', 3.1, 'flame', [pu(3, 1, ['trample']), bd(1)]);
+    z('Burn the Blueprints', '1R', 'sorcery', 'c', 3.1, 'flame', [lo(2), bd(1)], {}, 'Nobody could read them anyway.');
+    z('Shout Down', 'R', 'instant', 'c', 3, 'flame', [cf(), dm(1, 'creature')]);
+    z('Feed the Flames', 'R', 'instant', 'c', 3.3, 'flame', [dm(3, 'any')], { sac: 'any', tribe: K });
+    z('Race to the Top', '2R', 'sorcery', 'c', 3.2, 'banner', [tk(2, CIN), Bg(dr(1))]);
+    c('Harbinger of the Summit', '2R', 2, 2, 'u', 3.6, 'dagger', C, { kw: ['haste'], etb: [tu(C)] });
+    c('First to the Ledge', '1R', 3, 2, 'u', 3.8, 'dagger', C, { speak: C, kw: ['haste'] }, 'Climbers do not wait for each other. They wait for proof it can be done.');
+    c('Furnace Tyrant', '3R', 4, 3, 'u', 3.8, 'goblin', K, { act: AX('1R', false, { sac: 'any' }, dm(2, 'any')) });
+    c('Glossolalia Savant', '2R', 2, 3, 'u', 3.7, 'mage', null, { craft: [dm(1, 'any')] }, 'Nobody understands a word. Everybody understands the fire.');
+    c('Peak-Fever Giant', '5R', 5, 5, 'u', 3.7, 'giant', C, { cheapPer: C });
+    c('Lift-Crew Firebrand', '1R', 2, 1, 'u', 3.6, 'flame', null, { kw: ['haste'], atk: [tk(1, CIN)] });
+    z('Scaffold Avalanche', '3R', 'sorcery', 'u', 3.7, 'flame', [{ k: 'sweep', n: 2 }], {}, 'One pin. One pin, and forty floors of planking came down like rain.');
+    z('Tongues of Flame', '1R', 'instant', 'u', 3.7, 'flame', [dm(2, 'any'), Bg(dm(2, 'any'))]);
+    c('Kessa, First Over the Edge', '1RR', 3, 3, 'r', 4.7, 'crown', C, { legend: true, kw: ['haste'], atk: [grow(1)], act: AX('R', false, {}, ps(1, 0)) }, '"I was not trying to reach heaven. I was trying to get off the stairs."');
+    z('Bring Down the Storey', '1RR', 'sorcery', 'r', 4.5, 'flame', [{ k: 'dmg', tg: 'any', perHeight: true }], {}, 'The higher you build, the more there is to drop on someone.');
+    c('The Ninth Furnace', '3RR', 6, 5, 'r', 4.6, 'dragon', K, { kw: ['trample'], otherDies: { fx: [dm(1, 'any')] } }, 'It was a machine once. Then it was fed enough to have opinions.');
+    c('Scaffold-Breaker', '2RR', 4, 4, 'r', 4.5, 'giant', C, { kw: ['trample'], etb: [bite()] });
+    // ---- green
+    c('Vine-Tier', 'G', 1, 1, 'c', 3, 'sprout', M, { high: { n: 2, p: 1, t: 1 } });
+    c('Terrace Planter', '1G', 2, 2, 'c', 3.2, 'sprout', M, { etb: [bd(1)] }, 'Every floor gets a garden. It is the only rule everyone kept.');
+    c('Beam Hauler', '3G', 3, 3, 'c', 3.2, 'soldier', M, { cheapPer: M });
+    c('Root-Bracer', '2G', 2, 4, 'c', 3.3, 'sprout', M, { kw: ['reach'], etb: [gn(2)] });
+    c('Garden-Level Boar', '2G', 3, 3, 'c', 3.2, 'beast', null, {}, 'Someone brought two up as livestock. That was a long time ago.');
+    c('Rung-Climber', '1G', 2, 2, 'c', 3.2, 'dagger', C, { act: AX('3G', false, { sorc: true }, grow(2)) });
+    c('Ledge Bear', '3G', 4, 4, 'c', 3.3, 'beast', C, {}, 'It climbs because the honey is always one floor up.');
+    c('Hanging-Garden Stalker', '2G', 3, 2, 'c', 3.2, 'beast', C, { kw: ['trample'] });
+    c('Trellis Ape', '4G', 5, 5, 'c', 3.3, 'beast', C, { etb: [gn(3)] });
+    c('Canopy Polyglot', '1G', 1, 3, 'c', 3.1, 'sprout', null, { mimic: true }, 'Learned every Tongue from the birds, who learned them from the builders.');
+    c('Lichen Reader', '1G', 1, 2, 'c', 3.2, 'mage', null, { etb: [{ k: 'tutor', tribe: 'land', hand: true }] });
+    c('Compost Turner', '2G', 2, 2, 'c', 3.2, 'sprout', null, { otherDies: { fx: [grow(1)] } }, 'Nothing on the garden levels is wasted. Nothing.');
+    c('Spore-Back Tortoise', '3G', 2, 5, 'c', 3.2, 'beast', null, { kw: ['reach'], dies: [tk(2, SAP)] });
+    c('Garden Spider', '2G', 2, 4, 'c', 3.1, 'spider', null, { kw: ['reach'] }, 'Its web holds up part of the forty-first floor.');
+    z('Grow Over the Stone', '1G', 'instant', 'c', 3.2, 'tree', [pu(3, 3)]);
+    z('Bite Down', '1G', 'sorcery', 'c', 3.5, 'beast', [bite()]);
+    z('Raise the Trellis', '2G', 'sorcery', 'c', 3.3, 'tree', [bd(2), gn(2)]);
+    z('Topsoil', '1G', 'sorcery', 'c', 3.3, 'tree', [ramp(1)], {}, 'Carried up one basket at a time, for longer than anyone has been counting.');
+    z('Reclaim', 'G', 'instant', 'c', 3, 'tree', [rg(), gn(2)]);
+    z('Shoulder to Shoulder', '2G', 'instant', 'c', 3.2, 'banner', [{ k: 'counters', tg: 'mine', n: 1 }, { k: 'gain', per: M }], { tribe: M });
+    z('Swat from the Sky', '1G', 'instant', 'c', 3.1, 'tree', [dm(4, 'flyer')]);
+    c('Harbinger of the Morning Shift', '2G', 2, 2, 'u', 3.6, 'banner', M, { etb: [tu(M)] });
+    c('Terrace-Lord', '2G', 2, 2, 'u', 3.9, 'crown', M, { lord: { tribe: M, p: 1, t: 1 }, act: AX('G', true, {}, tk(1, LAB)) }, 'He does not give orders. He stands where the next stone should go.');
+    c('Summit-Scent Alpha', '3G', 4, 4, 'u', 3.8, 'beast', C, { otherEnters: { tribe: C, fx: [grow(1)] } });
+    c('Stair-Eater', '3G', 6, 5, 'u', 3.7, 'beast', C, { kw: ['trample'], speak: C });
+    c('Rot-Garden Keeper', '1G', 1, 3, 'u', 3.6, 'sprout', null, { otherDies: { fx: [gn(1)] }, act: AX('3', true, {}, rg()) });
+    c('Hundred-Hand Hauler', '4G', 2, 2, 'u', 3.7, 'giant', M, { countPT: M, kw: ['trample'] });
+    z('Overgrow the Works', '3G', 'sorcery', 'u', 3.7, 'tree', [{ k: 'counters', tg: 'mine', n: 2 }, Bg(dr(2))]);
+    z('Feast of the Garden Level', '2G', 'sorcery', 'u', 3.6, 'tree', [{ k: 'gain', perHeight: true }, bd(1), dr(1)]);
+    c('Amaru, Gardener of the Wrong Floor', '1GG', 2, 4, 'r', 4.7, 'crown', M, { legend: true, turn: [bd(1)], high: { n: 4, p: 2, t: 2, kw: ['trample'] } }, '"They built this level upside down. The roots like it."');
+    z('The Long Climb', '2GG', 'sorcery', 'r', 4.5, 'tree', [{ k: 'draw', per: C }, gn(3)]);
+    c('Old Greatroot', '6GG', 7, 7, 'r', 4.6, 'tree', null, { kw: ['trample'], cheapPer: M }, 'The Masons planted it as a joke. It has outgrown three floors and the joke.');
+    c('The Beast Beneath the Garden', '3GG', 5, 5, 'r', 4.6, 'beast', C, { kw: ['trample'], etb: [bite()] });
+    // ---- two Tongues: signposts and legends
+    c('Stair-Guild Overseer', 'GW', 2, 2, 'u', 4.1, 'banner', M, { lord: { tribe: M, p: 1, t: 1 } }, 'Two hundred Masons, one gesture.');
+    z('All Hands to the Wall', '1GW', 'instant', 'u', 4, 'banner', [tk(2, LAB), { k: 'gain', per: M }], { tribe: M });
+    c('Twin-Quill Notary', 'WU', 1, 3, 'u', 4.1, 'scroll', S, { kw: ['flying'], draw2: [tk(1, PAGE)] });
+    c('Reader of Both Margins', '1WU', 2, 3, 'u', 4, 'mage', S, { etb: [lo(2)], castTribe: { tribe: S, fx: [gn(1)] } });
+    c('Mortar-Voice', 'UB', 2, 2, 'u', 4, 'wisp', U, { etb: [ml(3)], dies: [rg()] }, 'Press your ear to any wall below the tenth floor.');
+    c('What Was Never Said', '2UB', 2, 3, 'u', 4.1, 'wisp', U, { kw: ['flying'], etb: [{ k: 'drain', perGy: true }] });
+    c('Shovel-Boss', 'BR', 2, 2, 'u', 4.1, 'goblin', K, { otherDies: { fx: [pg(1)] }, act: AX('1', false, { sac: 'any' }, grow(1)) });
+    z('Stoke the Ninth', 'BR', 'instant', 'u', 4, 'flame', [dm(3, 'any'), tk(1, CIN)], { sac: 'any', tribe: K });
+    c('Peak-Runner Twins', '1RG', 3, 3, 'u', 4.1, 'dagger', C, { kw: ['haste'], etb: [Bg(dm(2, 'any'))] });
+    c('Belay-Master', 'RG', 2, 2, 'u', 4, 'dagger', C, { otherEnters: { tribe: C, fx: [ps(2, 0, ['trample'])] } }, '"Climbing!" is the same word everywhere. She checked.');
+    c('Keener of the Lower Halls', 'WB', 2, 2, 'u', 4, 'mage', null, { kw: ['lifelink'], otherDies: { fx: [dn(1)] } });
+    c('Babel-Tongue Adept', 'UR', 2, 2, 'u', 4, 'mage', null, { kw: ['flying'], craft: [ps(1, 0), sf(1)] });
+    c('Mulch-Reader', 'BG', 2, 3, 'u', 4, 'skull', null, { otherDies: { fx: [grow(1)] }, dies: [rg()] });
+    c('Lift-Captain Dray', 'RW', 2, 2, 'u', 4, 'soldier', null, { kw: ['first strike'], lord: { tribe: '*', p: 1, t: 0 }, atk: [pm(1, 1)] });
+    c('Sworn Interpreter', 'GU', 2, 2, 'u', 4, 'scroll', null, { mimic: true, etb: [dr(1)], act: AX('2', true, {}, bd(1)) }, 'Paid by both sides and believed by neither.');
+    c('Thessaly, Mother of Masons', '1GW', 3, 3, 'r', 4.8, 'crown', M, { legend: true, castTribe: { tribe: M, fx: [tk(1, LAB)] }, high: { n: 5, p: 2, t: 2 } }, '"We never stopped understanding each other. We stopped needing words."');
+    c('Quill and Counter-Quill', '1WU', 2, 4, 'r', 4.8, 'crown', S, { legend: true, kw: ['flying'], draw2: [dr(1), gn(2)] }, 'One writes the record. One writes what really happened.');
+    c('The Choir Beneath', '2UB', 3, 4, 'r', 4.8, 'wisp', U, { legend: true, kw: ['menace'], etb: [ml(4)], act: AX('2', false, { sorc: true }, re({ max: 2 })) }, 'Every word lost in the Sundering went somewhere. It went down.');
+    c('Brakka, Who Feeds the Lifts', '1BR', 3, 3, 'r', 4.8, 'crown', K, { legend: true, kw: ['haste'], otherDies: { fx: [grow(1)] }, act: AX('1', false, { sac: 'token' }, dm(1, 'any')) }, '"You want to go up? Something has to go in."');
+    c('Ilva Rope-Mistress', '1RG', 4, 3, 'r', 4.8, 'crown', C, { legend: true, kw: ['trample'], otherEnters: { tribe: C, fx: [bd(1)] }, atk: [Hh(3, ps(2, 2))] }, 'She has belayed four hundred climbers. Three came back down.');
+    // ---- no Tongue at all
+    rl('Plumb Bob', '1', 'c', 2.9, 'coin', { act: AX('1', true, {}, sf(1)) });
+    rl('Winch', '2', 'c', 3, 'gear', { act: AX('2', true, {}, bd(1)) });
+    rl("Surveyor's Chain", '2', 'u', 3.5, 'coin', { etb: [bd(1)], turn: [Hh(3, gn(1))] });
+    rl('Common Dictionary', '2', 'u', 3.6, 'scroll', { act: AX('1', true, {}, lo(1)) });
+    rl('Coal Scuttle', '1', 'c', 2.9, 'flame', { etb: [tk(1, CIN)], act: AX('3', true, {}, tk(1, CIN)) });
+    rl('The Broken Tablet', '3', 'r', 4.4, 'scroll', { legend: true, act: AX('2', true, {}, cf()), act2: AX('4', true, {}, dr(1)) });
+    cr('Scaffold Golem', '3', 3, 3, 'c', 2.9, 'gear', {}); cr('Lift Engine', '4', 4, 4, 'c', 3, 'gear', { atk: [bd(1)] }); cr('Polyglot Automaton', '2', 2, 1, 'c', 3, 'gear', { mimic: true });
+    cr('Wordless Colossus', '6', 7, 7, 'u', 3.6, 'gear', { kw: ['trample'], high: { n: 4, p: 0, t: 0, kw: ['hexproof'] } });
+    [['Garden Stair', 'GW'], ['Scriptorium Landing', 'WU'], ['Flooded Foundation', 'UB'], ['Furnace Shaft', 'BR'], ['Open Scaffold', 'RG']].forEach(a => add({ name: a[0], type: 'land', produces: a[1].split(''), tapped: true, rar: 'c', r: 3.1, art: 'gate', kw: [] }));
+    add({ name: 'The Unfinished Storey', type: 'land', produces: ['W', 'U', 'B', 'R', 'G'], tapped: true, rar: 'u', r: 3.6, art: 'crown', kw: [], etb: [bd(1)], site: true });
+  }
+
+  // Babel balance pass 1 (built-in rival, 800 games): Climbers too big, Unspoken too slow and decking themselves.
+  { const B = (n, o) => TW('babel', n, o);
+    B('Peak-Runner Twins', { kw: [] }); B('Rung-Climber', { p: 2, t: 1 });
+    B('Garden-Level Boar', { p: 3, t: 2 }); B('Summit-Scent Alpha', { cost: '4G' }); B('Belay-Master', { p: 2, t: 1 });
+    B('Ledge Bear', { p: 3, t: 4 }); B('Trellis Ape', { p: 5, t: 4 }); B('Stair-Eater', { p: 5, t: 4 }); B('Summit-Scent Alpha', { p: 3, t: 4 }); B('Peak-Runner Twins', { p: 3, t: 2 }); B('Ilva Rope-Mistress', { p: 3, t: 3 });
+    B('Bite Down', { cost: '2G' }); B('The Beast Beneath the Garden', { p: 5, t: 4 }); B('Grow Over the Stone', { fx: [{ k: 'pump', tg: 'creature', p: 2, t: 2 }] }); B('Belay-Master', { otherEnters: { tribe: 'Climber', fx: [{ k: 'pumpSelf', p: 1, t: 0, kw: ['trample'] }] } }); B('Summit-Mad Climber', { p: 4, t: 2 }); B('Girder Ape', { p: 4, t: 4 });
+    B('Drowned Syllable', { etb: [{ k: 'mill', n: 2 }], t: 4 }); B('Wall-Buried Builder', { p: 2, t: 3 }); B('Flooded Stacks', { fx: [{ k: 'mill', n: 3 }, { k: 'draw', n: 1 }] }); B('Dredge the Foundations', { fx: [{ k: 'mill', n: 2 }, { k: 'regrow' }] }); B('Mortar-Voice', { p: 2, t: 3, etb: [{ k: 'mill', n: 2 }] });
+    B('Whisper Without a Mouth', { p: 1, t: 1, kw: ['flying'] }); B('What Was Never Said', { p: 3, t: 3 }); B('The Choir Beneath', { p: 4, t: 4, etb: [{ k: 'mill', n: 3 }] }); B('Foundation Lurker', { p: 3, t: 4 }); B('Scriptorium Novice', { p: 1, t: 4 }); B('Lift-Shaft Bat', { p: 2, t: 2 }); B('Custodian of Lost Vowels', { etb: [{ k: 'mill', n: 2 }] }); B('Wall-Whisperer', { p: 2, t: 3 }); }
+
   // ---------- flavour text (shown when there is room in the text box) ----------
   const FLV = (set, o) => { for (const n of Object.keys(o)) { const d = Object.values(CARDS).find(c => c.set === set && c.name === n); if (d) d.flavor = o[n]; } };
   FLV('hollow', {
@@ -1774,6 +2001,9 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     chim: { key: 'chim', name: 'Chimera', tag: 'Abilities are counters, and counters never die', groupWord: 'Five laboratories',
       groups: [['The Sanctum', 'WU', 'Stack lifelink and flying on one creature.'], ['The Sunken Lab', 'UB', 'Hexproof carriers and menace grafts.'], ['The Furnace', 'BR', 'Haste and deathtouch passed down the line.'], ['The Wilds', 'RG', 'Evolve: every bigger arrival grows the pack.'], ['The Garden', 'GW', 'Counters everywhere; nothing is wasted.']].map(g => ({ name: g[0], colors: g[1], text: g[2] })),
       mechs: [['Inheritance', MECH.inherit], ['Trait counters', MECH.trait], ['Evolve', MECH.evolve], ['Abilities', MECH.act]].concat(COMMON_MECHS) },
+    babel: { key: 'babel', name: 'Babel: The Unfinished Tower', tag: 'Five Tongues, one tower, no one left who knows why', groupWord: 'The five Tongues',
+      groups: [['Masons', 'GW', 'Go wide. Labourers, cards that count your Masons, and spells that get cheaper with every hand.'], ['Scribes', 'WU', 'Draw two cards in a turn and everything switches on.'], ['Unspoken', 'UB', 'Fill your graveyard, then spend it.'], ['Stokers', 'BR', 'Sacrifice your own creatures for cards, damage and growth.'], ['Climbers', 'RG', 'Get a creature to power 4 and the rest of the deck wakes up.']].map(g => ({ name: g[0], colors: g[1], text: g[2] })),
+      mechs: [['Tongues', MECH.tongue], ['Polyglots', MECH.polyglot], ['Build and Height', MECH.build], ['Confound', MECH.confound], ['Speak', MECH.speak], ['Many hands', MECH.hands], ['Sacrifice', MECH.feed], ['Second page', MECH.page], ['Giants', MECH.heights], ['Spellcraft', MECH.craft], ['Echo', MECH.echo], ['Abilities', MECH.act]].concat(COMMON_MECHS) },
     brass: { key: 'brass', name: 'Brassworks', tag: 'Charge the grid, fuel the machines', groupWord: 'Five ways to spend power',
       groups: [['The Grid', 'WU', 'Bank charge and spend it on arrests and cards.'], ['The Undercity', 'UB', 'Spells that feed the cells and empty decks.'], ['The Furnaces', 'BR', 'Burn charge for damage and menace.'], ['The Yards', 'RG', 'Assemble one enormous Construct.'], ['The Greenworks', 'GW', 'Servos, life and a growing frame.']].map(g => ({ name: g[0], colors: g[1], text: g[2] })),
       mechs: [['Charge', MECH.charge], ['Fuel', MECH.fuel], ['Assemble', MECH.assemble], ['Spellcraft', MECH.craft], ['Abilities', MECH.act]].concat(COMMON_MECHS) },
@@ -1783,17 +2013,24 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   const parseCost = str => { const o = { n: 0, W: 0, U: 0, B: 0, R: 0, G: 0 }; for (const m of (str || '').match(/\d+|[WUBRG]/g) || []) { if (/\d/.test(m)) o.n += +m; else o[m]++; } return o; };
   const cmc = d => { const c = parseCost(d.cost); return c.n + c.W + c.U + c.B + c.R + c.G; };
   const cap = t => t[0].toUpperCase() + t.slice(1);
-  const typeLine = d => d.type === 'land' ? 'Land' : d.type === 'aura' ? 'Aura' : d.type === 'relic' ? 'Relic' : d.type !== 'creature' ? cap(d.type) : 'Creature' + (d.mimic ? ' \u2014 Mimic' : d.tribe ? ' \u2014 ' + d.tribe : '');
+  const typeLine = d => d.type === 'land' ? 'Land' : d.type === 'aura' ? 'Aura' : d.type === 'relic' ? (d.legend ? 'Legendary Relic' : 'Relic') : d.type !== 'creature' ? cap(d.type) + (d.tribe ? ' \u2014 ' + d.tribe : '') : (d.legend ? 'Legendary Creature' : 'Creature') + (d.mimic ? (d.set === 'babel' ? ' \u2014 Polyglot' : ' \u2014 Mimic') : d.tribe ? ' \u2014 ' + d.tribe : '');
   const auraFx = d => ({ k: 'aura', tg: d.aura.tg || 'creature' });
   const castFxs = (d, a) => d.modes ? d.modes[(a && a.mode) || 0].fx : d.fx;
   const TG = { relic: 'target Relic', any: 'any target', creature: 'target creature', oppCreature: 'target creature an opponent controls', mine: 'target creature you control', flyer: 'target creature with flying', spell: 'target spell' };
   function fxText(f) {
-    const X = f.per ? `, where X is the number of ${plural(f.per)} you control` : f.perLand ? ', where X is the number of lands you control' : f.perWilt ? ', where X is the number of creatures your opponent controls with -1/-1 counters' : '', n = isX(f) ? 'X' : f.n, kin = f.ifKin ? 'Kin \u2014 ' : f.ifGrim ? 'Grim \u2014 ' : f.ifNight ? 'Night \u2014 ' : f.ifDay ? 'Day \u2014 ' : f.ifHit ? 'Shadowstep \u2014 ' : f.ifMax ? 'Mastery \u2014 ' : '';
+    const X = f.per ? `, where X is the number of ${plural(f.per)} you control` : f.perLand ? ', where X is the number of lands you control' : f.perWilt ? ', where X is the number of creatures your opponent controls with -1/-1 counters' : f.perGy ? ', where X is the number of creature cards in your graveyard' : f.perHeight ? ', where X is the height of your tower' : '', n = isX(f) ? 'X' : f.n, kin = f.ifKin ? 'Kin \u2014 ' : f.ifGrim ? 'Grim \u2014 ' : f.ifNight ? 'Night \u2014 ' : f.ifDay ? 'Day \u2014 ' : f.ifHit ? 'Shadowstep \u2014 ' : f.ifHeight ? `Height ${f.ifHeight} \u2014 ` : f.ifBig ? 'Giants \u2014 ' : f.ifMax ? 'Mastery \u2014 ' : '';
     return kin + fxText1(f, n, X);
   }
   function fxText1(f, n, X) {
     switch (f.k) {
       case 'dmg': return `Deal ${n} damage to ${TG[f.tg]}${X}.`;
+      case 'build': return f.n === 1 ? 'Build.' : `Build ${f.n}.`;
+      case 'confound': return 'Confound target creature.';
+      case 'tutor': return f.tribe === 'land' ? 'Find a basic land in your deck and put it into your hand.' : `Find a ${f.tribe} card in your deck and put it ${f.hand ? 'into your hand' : 'on top'}.`;
+      case 'edict': return 'Your opponent sacrifices their weakest creature.';
+      case 'reanimate': return `Return the most expensive ${f.tribe ? f.tribe + ' ' : ''}creature card${f.max ? ' that costs ' + f.max + ' or less' : ''} from your graveyard to the battlefield.`;
+      case 'loot': return `Draw ${f.n === 1 ? 'a card' : f.n + ' cards'}, then discard a card.`;
+      case 'bite': return 'Deal damage to target creature an opponent controls equal to the greatest power among your creatures.';
       case 'charge': return `You get ${f.n} charge.`;
       case 'assemble': return `Assemble ${f.n}.`;
       case 'lvl': return 'Level up.';
@@ -1826,7 +2063,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
       case 'gain': return `You gain ${n} life${X}.`;
       case 'drain': return X ? `Your opponent loses X life and you gain X${X}.` : `Your opponent loses ${f.n} life and you gain ${f.n}.`;
       case 'ping': return `Your opponent loses ${f.n} life.`;
-      case 'token': return `Create ${f.n === 1 ? 'a' : ['', '', 'two', 'three'][f.n]} ${f.tok.p}/${f.tok.t} ${f.n > 1 && /man$/.test(f.tok.name) ? f.tok.name.replace(/man$/, 'men') : f.tok.name}${f.n > 1 && !/folk$|kin$|man$/.test(f.tok.name) ? 's' : ''}${f.tok.kw.length ? ' with ' + f.tok.kw.join(', ') : ''}.`;
+      case 'token': if (X) return `Create X ${f.tok.p}/${f.tok.t} ${f.tok.name}s${X}.`; return `Create ${f.n === 1 ? 'a' : ['', '', 'two', 'three'][f.n]} ${f.tok.p}/${f.tok.t} ${f.n > 1 && /man$/.test(f.tok.name) ? f.tok.name.replace(/man$/, 'men') : f.tok.name}${f.n > 1 && !/folk$|kin$|man$/.test(f.tok.name) ? 's' : ''}${f.tok.kw.length ? ' with ' + f.tok.kw.join(', ') : ''}.`;
       case 'arrest': return `Arrest ${TG[f.tg]}.`;
       case 'sift': return `Sift ${f.n}.`;
       case 'discard': return 'Your opponent discards a card.';
@@ -1839,7 +2076,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     if (d.type === 'land') { if (d.tapped) L.push('Enters tapped.'); L.push(d.produces.length === 5 ? '{T}: add one mana of any colour.' : `{T}: add ${d.produces.map(c => '{' + c + '}').join(' or ')}.`); if (d.etb) L.push('When this enters: ' + d.etb.map(fxText).join(' ')); return L; }
     if (d.kw && d.kw.length) L.push(cap(d.kw.join(', ')));
     if (d.masked) L.push('Face down. Its owner may turn it face up at any time by paying its unmask cost.');
-    if (d.mimic) L.push('Mimic');
+    if (d.mimic) L.push(d.set === 'babel' ? 'Polyglot (speaks every Tongue)' : 'Mimic');
     if (d.ch) L.push(`Costs ${d.ch} charge to cast.`);
     if (d.fuel) L.push(`Fuel ${d.fuel}: at the start of your turn, spend ${d.fuel} charge or this becomes tapped.`);
     if (d.trap) L.push(`Trap: costs {${d.trap}} less on your opponent's turn.`);
@@ -1869,14 +2106,24 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     if (d.craft) L.push('Spellcraft: ' + d.craft.map(fxText).join(' '));
     if (d.landfall) L.push('Trailblaze: ' + d.landfall.map(fxText).join(' '));
     if (d.company) L.push('Company: ' + d.company.map(fxText).join(' '));
-    if (d.act) L.push(`${[d.act.cost ? '{' + d.act.cost + '}' : '', d.act.ch ? d.act.ch + ' charge' : '', d.act.tap ? '{T}' : ''].filter(Boolean).join(', ')}: ${d.act.fx.map(fxText).join(' ')}`);
+    if (d.speak) L.push(`Speak ${d.speak}: costs {2} more unless you reveal another ${d.speak} card from your hand.`);
+    if (d.cheapPer) L.push(`Many hands: costs {1} less for each ${d.cheapPer} you control.`);
+    if (d.sac) L.push(`As you cast this, sacrifice ${d.sac === 'any' ? 'a creature' : d.sac === 'token' ? 'a token' : 'a ' + d.sac}.`);
+    if (d.countPT) L.push(`Its power and toughness are each equal to the number of ${plural(d.countPT)} you control.`);
+    if (d.high) L.push(`Height ${d.high.n}: ` + bon(d.high, 'get') + '.');
+    if (d.atk) L.push('Whenever this attacks: ' + d.atk.map(fxText).join(' '));
+    if (d.draw2) L.push('Second page: whenever you draw your second card in a turn, ' + d.draw2.map(fxText).join(' ').replace(/^./, c => c.toLowerCase()));
+    if (d.castTribe) L.push(`Whenever you cast a ${d.castTribe.tribe} spell: ` + d.castTribe.fx.map(fxText).join(' '));
+    if (d.otherEnters) L.push(`Whenever another ${d.otherEnters.tribe || 'creature'} enters under your control: ` + d.otherEnters.fx.map(fxText).join(' '));
+    if (d.otherDies) L.push(`Whenever another ${d.otherDies.token ? 'token' : d.otherDies.tribe || 'creature'} you control dies: ` + d.otherDies.fx.map(fxText).join(' '));
+    for (const A of actsOf(d)) L.push(`${[A.cost ? '{' + A.cost + '}' : '', A.ch ? A.ch + ' charge' : '', A.tap ? '{T}' : '', A.sac ? (A.sac === 'self' ? 'sacrifice this' : A.sac === 'any' ? 'sacrifice another creature' : A.sac === 'token' ? 'sacrifice a token' : 'sacrifice another ' + A.sac) : ''].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase())}: ${A.fx.map(fxText).join(' ')}${A.sorc ? ' Use only on your turn.' : ''}`);
     if (nk(d.fx).length) L.push(nk(d.fx).map(fxText).join(' '));
     if (d.kick) L.push(`Bolster {${d.kick}}: ${d.type === 'creature' ? 'when this enters, ' : 'also, '}${kk.map(fxText).join(' ').replace(/^./, c => c.toLowerCase())}`);
     if (d.echo) L.push('Echo {' + d.echo + '}');
     return L;
   }
   function mechHints(d) {
-    const H = [], all = [].concat(d.etb || [], d.fx || [], d.dies || [], ...(d.modes || []).map(m => m.fx), d.turn || [], d.act ? d.act.fx : []);
+    const H = [], all = [].concat(d.etb || [], d.fx || [], d.dies || [], ...(d.modes || []).map(m => m.fx), d.turn || [], d.act ? d.act.fx : [], d.act2 ? d.act2.fx : [], d.atk || [], d.draw2 || [], d.castTribe ? d.castTribe.fx : [], d.otherEnters ? d.otherEnters.fx : [], d.otherDies ? d.otherDies.fx : []);
     if (d.uproar) H.push(GUILDS.RG.hint); if (d.rally) H.push(GUILDS.GW.hint); if (d.alt) H.push(GUILDS.BR.hint);
     if (all.some(f => f.k === 'arrest')) H.push(GUILDS.WU.hint); if (all.some(f => f.k === 'sift')) H.push(GUILDS.UB.hint);
     if (d.mimic) H.push(MECH.mimic); if (d.kin || all.some(f => f.ifKin)) H.push(MECH.kin); if (d.fleet) H.push(MECH.fleet);
@@ -1890,6 +2137,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
       if (d.lv) H.push(MECH.level); if (hasK('train')) H.push(MECH.train); if (more.some(f => f.ifMax)) H.push(MECH.mastery);
       if (more.some(f => f.ifHit)) H.push(MECH.shadow); if (d.saga) H.push(MECH.saga); if (cre && d.set === 'neon') H.push(MECH.market);
       if (d.ect || hasK('trait')) H.push(MECH.trait); if (d.evolve) H.push(MECH.evolve); if (cre && d.set === 'chim' && (d.ect || d.ecp || d.evolve)) H.push(MECH.inherit); }
+    if (d.set === 'babel') { const hk = k => all.some(f => f.k === k); if (d.tribe || d.mimic) H.push(d.mimic ? MECH.polyglot : MECH.tongue); if (hk('build') || d.high || all.some(f => f.ifHeight || f.perHeight)) H.push(MECH.build); if (hk('confound')) H.push(MECH.confound); if (d.speak) H.push(MECH.speak); if (d.cheapPer) H.push(MECH.hands); if (d.sac || actsOf(d).some(A => A.sac)) H.push(MECH.feed); if (d.draw2) H.push(MECH.page); if (all.some(f => f.ifBig)) H.push(MECH.heights); if (hk('tutor')) H.push(MECH.harbinger); }
     if (d.craft) H.push(MECH.craft); if (d.day || all.some(f => f.ifDay)) H.push(MECH.day); if (all.some(f => f.ifNight)) H.push(MECH.feral); if (d.day || d.feral || all.some(f => f.ifDay || f.ifNight || f.k === 'night' || f.k === 'day')) H.push(MECH.daynight);
     if (all.some(f => f.ifGrim)) H.push(MECH.grim); if (d.feral) H.push(MECH.feral); if (d.landfall) H.push(MECH.trail); if (d.company) H.push(MECH.company);
     return H;
@@ -1907,19 +2155,25 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   const isCreature = x => defOf(x).type === 'creature';
   const power = x => defOf(x).p + x.counters + (x.eot ? x.eot.p : 0) + (x.aura ? x.aura.p : 0);
   const tough = x => defOf(x).t + x.counters + (x.eot ? x.eot.t : 0) + (x.aura ? x.aura.t : 0);
-  const has = (x, k) => defOf(x).kw.includes(k) || (x.eot && x.eot.kw.includes(k)) || (x.aura && x.aura.kw.includes(k)) || (k === 'haste' && x.haste);
+  const has = (x, k) => !x.conf && (defOf(x).kw.includes(k) || (x.eot && x.eot.kw.includes(k)) || (x.aura && x.aura.kw.includes(k)) || (k === 'haste' && x.haste));
   const creatures = (s, p) => s.bf.filter(x => isCreature(x) && (p == null || x.ctrl === p));
-  const isTribe = (x, t) => { const d = defOf(x); return d.type === 'creature' && (!!d.mimic || d.tribe === t); };
+  const isTribe = (x, t) => { const d = defOf(x); return !x.conf && d.type === 'creature' && (!!d.mimic || d.tribe === t); };
+  const cardTribe = (d, t) => !!d.mimic || d.tribe === t;
+  const sacOK = (s, p, x, flt, self) => x.ctrl === p && isCreature(x) && x !== self && (flt === 'any' || (flt === 'token' ? !!x.tok : isTribe(x, flt)));
+  const actsOf = d => [d.act, d.act2].filter(Boolean);
   const shares = (a, b) => { const da = defOf(a), db = defOf(b); if (!(da.mimic || da.tribe) || !(db.mimic || db.tribe)) return false; return !!(da.mimic || db.mimic || da.tribe === db.tribe); };
   const hasKin = (s, x) => s.bf.some(y => y !== x && y.ctrl === x.ctrl && isCreature(y) && shares(x, y));
   const countTribe = (s, p, t) => s.bf.filter(x => x.ctrl === p && isTribe(x, t)).length;
   const landsOf = (s, p) => s.bf.filter(x => x.ctrl === p && defOf(x).type === 'land').length;
-  const isX = f => !!(f.per || f.perLand || f.perWilt);
-  const num = (s, f, me) => f.per ? countTribe(s, me, f.per) : f.perLand ? landsOf(s, me) : f.perWilt ? creatures(s, 1 - me).filter(x => x.counters < 0).length : f.n;
+  const isX = f => !!(f.per || f.perLand || f.perWilt || f.perGy || f.perHeight);
+  const num = (s, f, me) => f.per ? countTribe(s, me, f.per) : f.perLand ? landsOf(s, me) : f.perWilt ? creatures(s, 1 - me).filter(x => x.counters < 0).length : f.perGy ? s.players[me].gy.filter(c => CARDS[c.c].type === 'creature').length : f.perHeight ? (s.players[me].height | 0) : f.n;
   function refresh(s) {
     const cs = creatures(s);
     for (const x of cs) {
       const a = { p: 0, t: 0, kw: [] }, d = defOf(x);
+      if (x.conf) { x.aura = a; continue; }
+      if (d.high && (s.players[x.ctrl].height | 0) >= d.high.n) { a.p += d.high.p || 0; a.t += d.high.t || 0; if (d.high.kw) a.kw.push(...d.high.kw); }
+      if (d.countPT) { const n = countTribe(s, x.ctrl, d.countPT); a.p += n; a.t += n; }
       for (const y of s.bf) { const l = defOf(y).lord; if (l && y !== x && y.ctrl === x.ctrl && (l.tribe === '*' || isTribe(x, l.tribe))) { a.p += l.p; a.t += l.t; if (l.kw) a.kw.push(...l.kw); } }
       if (d.kin && hasKin(s, x)) { a.p += d.kin.p; a.t += d.kin.t; if (d.kin.kw) a.kw.push(...d.kin.kw); }
       x.pac = false; for (const q of x.att || []) { const au = CARDS[q.c].aura; if (au.pacify) x.pac = true; else { a.p += au.p || 0; a.t += au.t || 0; if (au.kw) a.kw.push(...au.kw); } }
@@ -1970,7 +2224,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     }
     return out.sort((a, b) => a.pref - b.pref);
   }
-  function effCost(s, p, d, m) { m = m === true ? { fleet: true } : (m || {}); const c = parseCost(m.mask ? '3' : (m.fleet ? d.fleet : m.echo ? d.echo : d.alt && s.players[1 - p].lostLife ? d.alt : d.cost) + (m.kick ? d.kick : '')); if (s.set === 'spire' && (d.type === 'instant' || d.type === 'sorcery') && !s.players[p].spellCast && c.n > 0) c.n--; if (d.trap && s.active !== p) c.n = Math.max(0, c.n - d.trap); return c; }
+  function effCost(s, p, d, m) { m = m === true ? { fleet: true } : (m || {}); const c = parseCost(m.mask ? '3' : (m.fleet ? d.fleet : m.echo ? d.echo : d.alt && s.players[1 - p].lostLife ? d.alt : d.cost) + (m.kick ? d.kick : '')); if (s.set === 'spire' && (d.type === 'instant' || d.type === 'sorcery') && !s.players[p].spellCast && c.n > 0) c.n--; if (d.trap && s.active !== p) c.n = Math.max(0, c.n - d.trap); if (d.speak && !m.mask && s.players[p].hand.filter(h => cardTribe(CARDS[h.c], d.speak)).length < (cardTribe(d, d.speak) ? 2 : 1)) c.n += 2; if (d.cheapPer) c.n = Math.max(0, c.n - countTribe(s, p, d.cheapPer)); return c; }
   function payPlan(s, p, d, m) { return planFor(s, p, effCost(s, p, d, m), d.rally); }
   function planFor(s, p, cost, rally, skip) {
     const src = sources(s, p, rally).filter(q => q.id !== skip), pips = [];
@@ -2013,6 +2267,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
       const P = s.players[p];
       if (!P.lib.length) { if (s.winner == null) { s.winner = 1 - p; s.endReason = 'deck'; log(s, `${who(s, p)} had no cards left to draw.`); } return; }
       const c = P.lib.shift(); P.hand.push(c); ev(s, { t: 'draw', p, iid: c.iid });
+      P.drawn = (P.drawn | 0) + 1; if (P.drawn === 2) for (const y of s.bf) { const dy = defOf(y); if (y.ctrl === p && dy.draw2 && !y.conf) for (const f of dy.draw2) s.todo.push({ fx: f, ctrl: p, src: y.iid, name: dy.name }); }
     }
   }
   function enter(s, card, ctrl, tk, kick, down) {
@@ -2028,6 +2283,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     for (const f of d.etb || []) s.todo.push({ fx: f, ctrl, src: x.iid, name: d.name, kick: !!kick });
     if (d.type === 'land') for (const y of s.bf) { const dy = defOf(y); if (y.ctrl === ctrl && dy.landfall) for (const f of dy.landfall) s.todo.push({ fx: f, ctrl, src: y.iid, name: dy.name }); }
     if (d.type === 'creature' && s.bf.some(y => y !== x && y.ctrl === ctrl && defOf(y).evolve)) { refresh(s); for (const y of s.bf) if (y !== x && y.ctrl === ctrl && defOf(y).evolve && power(x) > power(y)) { y.counters++; ev(s, { t: 'buff', id: y.iid }); log(s, `${defOf(y).name} evolves.`); } }
+    if (d.type === 'creature') for (const y of s.bf) { const dy = defOf(y), oe = dy.otherEnters; if (oe && y !== x && y.ctrl === ctrl && !y.conf && (!oe.tribe || d.mimic || d.tribe === oe.tribe)) for (const f of oe.fx) s.todo.push({ fx: f, ctrl, src: y.iid, name: dy.name }); }
     if (d.tribe === 'Company') for (const y of s.bf) { const dy = defOf(y); if (y.ctrl === ctrl && dy.company) for (const f of dy.company) s.todo.push({ fx: f, ctrl, src: y.iid, name: dy.name }); }
     return x;
   }
@@ -2038,6 +2294,8 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     s.died = (s.died || 0) + 1;
     if (!x.tok && d.kw.includes('unquiet') && x.counters >= 0) { log(s, `${d.name} dies and returns (Unquiet).`); const y = enter(s, { iid: s.nid++, c: x.c, owner: x.owner }, x.owner); y.counters = -1; }
     else { if (!x.tok) s.players[x.owner].gy.push({ iid: x.iid, c: x.c, owner: x.owner }); log(s, `${realName} dies.`); }
+    if (x.conf) return;
+    for (const y of s.bf) { const dy = defOf(y), od = dy.otherDies; if (od && y.ctrl === x.ctrl && !y.conf && isCreature(x) && (!od.tribe || d.mimic || d.tribe === od.tribe) && (!od.token || x.tok)) for (const f of od.fx) s.todo.push({ fx: f, ctrl: y.ctrl, src: y.iid, name: dy.name }); }
     for (const f of d.dies || []) s.todo.push({ fx: f, ctrl: x.ctrl, src: x.iid, name: d.name });
   }
   function damagePerm(s, x, n, srcPerm) {
@@ -2053,7 +2311,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   }
 
   // ---------- effects ----------
-  const condOK = (s, it) => { const f = it.fx, src = it.src != null ? perm(s, it.src) : null; return !(f.ifKin && !(src && hasKin(s, src))) && !(f.ifKick && !it.kick) && !(f.ifGrim && !s.died) && !(f.ifNight && !s.quiet) && !(f.ifDay && s.quiet) && !(f.ifHit && !s.players[it.ctrl].hit) && !(f.ifMax && !s.bf.some(y => y.ctrl === it.ctrl && defOf(y).lv && (y.lvl | 0) >= defOf(y).lv.max)); };
+  const condOK = (s, it) => { const f = it.fx, src = it.src != null ? perm(s, it.src) : null; return !(f.ifKin && !(src && hasKin(s, src))) && !(f.ifKick && !it.kick) && !(f.ifGrim && !s.died) && !(f.ifNight && !s.quiet) && !(f.ifDay && s.quiet) && !(f.ifHit && !s.players[it.ctrl].hit) && !(f.ifHeight && (s.players[it.ctrl].height | 0) < f.ifHeight) && !(f.ifBig && !creatures(s, it.ctrl).some(y => power(y) >= 4)) && !(f.ifMax && !s.bf.some(y => y.ctrl === it.ctrl && defOf(y).lv && (y.lvl | 0) >= defOf(y).lv.max)); };
   const tgName = (s, t) => t.p != null ? who(s, t.p) : t.id != null ? (perm(s, t.id) ? defOf(perm(s, t.id)).name : 'a creature') : 'a spell';
   function exec(s, it) {
     const f = it.fx, me = it.ctrl, opp = 1 - me, P = s.players[me], t = it.target, x = t && t.id != null ? perm(s, t.id) : null;
@@ -2062,6 +2320,13 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     if (f.tg && !targetOK(s, me, f, t)) return;
     const n = num(s, f, me);
     switch (f.k) {
+      case 'build': P.height = (P.height | 0) + f.n; ev(s, { t: 'life', p: me, d: 0 }); log(s, `${who(s, me)} build${me === 0 && s.names[0] === 'You' ? '' : 's'}: tower height ${P.height}.`); break;
+      case 'confound': x.conf = true; x.eot = null; ev(s, { t: 'buff', id: x.iid }); log(s, `${tgName(s, t)} is confounded (no abilities and no Tongue until end of turn).`); break;
+      case 'tutor': { const j = P.lib.findIndex(c => f.tribe === 'land' ? CARDS[c.c].basic : cardTribe(CARDS[c.c], f.tribe)); if (j >= 0) { const c = P.lib.splice(j, 1)[0]; if (f.hand) { P.hand.push(c); ev(s, { t: 'draw', p: me, iid: c.iid }); } else P.lib.unshift(c); log(s, `${it.name} finds ${CARDS[c.c].name}${f.hand ? '' : ' and puts it on top of the deck'}.`); } } break;
+      case 'edict': { const cs = creatures(s, 1 - me).slice().sort((u, v) => val(u) - val(v)); if (cs.length) { log(s, `${who(s, 1 - me)} sacrifice${1 - me === 0 && s.names[0] === 'You' ? '' : 's'} ${defOf(cs[0]).name}.`); die(s, cs[0]); } } break;
+      case 'reanimate': { let bi = -1; P.gy.forEach((c, i) => { const dc = CARDS[c.c]; if (dc.type === 'creature' && (!f.max || cmc(dc) <= f.max) && (!f.tribe || cardTribe(dc, f.tribe)) && (bi < 0 || cmc(dc) > cmc(CARDS[P.gy[bi].c]) || (cmc(dc) === cmc(CARDS[P.gy[bi].c]) && dc.r > CARDS[P.gy[bi].c].r))) bi = i; }); if (bi >= 0) { const c = P.gy.splice(bi, 1)[0]; enter(s, c, me); log(s, `${CARDS[c.c].name} returns from the graveyard to the battlefield.`); } else log(s, 'No creature card in the graveyard fits, so nothing returns.'); } break;
+      case 'loot': drawCards(s, me, f.n); if (P.hand.length) s.todo.splice(1, 0, { fx: { k: 'discard' }, ctrl: 1 - me, victim: me, name: it.name }); break;
+      case 'bite': { const pw = Math.max(0, ...creatures(s, me).map(y => power(y))); damagePerm(s, x, pw); log(s, `${it.name} deals ${pw} damage to ${tgName(s, t)}.`); } break;
       case 'charge': P.charge = (P.charge | 0) + f.n; ev(s, { t: 'life', p: me, d: 0 }); log(s, `${who(s, me)} gain${me === 0 && s.names[0] === 'You' ? '' : 's'} ${f.n} charge.`); break;
       case 'assemble': { let y = s.bf.find(q => q.ctrl === me && q.tok && q.tok.name === 'Construct'); if (!y) y = enter(s, null, me, { name: 'Construct', p: 0, t: 0, art: 'gear', kw: [] }); y.counters += f.n; ev(s, { t: 'buff', id: y.iid }); log(s, `${it.name} assembles ${f.n}.`); } break;
       case 'lvl': if (src) { src.lvl = (src.lvl | 0) + 1; ev(s, { t: 'buff', id: src.iid }); const dl = defOf(src).lv; if (dl.tiers.some(q => q[0] === src.lvl)) log(s, `${defOf(src).name} reaches level ${src.lvl}.`); } break;
@@ -2103,7 +2368,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
       case 'gain': gainLife(s, me, n); break;
       case 'drain': loseLife(s, opp, n); gainLife(s, me, n); log(s, `${it.name} drains ${n} life.`); break;
       case 'ping': loseLife(s, opp, f.n); log(s, `${it.name}: ${who(s, opp)} lose${opp === 0 && s.names[0] === 'You' ? '' : 's'} ${f.n} life.`); break;
-      case 'token': for (let i = 0; i < f.n; i++) enter(s, null, me, f.tok); log(s, `${it.name} creates ${f.n} ${f.tok.name}${f.n > 1 ? 's' : ''}.`); break;
+      case 'token': { const tn = isX(f) ? n : f.n; for (let i = 0; i < tn; i++) enter(s, null, me, f.tok); log(s, `${it.name} creates ${tn} ${f.tok.name}${tn !== 1 ? 's' : ''}.`); } break;
       case 'arrest': x.detain = me; ev(s, { t: 'arrest', id: x.iid }); log(s, `${tgName(s, t)} is arrested.`); break;
       case 'uproar': if (src) { if (it.choice === 1) src.haste = true; else src.counters++; log(s, `${defOf(src).name} enters with ${it.choice === 1 ? 'haste' : 'a +1/+1 counter'}.`); ev(s, { t: 'buff', id: src.iid }); } break;
       case 'sift': { const n = it.cards.length; let k = 0; for (let i = n - 1; i >= 0; i--) if (it.choice >> i & 1) { const c = P.lib.splice(i, 1)[0]; P.gy.push(c); k++; } log(s, `${who(s, me)} sift${me === 0 && s.names[0] === 'You' ? '' : 's'} ${n}: ${k} to the graveyard.`); ev(s, { t: 'sift', p: me, k }); } break;
@@ -2113,7 +2378,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   }
   function runTodo(s) {
     const it = s.todo[0], f = it.fx;
-    if (!condOK(s, it)) { s.todo.shift(); return; }
+    if (!condOK(s, it)) { const f0 = it.fx, P0 = s.players[it.ctrl]; if (s.set === 'babel' && it.src != null && perm(s, it.src)) { if (f0.ifBig && !creatures(s, it.ctrl).some(y => power(y) >= 4)) log(s, `${defOf(perm(s, it.src)).name}: no creature with power 4 or more, so its Giants bonus does not happen.`); else if (f0.ifHeight && (P0.height | 0) < f0.ifHeight) log(s, `${defOf(perm(s, it.src)).name}: the tower is not ${f0.ifHeight} high yet, so its Height bonus does not happen.`); } s.todo.shift(); return; }
     if (f.tg && it.target === undefined) {
       const opts = targetsFor(s, it.ctrl, f);
       if (!opts.length) { s.todo.shift(); return; }
@@ -2209,9 +2474,9 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
         break;
       }
       case 'cleanup': {
-        for (const x of s.bf) { x.eot = null; x.dmg = 0; x.dt = false; }
+        for (const x of s.bf) { x.eot = null; x.dmg = 0; x.dt = false; x.conf = false; }
         s.active = D; s.turn++;
-        for (const P of s.players) { P.landPlayed = false; P.lostLife = false; P.spellCast = false; P.hit = false; }
+        for (const P of s.players) { P.landPlayed = false; P.lostLife = false; P.spellCast = false; P.hit = false; P.drawn = 0; }
         if (s.set === 'grave') { const was = !!s.night; if (!s.flip) { if (!s.spells) s.night = true; else if (s.spells >= 2) s.night = false; } s.flip = false; s.quiet = !!s.night; if (was !== s.quiet) log(s, s.quiet ? 'Night falls.' : 'Day breaks.'); } else s.quiet = !s.spells;
         s.spells = 0; s.died = 0;
         if (s.set === 'brass') s.players[D].charge = (s.players[D].charge | 0) + 1;
@@ -2254,7 +2519,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
       if (seen.has(c.c)) continue; seen.add(c.c);
       const def = CARDS[c.c];
       if (def.type === 'land') { if (sorc && (P.landPlayed | 0) < (s.set === 'far' ? 2 : 1)) acts.push({ type: 'land', iid: c.iid }); continue; }
-      if ((def.ch | 0) > (P.charge | 0)) continue;
+      if ((def.ch | 0) > (P.charge | 0)) continue; const n0 = acts.length;
       if (s.set === 'mask' && def.type === 'creature' && sorc) pushCast(c, def, { mask: true });
       if (!(sorc || def.type === 'instant' || (def.kw || []).includes('flash') || (s.set === 'neon' && def.type === 'creature'))) continue;
       if (def.fleet) pushCast(c, def, { fleet: true });
@@ -2262,14 +2527,19 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     }
     seen.clear();
     for (const c of P.gy) { const def = CARDS[c.c]; if (!def.echo || seen.has(c.c) || !(sorc || def.type === 'instant')) continue; seen.add(c.c); pushCast(c, def, { echo: true }); }
+    for (const c of P.hand) { const def = CARDS[c.c]; if (!def.sac) continue; const cand = s.bf.filter(v => sacOK(s, p, v, def.sac, null)); for (let i = acts.length - 1; i >= 0; i--) { const a0 = acts[i]; if (a0.type === 'cast' && a0.iid === c.iid && !a0.mask && a0.sac == null) acts.splice(i, 1, ...cand.map(v => Object.assign({}, a0, { sac: v.iid }))); } }
     for (const x of s.bf) {
       if (x.ctrl === p && x.down) { const rd = CARDS[x.c]; if (planFor(s, p, parseCost(rd.unmask ? rd.unmask.cost : rd.cost), false, null)) acts.push({ type: 'unmask', id: x.iid }); continue; }
-      const A = x.ctrl === p && defOf(x).act; if (!A || x.detain != null) continue;
-      if ((A.ch | 0) > (P.charge | 0)) continue; if (A.fx[0].k === 'lvl' && (!sorc || (x.lvl | 0) >= defOf(x).lv.max)) continue;
-      if (A.tap && (x.tapped || (x.sick && !has(x, 'haste')))) continue;
-      if (!planFor(s, p, parseCost(A.cost || ''), false, A.tap ? x.iid : null)) continue;
-      const tf = A.fx.find(f => f.tg);
-      if (tf) for (const t of targetsFor(s, p, tf)) acts.push({ type: 'act', id: x.iid, target: t }); else acts.push({ type: 'act', id: x.iid });
+      if (x.ctrl !== p || x.detain != null || x.conf) continue;
+      actsOf(defOf(x)).forEach((A, ai) => {
+        if ((A.ch | 0) > (P.charge | 0)) return; if (A.fx[0].k === 'lvl' && (!sorc || (x.lvl | 0) >= defOf(x).lv.max)) return;
+        if (A.sorc && !sorc) return; if (A.tap && (x.tapped || (x.sick && !has(x, 'haste')))) return;
+        if (!planFor(s, p, parseCost(A.cost || ''), false, A.tap ? x.iid : null)) return;
+        const base = { type: 'act', id: x.iid }; if (ai) base.ai = ai;
+        const sacs = !A.sac ? [null] : A.sac === 'self' ? [x.iid] : s.bf.filter(v => sacOK(s, p, v, A.sac, x)).map(v => v.iid);
+        const tf = A.fx.find(f => f.tg), tgs = tf ? targetsFor(s, p, tf) : [undefined];
+        for (const sc of sacs) for (const t of tgs) { if (sc != null && t === sc) continue; const o = Object.assign({}, base); if (sc != null) o.sac = sc; if (tf) o.target = t; acts.push(o); }
+      });
     }
     return acts;
     function pushCast(c, def, m) {
@@ -2314,6 +2584,8 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
         const tapped = [];
         for (const id of plan) { const x = perm(s, id); x.tapped = true; if (isCreature(x) && !defOf(x).mana) tapped.push(defOf(x).name); }
         zone.splice(i, 1); s.spells = (s.spells || 0) + 1;
+        for (const y of s.bf) { const dy = defOf(y), ct = dy.castTribe; if (ct && y.ctrl === p && !y.conf && !m.mask && cardTribe(def, ct.tribe)) for (const f of ct.fx) s.todo.push({ fx: f, ctrl: p, src: y.iid, name: dy.name }); }
+        if (def.sac && !m.mask) { const v = perm(s, a.sac); if (!v || !sacOK(s, p, v, def.sac, null)) throw new Error('needs a sacrifice'); log(s, `${who(s, p)} sacrifice${p === 0 && s.names[0] === 'You' ? '' : 's'} ${defOf(v).name}.`); die(s, v); }
         if (def.type === 'instant' || def.type === 'sorcery') { P.spellCast = true; for (const y of s.bf) { const dy = defOf(y); if (y.ctrl === p && dy.craft) for (const f of dy.craft) s.todo.push({ fx: f, ctrl: p, src: y.iid, name: dy.name }); } }
         const it = { sid: s.nid++, kind: 'spell', card: c, ctrl: p, target: tf ? a.target : undefined, fleet: m.fleet, kick: m.kick, echo: m.echo, mask: m.mask, mode: def.modes ? (a.mode || 0) : undefined };
         s.stack.push(it); s.prio = 1 - p; s.passCount = 1;
@@ -2323,9 +2595,10 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
       }
       case 'unmask': { const x = perm(s, a.id); if (!x || x.ctrl !== p || !x.down) throw new Error('nothing to unmask'); const rd = CARDS[x.c], plan = planFor(s, p, parseCost(rd.unmask ? rd.unmask.cost : rd.cost), false, null); if (!plan) throw new Error('cannot pay'); for (const id of plan) perm(s, id).tapped = true; x.down = false; if (rd.ecp) x.counters += rd.ecp; if (rd.ect) x.traits = rd.ect.slice(); ev(s, { t: 'flip', id: x.iid }); ev(s, { t: 'buff', id: x.iid }); log(s, `${who(s, p)} unmask${p === 0 && s.names[0] === 'You' ? '' : 's'} ${rd.name}.`); for (const f of (rd.unmask && rd.unmask.fx) || []) s.todo.push({ fx: f, ctrl: p, src: x.iid, name: rd.name }); break; }
       case 'act': {
-        const x = perm(s, a.id), A = x && x.ctrl === p && defOf(x).act; if (!A) throw new Error('no ability'); if ((A.ch | 0) > (P.charge | 0)) throw new Error('no charge'); if (A.ch) P.charge -= A.ch;
+        const x = perm(s, a.id), A = x && x.ctrl === p && !x.conf && actsOf(defOf(x))[a.ai | 0]; if (!A) throw new Error('no ability'); if ((A.ch | 0) > (P.charge | 0)) throw new Error('no charge'); if (A.ch) P.charge -= A.ch;
         const plan = planFor(s, p, parseCost(A.cost || ''), false, A.tap ? x.iid : null), tf = A.fx.find(f => f.tg);
         if (!plan || (A.tap && x.tapped) || (tf && !targetOK(s, p, tf, a.target))) throw new Error('cannot use ability');
+        const xName = defOf(x).name; if (A.sac) { const v = A.sac === 'self' ? x : perm(s, a.sac); if (!v || (A.sac !== 'self' && !sacOK(s, p, v, A.sac, x))) throw new Error('needs a sacrifice'); for (const id of plan) perm(s, id).tapped = true; if (A.tap) x.tapped = true; log(s, `${who(s, p)} sacrifice${p === 0 && s.names[0] === 'You' ? '' : 's'} ${defOf(v).name}.`); die(s, v); for (const f of A.fx) s.todo.push({ fx: f, ctrl: p, src: A.sac === 'self' ? null : x.iid, name: xName, target: f.tg ? a.target : undefined, spell: true }); break; }
         for (const id of plan) perm(s, id).tapped = true; if (A.tap) x.tapped = true;
         log(s, `${who(s, p)} use${p === 0 && s.names[0] === 'You' ? '' : 's'} ${defOf(x).name}'s ability${tf ? ' on ' + tgName(s, a.target) : ''}.`); ev(s, { t: 'buff', id: x.iid });
         for (const f of A.fx) s.todo.push({ fx: f, ctrl: p, src: x.iid, name: defOf(x).name, target: f.tg ? a.target : undefined, spell: true });
@@ -2333,7 +2606,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
       }
       case 'attack': {
         const ids = (a.ids || []).filter(id => d.eligible.includes(id));
-        for (const id of ids) { const x = perm(s, id); x.attacking = true; if (!has(x, 'vigilance')) x.tapped = true; }
+        for (const id of ids) { const x = perm(s, id); x.attacking = true; if (!has(x, 'vigilance')) x.tapped = true; const dx = defOf(x); if (dx.atk && !x.conf) for (const f of dx.atk) s.todo.push({ fx: f, ctrl: p, src: x.iid, name: dx.name }); }
         if (ids.length) { log(s, `${who(s, p)} attack${p === 0 && s.names[0] === 'You' ? '' : 's'} with ${ids.map(id => defOf(perm(s, id)).name).join(', ')}.`); ev(s, { t: 'attack', ids }); }
         s.phase = 'afterAttack'; s.win = ids.length ? [1 - p] : []; break;
       }
@@ -2379,6 +2652,8 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
       case 'smash': return mine ? -50 : 6 + (defOf(x).r || 3);
       case 'mend': return mine && x.counters < 0 ? 3 - x.counters * 3 : -5;
       case 'train': case 'trait': case 'inherit': return mine ? 5 + val(x) * 0.3 : -50;
+      case 'confound': return mine ? -50 : (x.attacking || x.blocking != null ? 2 : 0) + val(x) * 0.3 + (defOf(x).kw.length + (defOf(x).lord ? 2 : 0)) * 1.2 - 2;
+      case 'bite': { if (mine) return -50; const pw = Math.max(0, ...creatures(s, me).map(y => power(y))); return pw >= tough(x) - x.dmg ? val(x) + 4 : pw > 0 ? 0.5 : -5; }
       case 'tap': return mine || x.tapped ? -5 : s.active === me && s.phase === 'main1' ? val(x) * 0.7 : s.active !== me && s.phase === 'main1' && canAttack(x) ? val(x) * 0.7 : -1;
       case 'arrest': return mine ? -50 : x.detain != null ? -1 : x.attacking ? val(x) * 2 : val(x) * (x.tapped ? 0.3 : 1);
       case 'counters': return mine ? 6 + val(x) * 0.3 : -50;
@@ -2403,6 +2678,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   function scoreCast(s, a, me) {
     const c = (a.gy ? s.players[me].gy : s.players[me].hand).find(x => x.iid === a.iid), d = CARDS[c.c], opp = 1 - me, O = s.players[opp], P = s.players[me];
     const myTurnMain = s.active === me && !s.stack.length && (s.phase === 'main1' || s.phase === 'main2');
+    if (a.sac != null) { const b = Object.assign({}, a); delete b.sac; return scoreCast(s, b, me) - (val(perm(s, a.sac)) * 0.9 + 1.5); }
     if (a.mask) return myTurnMain ? (s.bf.filter(x => x.ctrl === me && defOf(x).type === 'land').length < cmc(d) ? 7 : 1.5) : -1;
     if (d.type === 'relic') return myTurnMain ? 8 + d.r * 2 : -1;
     if (d.type === 'aura') { const x = a.target && perm(s, a.target.id); if (!x || !myTurnMain) return -1; const mine = x.ctrl === me; const hostile = d.aura.pacify || (d.aura.p || 0) < 0 || (d.aura.t || 0) < 0; return hostile ? (mine ? -50 : d.aura.pacify ? val(x) * 2 + 3 : (tough(x) + (d.aura.t || 0) <= 0 ? val(x) * 3 + 4 : val(x))) : (mine ? 4 + val(x) * 0.5 + (d.aura.p || 0) : -50); }
@@ -2424,6 +2700,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
       switch (f.k) {
         case 'mendAll': { const k = creatures(s, me).reduce((a, y) => a + Math.max(0, -y.counters), 0); v = k >= 2 ? 2 + k * 2 : castFxs(d, a).length > 1 ? 0 : -5; break; }
         case 'ramp': v = myTurnMain && P.lib.some(c => CARDS[c.c].basic) ? 9 : -5; break;
+        case 'build': v = myTurnMain ? 2.5 : 0; break; case 'tutor': v = myTurnMain ? 3.5 : 0; break; case 'loot': v = P.lib.length < 8 ? -9 : myTurnMain ? 3.5 : 1; break; case 'edict': v = creatures(s, opp).length ? 8 : -5; break; case 'reanimate': v = P.gy.some(g => CARDS[g.c].type === 'creature') ? 9 : (castFxs(d, a).length > 1 ? 0 : -5); break;
         case 'charge': v = myTurnMain ? 1 + f.n : 0; break; case 'assemble': v = myTurnMain ? 3 + f.n * 2.5 : -1; break;
         case 'mill': v = P.lib.length < 14 ? -9 : 0.5; break;
         case 'wager': v = 1.5; break;
@@ -2531,13 +2808,14 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     if (best) return best;
     const mainNow = s.active === me && (s.phase === 'main1' || s.phase === 'main2');
     for (const a of acts) if (a.type === 'act') {
-      const x = perm(s, a.id), A = defOf(x).act; let v = 0;
+      const x = perm(s, a.id), A = actsOf(defOf(x))[a.ai | 0]; let v = 0; if (a.sac != null) v -= A.sac === 'self' ? val(x) + 2 : val(perm(s, a.sac)) * 0.9 + 1.5;
       for (const f of A.fx) switch (f.k) {
         case 'draw': v += P.lib.length < 9 ? -9 : s.phase === 'end' || s.phase === 'main2' ? 5 : -1; break;
         case 'mill': v += P.lib.length < 14 ? -9 : 0; break;
         case 'gain': v += 1; break; case 'drain': case 'ping': v += f.n >= s.players[opp].life ? 1000 : s.phase === 'end' || s.phase === 'main2' ? 4 : -1; break;
         case 'token': v += mainNow && s.phase === 'main2' ? 5 : -1; break; case 'regrow': v += P.gy.some(g => CARDS[g.c].type === 'creature') && (s.phase === 'end' || s.phase === 'main2') ? 5 : -5; break;
         case 'grow': v += s.phase === 'end' || s.phase === 'main2' ? 4 : -1; break;
+        case 'build': v += s.phase === 'main2' || s.phase === 'end' ? 3 : -1; break; case 'tutor': v += s.phase === 'main2' ? 3 : -1; break; case 'loot': v += P.lib.length < 9 ? -9 : s.phase === 'end' || s.phase === 'main2' ? 4 : -1; break; case 'edict': v += creatures(s, opp).length ? 7 : -5; break; case 'reanimate': v += P.gy.some(g => CARDS[g.c].type === 'creature') ? 8 : -5; break;
         case 'lvl': v += s.phase === 'main2' ? 4 + (defOf(x).lv.tiers.some(q => q[0] === (x.lvl | 0) + 1) ? 3 : 0) : -5; break;
         case 'charge': v += s.phase === 'main2' || s.phase === 'end' ? 2 : -1; break; case 'assemble': v += s.phase === 'main2' || s.phase === 'end' ? 2 + f.n * 2 : -1; break;
         case 'mendSelf': v += x.counters < 0 && (s.phase === 'end' || s.phase === 'main2') ? 3 - x.counters * 2 : -5; break;
@@ -2605,7 +2883,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     for (const id of spells) { const c = parseCost(CARDS[id].cost); for (const k of cols) { w[k] = (w[k] || 0) + c[k]; tot += c[k]; } }
     const gates0 = picks.filter(id => CARDS[id].type === 'land' && (CARDS[id].produces.length === 5 || CARDS[id].produces.every(c => cols.includes(c)))).sort((a, b) => CARDS[b].r - CARDS[a].r), gates = gates0.slice(0, gates0.some(id => CARDS[id].site) ? 5 : 3);
     const nLand = Math.max(30 - spells.length, 12), nb = nLand - gates.length, lands = gates.slice();
-    let left = nb; cols.forEach((c, i) => { let n = i === cols.length - 1 ? left : Math.max(tot ? Math.round(nb * w[c] / tot) : 0, Math.min(2, left)); n = Math.min(n, left); left -= n; for (let k = 0; k < n; k++) lands.push(BASICS[c].id); });
+    let left = nb; cols.forEach((c, i) => { let n = i === cols.length - 1 ? left : Math.max(tot ? Math.round(nb * w[c] / tot) : 0, Math.min(w[c] >= 4 ? 4 : 2, left)); n = Math.min(n, left); left -= n; for (let k = 0; k < n; k++) lands.push(BASICS[c].id); });
     return { deck: spells.concat(lands), spells, lands, colors: cols };
   }
 
@@ -2629,7 +2907,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   const RAR = { c: 'common', u: 'uncommon', r: 'rare', b: 'basic' };
   const plain = t => t.replace(/\{T\}/g, 'Tap').replace(/\{([WUBRG])\}/g, (m, c) => COLOR_NAME[c]).replace(/[{}]/g, '');
   const cardLine = d => plain(cardLine0(d));
-  const cardLine0 = d => `${d.name} [${RAR[d.rar] || 'token'}] ${d.type === 'land' ? 'Land' : (d.cost || '0') + ' ' + typeLine(d) + (d.type === 'creature' ? ' ' + d.p + '/' + d.t : '')} — ${rulesText(d).join(' ') || 'no abilities'}`;
+  const cardLine0 = d => `${d.name} [${RAR[d.rar] || 'token'}] ${d.type === 'land' ? 'Land' : (d.cost || '0') + ' ' + typeLine(d) + (d.type === 'creature' ? ' ' + d.p + '/' + d.t : '')} — ${rulesText(d).join(' / ') || 'no abilities'}`;
   function setPrimer(set) {
     const S0 = SETS[set], pool = Object.values(CARDS).filter(d => d.set === set);
     return `SET: ${S0.name}. Costs: digits are generic mana; W U B R G are White Blue Black Red Green.\n` +
@@ -8327,15 +8605,15 @@ const Art = (() => {
   }
   let scratch = null;
   function drawFigure(g, d, x, y, w, h, rnd, sun, opt) {
-    const TK = { Hob: 'hob', Warden: 'warden', Tidefolk: 'tide', Emberkin: 'ember', Stonekin: 'giant', Beastfolk: 'beast' }, HT = { Human: 0, Spirit: 'spirit', Risen: 'risen', Noble: 'noble', Company: 'explorer' }, royal = d.art === 'crown';
+    const TK = { Hob: 'hob', Warden: 'warden', Tidefolk: 'tide', Emberkin: 'ember', Stonekin: 'giant', Beastfolk: 'beast' }, HT = { Human: 0, Spirit: 'spirit', Risen: 'risen', Noble: 'noble', Company: 'explorer', Mason: 0, Scribe: 0, Stoker: 0, Climber: 0, Unspoken: 'spirit' }, royal = d.art === 'crown';
     let key = null, kind = null;
-    if (d.mimic) key = ['hob', 'warden', 'tide'][Math.floor(rnd() * 3)]; else if (TK[d.tribe]) key = TK[d.tribe];
-    else if (d.tribe in HT) { key = 'human'; kind = HT[d.tribe] || HK[d.art] || 'villager'; if (royal && !HT[d.tribe]) kind = 'royal'; }
+    if (d.mimic && d.set !== 'babel') key = ['hob', 'warden', 'tide'][Math.floor(rnd() * 3)]; else if (TK[d.tribe]) key = TK[d.tribe];
+    else if (d.tribe in HT) { key = 'human'; kind = HT[d.tribe] || HK[d.art] || 'villager'; if (royal && !HT[d.tribe]) kind = d.set === 'babel' ? ({ Mason: 'soldier', Scribe: 'mage', Stoker: 'torch', Climber: 'explorer' })[d.tribe] || 'herald' : 'royal'; }
     else if (!d.tribe && HK[d.art] && d.art !== 'sprout') { key = 'human'; kind = HK[d.art]; }
     else if (FIG[d.art] && d.art !== 'human' && d.art !== 'beast') key = d.art;
     if (!key || !FIG[key]) return false;
     const F0 = FP[key], cl = F0.cl[Math.floor(rnd() * F0.cl.length)], hatc = F0.cl[Math.floor(rnd() * F0.cl.length)], kw = d.kw || [], fx = [].concat(d.etb || [], d.act ? d.act.fx : []);
-    const v = { hat: Math.floor(rnd() * 3), crown: !!d.lord || royal || (d.rar === 'r' && key !== 'hob' && key !== 'human'), item: F0.items[Math.floor(rnd() * F0.items.length)], kind, hair: Math.floor(rnd() * 3), beard: rnd() < 0.22, grim: (d.colors || []).includes('B') || (d.colors || []).includes('R') && rnd() < 0.5 };
+    const v = { hat: Math.floor(rnd() * 3), crown: d.set === 'babel' ? false : !!d.lord || royal || (d.rar === 'r' && key !== 'hob' && key !== 'human'), item: F0.items[Math.floor(rnd() * F0.items.length)], kind, hair: Math.floor(rnd() * 3), beard: rnd() < 0.22, grim: (d.colors || []).includes('B') || (d.colors || []).includes('R') && rnd() < 0.5 };
     if (key === 'human') v.item = ({ soldier: ['spear', 'spear', 'dagger'], mage: ['staff'], herald: ['spear'], rogue: ['dagger'], torch: ['torch'], villager: ['none', 'torch', 'spear', 'lantern'], explorer: ['lantern', 'none', 'spear'], noble: ['none', 'dagger'], risen: ['none'], spirit: ['none', 'lantern'], royal: ['staff'] })[kind].slice().sort(() => rnd() - 0.5)[0];
     const nm = d.name.toLowerCase(), pick = (re, it) => { if (re.test(nm)) v.item = it; };
     if (kw.includes('deathtouch') && key !== 'giant') v.item = 'dagger'; if (kw.includes('reach') && key === 'warden') v.item = 'bow'; if (fx.some(f => f.k === 'dmg') && key === 'giant') v.item = 'boulder'; if (fx.some(f => f.k === 'dmg') && key === 'ember') v.item = 'torch'; if (fx.some(f => f.k === 'draw') && key === 'tide') v.item = 'staff';
@@ -8391,18 +8669,59 @@ const Art = (() => {
     ['Ilva the archive clerk', { art: 'scroll', colors: ['U'] }, { spire: ['Archive Clerk', 'Second Draft', 'Flash of Insight', 'Hush'] }],
   ], CASTBY = {};
   for (const [who, fig, where] of CAST) for (const set of Object.keys(where)) for (const n of where[set]) CASTBY[set + '|' + n] = { who, fig };
+  // Babel: every picture is somewhere on or in the unfinished tower. The floor depends on the card's first colour.
+  function towerScene(g, d, x, y, w, h, rnd, sun) {
+    const k = (d.colors || [])[0] || 'C', multi = (d.colors || []).length > 1, X = f => x + f * w, Y = f => y + f * h, dk = sun.dark, land = d.type === 'land';
+    const stone = { W: ['#e9dcc0', '#b79f78'], U: ['#b9c6d6', '#6f7f96'], B: ['#6a6072', '#2f2a38'], R: ['#b9806a', '#5e3528'], G: ['#b7b996', '#6a7250'], C: ['#c9c2b4', '#7d7668'] }[k];
+    const bricks = (bx, by, bw, bh, rows) => { g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = Math.max(0.5, h * 0.004); for (let r = 1; r < rows; r++) { const yy = by + bh * r / rows; g.beginPath(); g.moveTo(bx, yy); g.lineTo(bx + bw, yy); g.stroke(); const off = r % 2 ? 0.5 : 0; for (let c = off; c < 3; c++) { const xx = bx + bw * (c + 0.25 + rnd() * 0.1) / 3; if (xx > bx + bw) continue; g.beginPath(); g.moveTo(xx, yy); g.lineTo(xx, yy - bh / rows); g.stroke(); } } };
+    const fill = (a, b, x0, y0, x1, y1) => { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, a); gr.addColorStop(1, b); g.fillStyle = gr; };
+    // the tower itself, far off: stepped tiers winding up into cloud, unfinished at the top
+    const distant = (cx, base, sc, al) => { g.save(); g.globalAlpha = al; let ww = w * 0.34 * sc, yy = base; for (let t = 0; t < 7; t++) { const th = h * 0.085 * sc * (1 - t * 0.04); fill(stone[0], stone[1], cx - ww / 2, 0, cx + ww / 2, 0); g.beginPath(); g.moveTo(cx - ww / 2, yy); g.lineTo(cx - ww / 2 + ww * 0.04, yy - th); g.lineTo(cx + ww / 2 - ww * 0.04, yy - th - (t === 6 ? th * 0.5 : 0)); g.lineTo(cx + ww / 2, yy); g.closePath(); g.fill(); g.fillStyle = 'rgba(0,0,0,.35)'; for (let a = 0; a < 5 - (t > 4 ? 2 : 0); a++) { const ax = cx - ww * 0.38 + ww * 0.76 * (a + 0.5) / (5 - (t > 4 ? 2 : 0)); g.beginPath(); g.arc(ax, yy - th * 0.45, th * 0.2, Math.PI, 0); g.lineTo(ax + th * 0.2, yy - th * 0.1); g.lineTo(ax - th * 0.2, yy - th * 0.1); g.fill(); } g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = h * 0.006; g.beginPath(); g.moveTo(cx - ww / 2, yy); g.lineTo(cx + ww / 2, yy - th * 0.35); g.stroke(); yy -= th; ww *= 0.84; }
+      g.strokeStyle = dk; g.lineWidth = h * 0.008; g.beginPath(); g.moveTo(cx + ww * 0.2, yy); g.lineTo(cx + ww * 0.2, yy - h * 0.09 * sc); g.lineTo(cx + ww * 0.75, yy - h * 0.06 * sc); g.stroke(); g.restore(); };
+    if (land || k === 'C' || multi) distant(X(land ? 0.5 : 0.24 + rnd() * 0.5), Y(0.86), land ? 1.5 : 0.95, land ? 1 : 0.8);
+    if (land) return;
+    const pillar = (fx, fw, top) => { fill(stone[0], stone[1], X(fx), 0, X(fx + fw), 0); g.fillRect(X(fx), Y(top), w * fw, h * (1 - top)); bricks(X(fx), Y(top), w * fw, h * (1 - top), 9); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(X(fx + (fx < 0.5 ? fw * 0.8 : 0)), Y(top), w * fw * 0.2, h * (1 - top)); };
+    const arch = (x0, x1, spring, rise) => { fill(stone[0], stone[1], 0, Y(0), 0, Y(spring)); g.beginPath(); g.moveTo(X(x0), Y(-0.02)); g.lineTo(X(x1), Y(-0.02)); g.lineTo(X(x1), Y(spring)); g.quadraticCurveTo(X((x0 + x1) / 2), Y(spring - rise * 2), X(x0), Y(spring)); g.closePath(); g.fill(); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = h * 0.01; g.beginPath(); g.moveTo(X(x1), Y(spring)); g.quadraticCurveTo(X((x0 + x1) / 2), Y(spring - rise * 2), X(x0), Y(spring)); g.stroke(); };
+    if (k === 'W' && !multi) { // the building face: half-laid wall, scaffold poles, a crane
+      fill(stone[0], stone[1], 0, Y(0.3), 0, Y(1)); g.beginPath(); g.moveTo(X(0), Y(1)); g.lineTo(X(0), Y(0.42)); let px = 0; while (px < 0.46) { const st = 0.05 + rnd() * 0.05, ph = 0.42 + px * 0.5 + rnd() * 0.04; g.lineTo(X(px), Y(ph)); g.lineTo(X(px + st), Y(ph)); px += st; } g.lineTo(X(px), Y(1)); g.closePath(); g.fill(); bricks(X(0), Y(0.42), w * 0.5, h * 0.58, 10);
+      g.strokeStyle = '#5a4026'; g.lineWidth = h * 0.014; for (const fx of [0.62, 0.78, 0.94]) { g.beginPath(); g.moveTo(X(fx), Y(1)); g.lineTo(X(fx + 0.01), Y(0.12 + rnd() * 0.1)); g.stroke(); } g.lineWidth = h * 0.01; for (const fy of [0.34, 0.58, 0.8]) { g.beginPath(); g.moveTo(X(0.58), Y(fy)); g.lineTo(X(1), Y(fy - 0.02)); g.stroke(); } g.lineWidth = h * 0.006; g.beginPath(); g.moveTo(X(0.62), Y(0.58)); g.lineTo(X(0.78), Y(0.34)); g.moveTo(X(0.78), Y(0.8)); g.lineTo(X(0.94), Y(0.58)); g.stroke();
+      g.strokeStyle = dk; g.lineWidth = h * 0.012; g.beginPath(); g.moveTo(X(0.1), Y(0.44)); g.lineTo(X(0.14), Y(0.1)); g.lineTo(X(0.4), Y(0.2)); g.stroke(); g.lineWidth = h * 0.004; g.beginPath(); g.moveTo(X(0.36), Y(0.18)); g.lineTo(X(0.36), Y(0.36)); g.stroke(); g.fillStyle = stone[1]; g.fillRect(X(0.33), Y(0.36), w * 0.06, h * 0.05);
+    } else if (k === 'U' && !multi) { // the scriptorium: shelves of scrolls, a tall window, hanging lamps
+      for (const side of [0, 1]) { const bx = side ? 0.76 : 0, bw = 0.24; fill('#4a3b2e', '#2a2018', X(bx), 0, X(bx + bw), 0); g.fillRect(X(bx), Y(0), w * bw, h); for (let r = 0; r < 6; r++) { const ry = 0.06 + r * 0.16; g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(X(bx + 0.015), Y(ry), w * (bw - 0.03), h * 0.12); for (let c = 0; c < 6; c++) { if (rnd() < 0.2) continue; const cx = X(bx + 0.035 + c * 0.034), cy = Y(ry + 0.075 + (rnd() - 0.5) * 0.02); g.fillStyle = ['#efe3c4', '#d9c79c', '#c9d6e6', '#e6cfa8'][Math.floor(rnd() * 4)]; g.beginPath(); g.arc(cx, cy, h * 0.022, 0, 7); g.fill(); g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(cx, cy, h * 0.008, 0, 7); g.fill(); } } }
+      arch(0.24, 0.76, 0.3, 0.13); g.strokeStyle = 'rgba(40,50,70,.5)'; g.lineWidth = h * 0.008; for (const fx of [0.4, 0.5, 0.6]) { g.beginPath(); g.moveTo(X(fx), Y(0.1)); g.lineTo(X(fx), Y(0.62)); g.stroke(); } g.beginPath(); g.moveTo(X(0.24), Y(0.62)); g.lineTo(X(0.76), Y(0.62)); g.stroke();
+      fill(stone[1], '#3a4252', 0, Y(0.62), 0, Y(1)); g.fillRect(X(0.24), Y(0.62), w * 0.52, h * 0.38); g.strokeStyle = 'rgba(255,255,255,.12)'; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(X(0.5 + (i - 2.5) * 0.06), Y(0.62)); g.lineTo(X(0.5 + (i - 2.5) * 0.2), Y(1)); g.stroke(); }
+    } else if (k === 'B' && !multi) { // the lower halls: a row of pillars going back into the dark, chains, one far light
+      fill('#1b1622', '#07060b', 0, Y(0), 0, Y(1)); g.globalAlpha = 0.72; g.fillRect(x, y, w, h); g.globalAlpha = 1; const lx = X(0.5 + (rnd() - 0.5) * 0.2), gl = g.createRadialGradient(lx, Y(0.5), 2, lx, Y(0.5), h * 0.5); gl.addColorStop(0, 'rgba(190,170,255,.55)'); gl.addColorStop(1, 'rgba(190,170,255,0)'); g.fillStyle = gl; g.fillRect(x, y, w, h);
+      for (let i = 3; i >= 0; i--) { const dw = 0.05 + i * 0.035, off = 0.34 - i * 0.11; for (const sgn of [-1, 1]) { const px = 0.5 + sgn * (0.5 - off) - dw / 2; g.globalAlpha = 0.55 + i * 0.15; pillar(px, dw, 0); g.fillStyle = stone[1]; g.fillRect(X(px - dw * 0.15), Y(0.06 + (3 - i) * 0.05), w * dw * 1.3, h * 0.03); } } g.globalAlpha = 1;
+      g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = h * 0.006; g.setLineDash([h * 0.02, h * 0.012]); for (let i = 0; i < 3; i++) { const cx = X(0.3 + rnd() * 0.4); g.beginPath(); g.moveTo(cx, Y(0)); g.lineTo(cx, Y(0.15 + rnd() * 0.25)); g.stroke(); } g.setLineDash([]);
+    } else if (k === 'R' && !multi) { // the furnace floors: a firemouth, pipes, the lift chains
+      fill('#3a1d18', '#140807', 0, Y(0), 0, Y(1)); g.globalAlpha = 0.6; g.fillRect(x, y, w, h); g.globalAlpha = 1; const fx = 0.5 + (rnd() < 0.5 ? -0.24 : 0.24);
+      fill(stone[0], stone[1], 0, Y(0.2), 0, Y(1)); g.beginPath(); g.moveTo(X(fx - 0.26), Y(1)); g.lineTo(X(fx - 0.22), Y(0.3)); g.quadraticCurveTo(X(fx), Y(0.12), X(fx + 0.22), Y(0.3)); g.lineTo(X(fx + 0.26), Y(1)); g.closePath(); g.fill(); bricks(X(fx - 0.24), Y(0.3), w * 0.48, h * 0.7, 9);
+      const fg = g.createRadialGradient(X(fx), Y(0.78), 2, X(fx), Y(0.72), h * 0.3); fg.addColorStop(0, '#fff3b0'); fg.addColorStop(0.35, '#ff9a3c'); fg.addColorStop(1, '#8a1f10'); g.fillStyle = fg; g.beginPath(); g.moveTo(X(fx - 0.13), Y(1)); g.lineTo(X(fx - 0.13), Y(0.66)); g.quadraticCurveTo(X(fx), Y(0.44), X(fx + 0.13), Y(0.66)); g.lineTo(X(fx + 0.13), Y(1)); g.closePath(); g.fill();
+      const gl = g.createRadialGradient(X(fx), Y(0.75), 2, X(fx), Y(0.75), h * 0.7); gl.addColorStop(0, 'rgba(255,150,60,.5)'); gl.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = gl; g.fillRect(x, y, w, h);
+      g.strokeStyle = '#2a1512'; g.lineWidth = h * 0.03; g.beginPath(); g.moveTo(X(1 - fx - 0.1), Y(0)); g.lineTo(X(1 - fx - 0.1), Y(0.3)); g.lineTo(X(1 - fx + 0.2), Y(0.3)); g.stroke(); g.lineWidth = h * 0.007; g.setLineDash([h * 0.022, h * 0.012]); for (const cx of [1 - fx, 1 - fx + 0.08]) { g.beginPath(); g.moveTo(X(cx), Y(0)); g.lineTo(X(cx), Y(0.62)); g.stroke(); } g.setLineDash([]); g.fillStyle = '#2a1512'; g.fillRect(X(1 - fx - 0.05), Y(0.62), w * 0.18, h * 0.05);
+    } else if (k === 'G' && !multi) { // the garden level: open arcades overgrown, hanging vines and ropes
+      pillar(0, 0.1, 0); pillar(0.9, 0.1, 0); arch(0.1, 0.9, 0.24, 0.1); fill('#7f9a5a', '#3f5a32', 0, Y(0.7), 0, Y(1)); g.beginPath(); g.moveTo(X(0), Y(1)); g.lineTo(X(0), Y(0.76)); for (let i = 1; i <= 8; i++) g.quadraticCurveTo(X((i - 0.5) / 8), Y(0.68 + rnd() * 0.06), X(i / 8), Y(0.76 + rnd() * 0.03)); g.lineTo(X(1), Y(1)); g.closePath(); g.fill();
+      for (let i = 0; i < 9; i++) { const vx = X(0.04 + rnd() * 0.92), len = 0.14 + rnd() * 0.3, sway = (rnd() - 0.5) * 0.06; g.strokeStyle = i % 3 ? '#3f6a34' : '#6a4a2a'; g.lineWidth = h * (i % 3 ? 0.008 : 0.005); g.beginPath(); g.moveTo(vx, Y(0.02)); g.quadraticCurveTo(vx + w * sway, Y(len * 0.6), vx + w * sway * 0.5, Y(len)); g.stroke(); if (i % 3) for (let j = 1; j < 6; j++) { g.fillStyle = j % 2 ? '#5f8f45' : '#86b060'; g.beginPath(); g.ellipse(vx + w * sway * 0.5 * j / 5 + (j % 2 ? 1 : -1) * h * 0.014, Y(len * j / 5), h * 0.018, h * 0.009, j, 0, 7); g.fill(); } }
+    } else { // gold, colourless: an open landing with a parapet and the stair going on up
+      pillar(0, 0.08, 0.1); pillar(0.92, 0.08, 0.1); fill(stone[0], stone[1], 0, Y(0.74), 0, Y(1)); g.fillRect(x, Y(0.8), w, h * 0.2); for (let i = 0; i < 9; i++) g.fillRect(X(i / 9 + 0.01), Y(0.74), w * 0.07, h * 0.07); bricks(x, Y(0.8), w, h * 0.2, 4);
+    }
+  }
   function drawArt(g, d, x, y, w, h, opt) {
     const G = (opt && opt.fg) || g;
     const F = FR[frameKey(d)]; let sd = hash(d.name); const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
     g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
     const sun = scenery(g, d, x, y, w, h, rnd);
+    const BB = d.set === 'babel';
     if (d.rar === 'r') { const hl = g.createRadialGradient(x + w / 2, y + h * 0.5, h * 0.1, x + w / 2, y + h * 0.5, h * 0.6); hl.addColorStop(0, 'rgba(255,240,170,.55)'); hl.addColorStop(1, 'rgba(255,240,170,0)'); g.fillStyle = hl; g.fillRect(x, y, w, h); }
     const area = w * h, bigN = Math.round(Math.max(140, Math.min(1000, area / 62)));
     painterly(g, x, y, w, h, rnd, bigN, h * 0.085, 0.62);
+    if (BB) { g.save(); towerScene(g, d, x, y, w, h, rnd, sun); g.restore(); painterly(g, x, y, w, h, rnd, Math.round(bigN * 0.5), h * 0.04, 0.35); }
     const cs = CASTBY[(d.set || '') + '|' + d.name]; let built = false, spellCast = false;
     if (cs) { let s2 = hash(cs.who); const r2 = () => (s2 = (s2 * 16807) % 2147483647) / 2147483647, isC = d.type === 'creature';
       built = drawFigure(G, Object.assign({ kw: [], rar: 'c', type: 'creature' }, cs.fig, { name: cs.who, kw: isC ? d.kw : (cs.fig.kw || []) }), x, y, w, h, r2, sun, isC ? null : { fx: 0.3 }); spellCast = built && !isC; }
-    if (!built && d.type === 'creature' && !d.tribe && !d.mimic && AK[d.art]) built = reliefCreature(G, d, x, y, w, h, rnd, sun);
+    if (!built && BB && d.type !== 'creature' && d.type !== 'land' && d.type !== 'relic') { const tr = d.tribe || ({ W: 'Mason', U: 'Scribe', B: 'Unspoken', R: 'Stoker', G: 'Climber' })[(d.colors || [])[0]]; if (tr) { built = drawFigure(G, { type: 'creature', set: 'babel', tribe: tr, colors: d.colors, kw: [], rar: 'c', name: d.name, art: ({ Mason: 'soldier', Scribe: 'scroll', Stoker: 'flame', Climber: 'banner', Unspoken: 'wisp' })[tr] }, x, y, w, h, rnd, sun, { fx: 0.3 }); spellCast = built; } }
+    if (!built && d.type === 'creature' && ((!d.tribe && !d.mimic) || d.set === 'babel') && AK[d.art] && d.art !== 'angel') built = reliefCreature(G, d, x, y, w, h, rnd, sun);
     if (!built) built = d.type === 'creature' && drawFigure(G, d, x, y, w, h, rnd, sun);
     if (spellCast) { const s = h * 0.46 / 48, gx = x + w * 0.7, gy0 = y + h * 0.36, gl = G.createRadialGradient(gx, gy0, 2, gx, gy0, h * 0.42); gl.addColorStop(0, 'rgba(255,250,220,.8)'); gl.addColorStop(0.4, F[0] + 'aa'); gl.addColorStop(1, F[0] + '00'); G.fillStyle = gl; G.fillRect(x, y, w, h);
       G.strokeStyle = 'rgba(255,250,220,.6)'; G.lineWidth = h * 0.012; G.lineCap = 'round'; G.beginPath(); G.moveTo(x + w * 0.42, y + h * 0.5); G.quadraticCurveTo(x + w * 0.52, y + h * 0.34, gx - 20 * s, gy0 + 4 * s); G.stroke();
@@ -8415,7 +8734,7 @@ const Art = (() => {
       const dark = (d.colors || []).includes('B') && frameKey(d) !== 'M';
       drawGlyph(G, d.art, ox, oy, s, sk ? sk[0] : dark ? '#f1e8ff' : '#fffdf2', sk ? sk[1] : dark ? '#a99ac4' : F[0] === '#f6efd6' ? '#e4d5a0' : F[0], sk ? '#2a1c12' : F[2], true);
     }
-    { const dk = sun.dark; g.fillStyle = dk; for (const sgn of [0, 1]) for (let i = 0; i < 7; i++) { const bx = x + (sgn ? w - rnd() * w * 0.2 : rnd() * w * 0.2), bh = h * (0.1 + rnd() * 0.16), bw = h * 0.02; g.beginPath(); g.moveTo(bx - bw, y + h); g.quadraticCurveTo(bx + (rnd() - 0.5) * bw * 4, y + h - bh * 0.6, bx + (rnd() - 0.5) * bw * 6, y + h - bh); g.quadraticCurveTo(bx + bw * 0.5, y + h - bh * 0.5, bx + bw, y + h); g.fill(); } }
+    if (!BB) { const dk = sun.dark; g.fillStyle = dk; for (const sgn of [0, 1]) for (let i = 0; i < 7; i++) { const bx = x + (sgn ? w - rnd() * w * 0.2 : rnd() * w * 0.2), bh = h * (0.1 + rnd() * 0.16), bw = h * 0.02; g.beginPath(); g.moveTo(bx - bw, y + h); g.quadraticCurveTo(bx + (rnd() - 0.5) * bw * 4, y + h - bh * 0.6, bx + (rnd() - 0.5) * bw * 6, y + h - bh); g.quadraticCurveTo(bx + bw * 0.5, y + h - bh * 0.5, bx + bw, y + h); g.fill(); } }
     painterly(g, x, y, w, h, rnd, Math.round(bigN * 0.8), h * 0.032, 0.3);
     const fog = g.createLinearGradient(0, y + h * 0.72, 0, y + h); fog.addColorStop(0, 'rgba(255,255,255,0)'); fog.addColorStop(1, 'rgba(255,255,255,.16)'); g.fillStyle = fog; g.fillRect(x, y, w, h);
     for (let i = 0; i < 320; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.05)'; g.fillRect(x + rnd() * w, y + rnd() * h, h * 0.012, h * 0.006); }
@@ -8449,6 +8768,7 @@ const Art = (() => {
     hollow: { p0: '#fffaf0', p1: '#e9dfc4', ink: '#17130f', sub: '#4a3d2a', win: 'rect', tex: 'diag', rule: 'rgba(60,45,20,.3)' },
     eclipse: { p0: '#3a3547', p1: '#1c1925', ink: '#f1eadb', sub: '#b9aec9', win: 'rect', tex: 'ash', rule: 'rgba(255,240,210,.3)', dim: true },
     grave: { p0: '#efe1bb', p1: '#c9b381', ink: '#2a1a0e', sub: '#5a4022', win: 'gothic', tex: 'hatch', rule: 'rgba(70,40,10,.35)' },
+    babel: { p0: '#f4ead2', p1: '#d2bd90', ink: '#241a10', sub: '#6a4f2a', win: 'gothic', tex: 'hatch', rule: 'rgba(80,55,20,.35)' },
     brass: { p0: '#f3e2b8', p1: '#c9a25a', ink: '#23180a', sub: '#5c4416', win: 'cut', tex: 'hatch', rule: 'rgba(80,50,10,.35)' },
     neon: { p0: '#2b1f3d', p1: '#140c22', ink: '#f4ecff', sub: '#c9a8ff', win: 'round', tex: 'pin', rule: 'rgba(230,200,255,.3)', dim: true },
     asc: { p0: '#f6fbff', p1: '#cfe0ea', ink: '#0f1a22', sub: '#3a5566', win: 'gothic', tex: 'contour', rule: 'rgba(20,50,70,.3)' },
@@ -8462,6 +8782,28 @@ const Art = (() => {
     else if (kind === 'gothic') { g.moveTo(x, y + h); g.lineTo(x, y + h * 0.42); g.bezierCurveTo(x, y + h * 0.12, x + w * 0.3, y + h * 0.02, x + w / 2, y - h * 0.035); g.bezierCurveTo(x + w * 0.7, y + h * 0.02, x + w, y + h * 0.12, x + w, y + h * 0.42); g.lineTo(x + w, y + h); g.closePath(); }
     else if (kind === 'round') rr(g, x, y, w, h, 7 * u);
     else g.rect(x, y, w, h);
+  }
+  // Title layout. Names that fit at full size stay on one line. Longer ones get two lines:
+  // "Name, Epithet" puts the epithet underneath in italics; anything else breaks at the most even word gap.
+  const TWO = new Map();
+  function titleLay(g, d, u, np) {
+    const CZ = s => `700 ${s * u}px Cinzel, Georgia, serif`, IT = s => `italic 600 ${s * u}px Georgia, 'Times New Roman', serif`, mw = (f, t) => { g.font = f; return g.measureText(t).width; };
+    const w1 = (84 - np * 7.8 - (np ? 1.5 : 0)) * u, wFull = 85 * u, nm = d.name, key = (d.set || '') + '|' + nm;
+    for (let s = 6.2; s >= 5.4; s -= 0.2) if (mw(CZ(s), nm) <= w1) { TWO.set(key, 0); return { two: false, lines: [{ text: nm, font: CZ(s) }] }; }
+    TWO.set(key, 1);
+    const ci = nm.indexOf(', ');
+    if (ci > 0) {
+      const a = nm.slice(0, ci), b = nm.slice(ci + 2); let sa = 6.6, sb = 4.7;
+      while (mw(CZ(sa), a) > w1 && sa > 4.6) sa -= 0.2; while (mw(IT(sb), b) > wFull && sb > 3.6) sb -= 0.1;
+      return { two: true, w0: Math.max(mw(CZ(sa), a), mw(IT(sb), b)), lines: [{ text: a, font: CZ(sa) }, { text: b, font: IT(sb), sub: true }] };
+    }
+    const ws = nm.split(' '); let best = null;
+    for (let s = 5.8; s >= 4.2 && !best; s -= 0.2) for (let i = 1; i < ws.length; i++) {
+      const a = ws.slice(0, i).join(' '), b = ws.slice(i).join(' '), wa = mw(CZ(s), a), wb = mw(CZ(s), b);
+      if (wa <= w1 && wb <= wFull) { const sc = Math.abs(wa - wb) + (/^(of|the|a|and|in|to|from|without)$/i.test(ws[i - 1]) ? 30 * u : 0); if (!best || sc < best.sc) best = { sc, a, b, s }; }
+    }
+    if (!best) { let s = 5.4; while (mw(CZ(s), nm) > w1 && s > 3.5) s -= 0.2; TWO.set(key, 0); return { two: false, lines: [{ text: nm, font: CZ(s) }] }; }
+    return { two: true, lines: [{ text: best.a, font: CZ(best.s) }, { text: best.b, font: CZ(best.s) }] };
   }
   function paint(cv, d) {
     const g = cv.getContext('2d'), u = cv.width / 100, H = cv.height, F = FR[frameKey(d)], isC = d.type === 'creature', DS = DRESS[d.set === 'all' || !d.set ? CUR.set : d.set] || DRESS.hollow;
@@ -8479,16 +8821,16 @@ const Art = (() => {
     rr(g, 3.4 * u, 3.4 * u, 93.2 * u, H - 6.8 * u, 2.8 * u); g.lineWidth = 0.5 * u; g.strokeStyle = 'rgba(255,255,255,.45)'; g.stroke();
     if (d.rar === 'r' || d.rar === 'u') { rr(g, 1.3 * u, 1.3 * u, 97.4 * u, H - 2.6 * u, 4.2 * u); g.lineWidth = (d.rar === 'r' ? 1.3 : 0.8) * u; const rg = g.createLinearGradient(0, 0, 100 * u, H); if (d.rar === 'r') { rg.addColorStop(0, '#fff2b0'); rg.addColorStop(0.5, '#d49a1e'); rg.addColorStop(1, '#fff2b0'); } else { rg.addColorStop(0, '#eef4fb'); rg.addColorStop(0.5, '#8ea4bb'); rg.addColorStop(1, '#eef4fb'); } g.strokeStyle = rg; g.stroke(); }
     const plate = (px, py, pw, ph, r) => { rr(g, px, py, pw, ph, r); const pg = g.createLinearGradient(0, py, 0, py + ph); pg.addColorStop(0, DS.p0); pg.addColorStop(1, DS.p1); g.fillStyle = pg; g.fill(); g.lineWidth = 0.5 * u; g.strokeStyle = DS.dim ? F[0] : F[2]; g.stroke(); };
-    // title
-    plate(5 * u, 5 * u, 90 * u, 11 * u, 2.200 * u);
-    const ps = d.type === 'land' ? [] : pips(d.cost); let px = 92 * u;
-    for (let i = ps.length - 1; i >= 0; i--) { drawPip(g, ps[i], px - 3.600 * u, 10.500 * u, 3.600 * u); px -= 7.800 * u; }
-    g.fillStyle = DS.ink; g.textAlign = 'left'; g.textBaseline = 'middle';
-    let fs = 6.200 * u; do { g.font = `700 ${fs}px Cinzel, Georgia, serif`; fs -= 0.250 * u; } while (g.measureText(d.name).width > px - 8.500 * u && fs > 3.500 * u);
-    g.fillText(d.name, 7.500 * u, 10.800 * u);
+    // title: one line when the name fits at full size; otherwise a taller two-line plate and a slightly shorter art window
+    const ps = d.type === 'land' ? [] : pips(d.cost), TL = titleLay(g, d, u, ps.length), ex = TL.two ? 6 * u : 0, ay = 18 * u + ex, ah = 56 * u - ex;
+    plate(5 * u, 5 * u, 90 * u, 11 * u + ex, 2.200 * u);
+    { let px = 92 * u; const py = TL.two ? 10.300 * u : 10.500 * u; for (let i = ps.length - 1; i >= 0; i--) { drawPip(g, ps[i], px - 3.600 * u, py, 3.600 * u); px -= 7.800 * u; } }
+    g.textAlign = 'left'; g.textBaseline = 'middle';
+    TL.lines.forEach((l, i) => { g.font = l.font; g.fillStyle = l.sub ? DS.sub : DS.ink; g.fillText(l.text, 7.500 * u, TL.two ? (i ? 17.500 : 10.500) * u : 10.800 * u); });
+    if (TL.two && TL.lines[1].sub) { g.strokeStyle = DS.rule; g.lineWidth = 0.3 * u; g.beginPath(); g.moveTo(7.5 * u, 14.1 * u); g.lineTo(Math.min(92.5 * u, 7.5 * u + TL.w0), 14.1 * u); g.stroke(); }
     // art
-    g.save(); winPath(g, DS.win, 6 * u, 18 * u, 88 * u, 56 * u, u); g.clip(); drawArt(g, d, 6 * u, 18 * u, 88 * u, 56 * u); g.restore();
-    winPath(g, DS.win, 6 * u, 18 * u, 88 * u, 56 * u, u); g.lineWidth = 0.9 * u; g.strokeStyle = '#0b0a0f'; g.stroke(); winPath(g, DS.win, 6.7 * u, 18.7 * u, 86.6 * u, 54.6 * u, u); g.lineWidth = 0.35 * u; g.strokeStyle = 'rgba(255,255,255,.5)'; g.stroke();
+    g.save(); winPath(g, DS.win, 6 * u, ay, 88 * u, ah, u); g.clip(); drawArt(g, d, 6 * u, ay, 88 * u, ah); g.restore();
+    winPath(g, DS.win, 6 * u, ay, 88 * u, ah, u); g.lineWidth = 0.9 * u; g.strokeStyle = '#0b0a0f'; g.stroke(); winPath(g, DS.win, 6.7 * u, ay + 0.7 * u, 86.6 * u, ah - 1.4 * u, u); g.lineWidth = 0.35 * u; g.strokeStyle = 'rgba(255,255,255,.5)'; g.stroke();
     // type bar
     plate(5 * u, 76 * u, 90 * u, 9 * u, 2 * u);
     const guild = d.set === 'spire' && d.colors.length === 2 && E.GUILDS[d.colors.join('')] ? E.GUILDS[d.colors.join('')].name : '';
@@ -8528,14 +8870,14 @@ const Art = (() => {
   // ---------- living cards: the art in two layers, moved a little every frame ----------
   const LIVE = new Map();
   function layers(d, W, H) {
-    const k = (d.id || 'tok:' + d.name) + '|' + W + '|' + CUR.set; let L = LIVE.get(k); if (L) return L;
+    const k = (d.id || 'tok:' + d.name) + '|' + W + 'x' + H + '|' + CUR.set; let L = LIVE.get(k); if (L) return L;
     const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }, bg = mk(), fg = mk();
     drawArt(bg.getContext('2d'), d, 0, 0, W, H, { fg: fg.getContext('2d') });
     L = { bg, fg }; LIVE.set(k, L); if (LIVE.size > 8) LIVE.delete(LIVE.keys().next().value); return L;
   }
   const PARTS = { W: ['255,244,200', -0.05, 1], U: ['170,225,255', -0.09, 1.2], B: ['190,170,230', 0.05, 1.3], R: ['255,160,70', -0.16, 1], G: ['190,235,140', 0.07, 1.5], C: ['235,235,240', -0.03, 1] };
   function animate(cv, d, t, age) {
-    const g = cv.getContext('2d'), u = cv.width / 100, x = 6.7 * u, y = 18.7 * u, w = 86.6 * u, h = 54.6 * u, DS = DRESS[d.set === 'all' || !d.set ? CUR.set : d.set] || DRESS.hollow, L = layers(d, Math.round(88 * u), Math.round(56 * u));
+    const g = cv.getContext('2d'), u = cv.width / 100, ex = TWO.get((d.set || '') + '|' + d.name) ? 6 * u : 0, x = 6.7 * u, y = 18.7 * u + ex, w = 86.6 * u, h = 54.6 * u - ex, DS = DRESS[d.set === 'all' || !d.set ? CUR.set : d.set] || DRESS.hollow, L = layers(d, Math.round(88 * u), Math.round(56 * u - ex));
     const pan = Math.sin(t * 0.35) * w * 0.012, br = Math.sin(t * 2.1), fly = (d.kw || []).includes('flying'), bob = fly ? Math.sin(t * 1.6) * h * 0.022 : 0, pk = PARTS[(d.colors || [])[0] || 'C'];
     g.save(); winPath(g, DS.win, x, y, w, h, u); g.clip();
     g.drawImage(L.bg, x - w * 0.02 + pan, y - h * 0.02, w * 1.04, h * 1.04);
@@ -8604,7 +8946,7 @@ const tableTex = new THREE.CanvasTexture(tableCv); tableTex.encoding = THREE.sRG
 function paintTable() {
   Art.CUR.set = SETK;
   const g = tableCv.getContext('2d'), hollow = SETK !== 'spire', gold = hollow ? '#f2d98a' : '#e9c46a'; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
-  const bg = g.createRadialGradient(512, 512, 40, 512, 512, 720); const C = ({ hollow: ['#3f6b3a', '#1f3d27', '#07130c'], eclipse: ['#4a3a66', '#251c3a', '#0a0714'], grave: ['#3d4652', '#1e252e', '#07090c'], far: ['#8a5a2c', '#4a2c16', '#140a05'], brass: ['#7a5a22', '#3a2a12', '#0f0a04'], neon: ['#6a2a7a', '#241038', '#07030f'], asc: ['#5a7a8a', '#2a3f4c', '#0a1216'], mask: ['#7a2233', '#3a0f1c', '#120408'], chim: ['#3a7a5a', '#173a2c', '#04100b'] })[SETK] || ['#1d4a5c', '#102c3a', '#050b12']; bg.addColorStop(0, C[0]); bg.addColorStop(0.5, C[1]); bg.addColorStop(1, C[2]); g.fillStyle = bg; g.fillRect(0, 0, 1024, 1024);
+  const bg = g.createRadialGradient(512, 512, 40, 512, 512, 720); const C = ({ hollow: ['#3f6b3a', '#1f3d27', '#07130c'], eclipse: ['#4a3a66', '#251c3a', '#0a0714'], grave: ['#3d4652', '#1e252e', '#07090c'], far: ['#8a5a2c', '#4a2c16', '#140a05'], brass: ['#7a5a22', '#3a2a12', '#0f0a04'], babel: ['#8a7350', '#3d3020', '#0e0a06'], neon: ['#6a2a7a', '#241038', '#07030f'], asc: ['#5a7a8a', '#2a3f4c', '#0a1216'], mask: ['#7a2233', '#3a0f1c', '#120408'], chim: ['#3a7a5a', '#173a2c', '#04100b'] })[SETK] || ['#1d4a5c', '#102c3a', '#050b12']; bg.addColorStop(0, C[0]); bg.addColorStop(0.5, C[1]); bg.addColorStop(1, C[2]); g.fillStyle = bg; g.fillRect(0, 0, 1024, 1024);
   let sd = 9; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   g.globalAlpha = 0.05; for (let i = 0; i < 2600; i++) { g.fillStyle = rnd() < 0.5 ? '#fff' : '#000'; g.fillRect(rnd() * 1024, rnd() * 1024, 2 + rnd() * 3, 1); } g.globalAlpha = 1;
   g.translate(512, 512); g.strokeStyle = gold;
@@ -9055,9 +9397,10 @@ function findCard(iid) { for (let p = 0; p < 2; p++) { const P = S.players[p]; i
 const PH = { main1: 'Main phase', attack: 'Choose attackers', afterAttack: 'Attackers declared', block: 'Choose blockers', afterBlock: 'Blockers declared', damage: 'Combat damage', damageDone: 'Combat damage', main2: 'Second main phase', end: 'End of turn', cleanup: 'End of turn' };
 function updateHUD() {
   for (let p = 0; p < 2; p++) $('life' + p).textContent = S.players[p].life;
-  $('oppSub').textContent = `${S.players[AI].hand.length} in hand` + (SETK === 'brass' ? ` \u00b7 \u26A1${S.players[AI].charge | 0}` : '');
+  $('oppSub').textContent = `${S.players[AI].hand.length} in hand` + (SETK === 'brass' ? ` \u00b7 \u26A1${S.players[AI].charge | 0}` : '') + (SETK === 'babel' ? ` \u00b7 tower ${S.players[AI].height | 0}` : '');
   const mp = $('mana'); mp.textContent = ''; const src = S.bf.filter(x => x.ctrl === ME && !x.tapped && (E.defOf(x).type === 'land' || (E.defOf(x).mana && !x.sick)));
   for (const x of src) { const d = E.defOf(x), c = d.produces || [d.mana], i = el('i', 'pip'); i.style.background = c.length > 1 ? `linear-gradient(135deg, ${Art.PIP[c[0]][0]} 50%, ${Art.PIP[c[1]][0]} 50%)` : Art.PIP[c[0]][0]; mp.appendChild(i); }
+  if (SETK === 'babel') { const hb = el('b', null, 'Tower ' + (S.players[ME].height | 0)); hb.style.cssText = 'margin-left:8px;color:#f0d9a0;font-size:14px'; mp.appendChild(hb); }
   if (SETK === 'brass') { const ch = el('b', null, '\u26A1' + (S.players[ME].charge | 0)); ch.style.cssText = 'margin-left:8px;color:#ffd24a;font-size:15px'; mp.appendChild(ch); }
   if (!src.length) mp.appendChild(el('span', 'dim', 'No mana'));
   $('phaseTxt').textContent = `${S.active === ME ? 'Your turn' : "Rival's turn"} ${S.turn} · ${PH[S.phase] || ''}${SETK === 'grave' ? (S.quiet ? ' · \u263E Night' : ' · \u2600 Day') : ''}`;
@@ -9171,12 +9514,14 @@ function chooseTarget(t) {
 $('hudOpp').onclick = () => { if ($('hudOpp').classList.contains('tgt')) chooseTarget({ p: AI }); };
 $('hudMe').onclick = () => { if ($('hudMe').classList.contains('tgt')) chooseTarget({ p: ME }); };
 function inspect(key) { const o = objs.get(key); if (!o) return; if (o.zone === 'ohand') return; const x = o.perm, notes = []; if (x && x.down && x.ctrl === ME) return openZoom(E.CARDS[x.c], { note: 'This is your face-down creature. Only you can see what it is. Tap it when you have priority and the mana to turn it face up.' }); if (x && x.lvl) notes.push('Level ' + x.lvl + '.'); if (x && x.traits && x.traits.length) notes.push('Trait counters: ' + x.traits.join(', ') + '. It has these abilities for as long as the counters stay on it, and they pass to another of its owner\'s creatures when it dies.'); if (x && x.counters) notes.push((x.counters > 0 ? '+1/+1' : '-1/-1') + ' counters: ' + Math.abs(x.counters) + '.'); if (x && x.lore) notes.push('Chapter ' + x.lore + ' of ' + (o.def.saga || []).length + '.'); if (x && x.detain != null) notes.push('Arrested: it cannot attack or block until the arresting player\'s next turn.'); if (x && x.att && x.att.length) notes.push('Attached: ' + x.att.map(a => { const d = E.CARDS[a.c]; return d.name + ' (' + E.plain(E.rulesText(d).join(' ')).replace('Enchant creature. ', '').replace('Enchant a creature you control. ', '') + ')'; }).join('; ')); openZoom(o.def, notes.length ? { note: notes.join(' ') } : null); }
+// Sacrifice costs: if the same play can give up different creatures, ask which.
+function withSac(list, cont) { const ids = [...new Set(list.map(a => a.sac).filter(v => v != null))]; if (ids.length < 2) return cont(list); openSheet('Sacrifice which creature?', b => { cardGrid(b, ids.map(id => E.defOf(E.perm(S, id))), 104, i => { show('sheet', false); cont(list.filter(a => a.sac === ids[i])); }); }, [{ label: 'Cancel', fn: () => { } }]); }
 function handOptions(key) {
     const c = S.players[ME].hand.find(h => h.iid === key); if (!c) return null; const def = E.CARDS[c.c]; let buttons = [], note = null;
     if (ui.mode === 'priority') {
       const acts = ui.acts.filter(a => a.iid != null && !a.gy && S.players[ME].hand.find(h => h.iid === a.iid).c === c.c);
       const fl = acts.find(a => a.fleet), kicked = acts.filter(a => a.kick), mk = acts.find(a => a.mask), full = acts.filter(a => !a.fleet && !a.kick && !a.mask);
-      const go = (list, id) => () => { if (list[0].target) { ui = { mode: 'targetCast', iid: id, casts: list, options: list.map(a => a.target), name: def.name }; syncMatch(); controls(); } else act(Object.assign({}, list[0], { iid: id })); };
+      const go = (list0, id) => () => withSac(list0, list => { if (list[0].target) { ui = { mode: 'targetCast', iid: id, casts: list, options: list.map(a => a.target), name: def.name }; syncMatch(); controls(); } else act(Object.assign({}, list[0], { iid: id })); });
       if (full.length) { const cheap = def.alt && S.players[AI].lostLife;
         if (def.modes) buttons = def.modes.map((m, i) => ({ list: full.filter(a => a.mode === i), label: m.fx.map(E.fxText).join(' ') })).filter(b => b.list.length).map((b, i) => ({ label: b.label, primary: i === 0, fn: go(b.list, key) }));
         else buttons = [{ label: def.type === 'land' ? 'Play land' : cheap ? `Cast for Bloodprice` : 'Cast', primary: true, fn: go(full, key) }]; }
@@ -9201,7 +9546,7 @@ function tapMatch(key) {
   if (ui.mode === 'priority' && o.zone === 'bf') {
     const um = ui.acts.find(a => a.type === 'unmask' && a.id === key); if (um) { const rd = E.CARDS[o.perm.c]; return openZoom(rd, { buttons: [{ label: `Turn face up (${E.plain('{' + (rd.unmask ? rd.unmask.cost : rd.cost) + '}')})`, primary: true, fn: () => act(um) }], note: 'This is your face-down creature. Only you can see what it is.' }); }
     const ab = ui.acts.filter(a => a.type === 'act' && a.id === key);
-    if (ab.length) return openZoom(o.def, { buttons: [{ label: 'Use ability', primary: true, fn: () => { if (ab[0].target) { ui = { mode: 'targetCast', iid: undefined, casts: ab, options: ab.map(a => a.target), name: o.def.name }; syncMatch(); controls(); } else act(ab[0]); } }] });
+    if (ab.length) { const ais = [...new Set(ab.map(a => a.ai | 0))]; return openZoom(o.def, { buttons: ais.map((ai, k) => ({ label: ais.length > 1 ? `Use ability ${ai + 1}` : 'Use ability', primary: k === 0, fn: () => withSac(ab.filter(a => (a.ai | 0) === ai), list => { if (list[0].target) { ui = { mode: 'targetCast', iid: undefined, casts: list, options: list.map(a => a.target), name: o.def.name }; syncMatch(); controls(); } else act(list[0]); }) })) }); }
   }
   inspect(key);
 }
