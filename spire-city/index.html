@@ -294,6 +294,16 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     hands: 'Many hands: costs {1} less for each creature of that Tongue you control.',
     feed: 'Sacrifice costs: you choose which of your creatures to give up. Tokens are the cheapest fuel.',
     page: 'Second page: triggers when you draw your second card in a turn, on either player\'s turn.',
+    gear: 'Gear: an aura you equip to your own creature. When its bearer dies or leaves, the gear returns to your hand to be used again.',
+    quest: 'Quest: a relic that counts deeds. When it has counted enough, you get its reward once and the quest is done.',
+    delve: 'Delve: a dungeon in three rooms. The first room happens when it enters, the next at the start of each of your turns.',
+    cities: 'Two cities (set rule): Vell and Orrow share the same streets. A creature can be blocked only by creatures of its own city. Creatures of neither city can block and be blocked by anyone.',
+    breach: 'Breach: in both cities at once. It can block anyone and be blocked by anyone, and counts as Vell and as Orrow.',
+    cross: 'Cross: the creature moves to the other city, changing who can block it and whom it can block.',
+    awaitM: 'Await N: you pay now and it arrives N turns later. While awaited it sits on the table but cannot attack, block or use abilities. "When this arrives" happens on arrival.',
+    fading: 'Fading N: a visitor from the future. After N of your turns it returns to your hand, and you may cast it again.',
+    descent: 'The descent (set rule): Descend moves you one court deeper. Court 3: your creatures get +1/+0. Court 5: you lose 1 life at the start of each of your turns. Court 6: your creatures have menace. Reach Court 8 and you win the game.',
+    ascend: 'Hauled back: your opponent loses that many courts of depth, moving away from the Eighth Court and out of the deeper courts\' effects.',
     heights: 'Giants: this bonus happens only if you control a creature with power 4 or greater.',
     harbinger: 'Harbingers find a card of their Tongue in your deck.',
     quick: 'Quickening (set rule): the first instant or sorcery you cast each turn costs {1} less.',
@@ -1918,6 +1928,745 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     B('Drowned Syllable', { etb: [{ k: 'mill', n: 2 }], t: 4 }); B('Wall-Buried Builder', { p: 2, t: 3 }); B('Flooded Stacks', { fx: [{ k: 'mill', n: 3 }, { k: 'draw', n: 1 }] }); B('Dredge the Foundations', { fx: [{ k: 'mill', n: 2 }, { k: 'regrow' }] }); B('Mortar-Voice', { p: 2, t: 3, etb: [{ k: 'mill', n: 2 }] });
     B('Whisper Without a Mouth', { p: 1, t: 1, kw: ['flying'] }); B('What Was Never Said', { p: 3, t: 3 }); B('The Choir Beneath', { p: 4, t: 4, etb: [{ k: 'mill', n: 3 }] }); B('Foundation Lurker', { p: 3, t: 4 }); B('Scriptorium Novice', { p: 1, t: 4 }); B('Lift-Shaft Bat', { p: 2, t: 2 }); B('Custodian of Lost Vowels', { etb: [{ k: 'mill', n: 2 }] }); B('Wall-Whisperer', { p: 2, t: 3 }); }
 
+
+  // ================= WILDERMARK: The Sleeping Kingdom (see NEWSETS.md) =================
+  _set = 'wild';
+  { const W = 'Wanderer', V = 'Villager', G = 'Sage', H = 'Shade', B = 'Beast';
+    const AX = (cost, tap, o, ...fx) => Object.assign({ cost, tap, fx }, o), pm = (p, t, kw) => ({ k: 'pump', tg: 'mine', p, t, kw }), grow = n => ({ k: 'grow', n }), lo = n => ({ k: 'loot', n }), tu = (t, hand) => ({ k: 'tutor', tribe: t, hand: !!hand }), re = o => Object.assign({ k: 'reanimate' }, o), ed = () => ({ k: 'edict' }), bite = () => ({ k: 'bite', tg: 'oppCreature' });
+    const SPR = tok('Sprite', 1, 1, 'moth', ['flying']), VIL = tok('Villager', 1, 1, 'sprout', [], V), BON = tok('Bone Soldier', 2, 1, 'skull', [], H), CUB = tok('Cub', 2, 1, 'beast', [], B);
+    const c = (name, cost, p, t, rar, r, art, tribe, x, fl) => cr(name, cost, p, t, rar, r, art, Object.assign(tribe ? { tribe } : {}, x, fl ? { flavor: fl } : {}));
+    const z = (name, cost, type, rar, r, art, fx, x, fl) => sp(name, cost, type, rar, r, art, fx, Object.assign({}, x, fl ? { flavor: fl } : {}));
+    const g = (name, cost, rar, r, art, aura, fl) => add(Object.assign({ name, cost, type: 'aura', rar, r, art, kw: [], aura: Object.assign({ tg: 'mine' }, aura), gear: true, tribe: 'Gear' }, fl ? { flavor: fl } : {}));
+    const q = (name, cost, rar, r, art, on, n, fx, fl) => rl(name, cost, rar, r, art, Object.assign({ quest: { on, n, fx } }, fl ? { flavor: fl } : {}));
+    const dv = (name, cost, rar, r, art, a, b, d3, fl) => rl(name, cost, rar, r, art, Object.assign({ saga: [a, b, d3] }, fl ? { flavor: fl } : {}));
+    const GEAR = { tribe: 'Gear', fx: null };
+    // ---- white: the Lantern Order and the villages
+    c('Lantern Squire', 'W', 1, 2, 'c', 3.1, 'soldier', W, { castTribe: { tribe: 'Gear', fx: [ps(1, 1)] } }, 'He polishes a sword he is not yet allowed to lift.');
+    c('Well-Keeper', '1W', 1, 3, 'c', 3.1, 'sprout', V, { etb: [gn(3)] }, 'Three hearts for a bucket. Fair trade.');
+    c('Market Guard', '1W', 2, 2, 'c', 3.2, 'shield', V, { kw: ['vigilance'] });
+    c('Roadside Healer', '2W', 2, 3, 'c', 3.3, 'mage', V, { act: AX('1', true, {}, gn(2)) });
+    c('Shield-Sister', '2W', 2, 4, 'c', 3.3, 'shield', W, { kw: ['first strike'] }, 'The shield has outlived three sisters.');
+    c('Bell-Tower Watch', '3W', 2, 5, 'c', 3.1, 'soldier', V, { kw: ['reach', 'vigilance'] });
+    c('Kite Rider', '2W', 2, 2, 'c', 3.3, 'bird', W, { kw: ['flying'] });
+    c('Hen Wrangler', '1W', 1, 1, 'c', 3.2, 'bird', V, { etb: [tk(1, VIL)] }, 'Do not strike the hens. She will not say it twice.');
+    c('Village Elder', '3W', 2, 3, 'u', 3.7, 'mage', V, { lord: { tribe: V, p: 1, t: 1 } }, 'She remembers the kingdom awake.');
+    c('Oathbound Paladin', '2WW', 3, 4, 'u', 3.9, 'soldier', W, { kw: ['vigilance'], castTribe: { tribe: 'Gear', fx: [grow(1)] } });
+    c('Squire of Many Masters', '1W', 2, 1, 'u', 3.7, 'soldier', W, { otherDies: { fx: [ps(1, 1)] } });
+    c('Dawn Courier', '3W', 3, 2, 'c', 3.2, 'bird', V, { kw: ['flying'], etb: [gn(2)] });
+    c('Chapel Mouse', 'W', 1, 1, 'c', 3, 'rat', null, { kw: ['lifelink'] }, 'It has eaten four hymnals and is very devout.');
+    c('The Lantern-Bearer', '2WW', 3, 3, 'r', 4.6, 'crown', W, { legend: true, kw: ['vigilance', 'lifelink'], castTribe: { tribe: 'Gear', fx: [tk(1, SPR)] } }, 'Sera carried the last lit lamp out of the capital and has not set it down.');
+    c('Warden of the Sleeping Gate', '4W', 4, 5, 'r', 4.5, 'giant', null, { kw: ['vigilance'], etb: [{ k: 'arrest', tg: 'oppCreature' }], act: AX('2W', true, {}, { k: 'arrest', tg: 'oppCreature' }) });
+    g('Wooden Shield', 'W', 'c', 3.1, 'shield', { p: 0, t: 2 }, 'Burns. Everyone learns that once.');
+    g('Lantern of the Order', '1W', 'c', 3.3, 'flame', { p: 1, t: 1, kw: ['vigilance'] });
+    g('Polished Shield', '2W', 'u', 3.8, 'shield', { p: 0, t: 3, kw: ['hexproof'] }, 'It returns whatever it is shown, compliments included.');
+    g('Sword of the Sleeper', '2W', 'r', 4.5, 'dagger', { p: 3, t: 1, kw: ['first strike', 'lifelink'] }, 'It chooses a bearer. It has been choosing for nine hundred years.');
+    z('Second Wind', '1W', 'sorcery', 'c', 3.1, 'coin', [gn(4), dr(1)], {}, 'Somehow there is always room for one more.');
+    z('Rally the Village', '2W', 'sorcery', 'c', 3.4, 'banner', [tk(2, VIL)]);
+    z('Shield Bash', 'W', 'instant', 'c', 3.2, 'shield', [{ k: 'destroy', tg: 'creature', cond: 'tapped' }]);
+    z('Sealing Chant', '1W', 'instant', 'c', 3.3, 'gavel', [ar()]);
+    z('Blessing of the Spring', '1W', 'instant', 'c', 3.1, 'wave', [pu(1, 3), gn(2)]);
+    z('Banish to the Mirror', '2WW', 'sorcery', 'u', 3.9, 'eye', [xx()], {}, 'The mirror keeps what it is given. It is very full.');
+    z('Muster at Dawn', '3WW', 'sorcery', 'r', 4.4, 'banner', [tk(3, VIL), { k: 'gain', per: V }]);
+    q('The Missing Hens', '1W', 'c', 3.3, 'bird', 'enter', 3, [tk(2, VIL), gn(2)], 'Seven hens. She is certain there were seven.');
+    q('Vigil at the Shrine', '2W', 'u', 3.8, 'flame', 'cast', 4, [tk(2, SPR), dr(1)]);
+    dv('Sunken Chapel', '2W', 'u', 3.8, 'gate', [gn(3)], [tk(1, SPR)], [{ k: 'counters', tg: 'mine', n: 2 }], 'First the pews, then the organ, then whatever plays it.');
+    au('Pacifying Lullaby', '1W', 'c', 3.5, 'gavel', { pacify: true });
+    // ---- blue: sages, sprites and the deep places
+    c('Riverbank Scholar', '1U', 1, 3, 'c', 3.1, 'mage', G, { etb: [sf(1)] });
+    c('Owl of the Old Tree', '2U', 1, 3, 'c', 3.3, 'bird', G, { kw: ['flying'], etb: [dr(1)] }, 'It tells you where to go at length, then asks if you were listening.');
+    c('Bottled Sprite', 'U', 1, 1, 'c', 3.1, 'moth', null, { kw: ['flying'], dies: [gn(2)] }, 'Uncork in emergencies.');
+    c('Map-Maker', '1U', 2, 1, 'c', 3.2, 'scroll', G, { etb: [lo(1)] });
+    c('Reed-Lake Diver', '2U', 2, 3, 'c', 3.2, 'wave', null, { act: AX('1U', false, {}, ps(0, 0, ['hexproof'])) });
+    c('Mist Stalker', '3U', 3, 3, 'c', 3.2, 'wisp', null, { kw: ['flash'] });
+    c('Tide-Pool Hermit', '2U', 0, 5, 'c', 3, 'wave', G, { kw: ['defender'], act: AX('2', true, {}, dr(1)) });
+    c('Lake Serpent', '4U', 4, 5, 'c', 3.3, 'serpent', B, {});
+    c('Whispering Stone', '1U', 0, 3, 'u', 3.6, 'rock', null, { kw: ['defender'], castTribe: { tribe: 'Gear', fx: [dr(1)] } }, 'It knows a secret about every sword.');
+    c('Time-Worn Sage', '2U', 2, 2, 'u', 3.8, 'mage', G, { draw2: [tk(1, SPR)] });
+    c('Sprite Queen', '2UU', 2, 3, 'r', 4.6, 'crown', null, { legend: true, kw: ['flying'], etb: [tk(2, SPR)], lord: { tribe: '*', p: 0, t: 1 } }, 'Ilessa heals whoever finds her fountain, and bills them later.');
+    c('Keeper of the Sunken Bell', '3UU', 3, 5, 'r', 4.5, 'serpent', G, { kw: ['hexproof'], atk: [dr(1)] });
+    c('Reflection in the Well', '2U', 0, 0, 'u', 3.7, 'eye', null, { countPT: G, kw: ['flying'] });
+    c('Stream Trickster', '1U', 1, 2, 'c', 3.2, 'goblin', null, { etb: [{ k: 'tap', tg: 'creature' }] });
+    g('Grapple Line', '1U', 'c', 3.3, 'dagger', { p: 1, t: 0, kw: ['flying'] }, 'Aim at wood. Never at the guard.');
+    g('Seer\'s Monocle', '1U', 'u', 3.7, 'eye', { p: 0, t: 2, kw: ['hexproof'] });
+    g('Webbed Gloves', 'U', 'c', 3, 'wave', { p: 1, t: 1 });
+    z('Song of Returning', '1U', 'instant', 'c', 3.3, 'wave', [bo()], {}, 'Three notes, and you are somewhere you have been.');
+    z('Read the Stone Tablet', '2U', 'sorcery', 'c', 3.3, 'scroll', [dr(2)]);
+    z('Unsing', '1UU', 'instant', 'u', 3.8, 'eye', [cs()]);
+    z('Fog on the Lake', 'U', 'instant', 'c', 3, 'wave', [{ k: 'tap', tg: 'creature' }, dr(1)]);
+    z('Dive for Treasure', '3U', 'sorcery', 'c', 3.3, 'coin', [dr(2), tk(1, SPR)]);
+    z('Storm Hymn', '2UU', 'sorcery', 'r', 4.4, 'bolt', [{ k: 'sweepOpp', n: 1 }, dr(2)], {}, 'It rains on the just and on whoever sang it.');
+    z('Sleep Spell', '2U', 'sorcery', 'c', 3.3, 'gavel', [ar(), sf(1)]);
+    q('Chart the Drowned Road', '1U', 'c', 3.3, 'scroll', 'cast', 3, [dr(2)]);
+    q('The Three Riddles', '2U', 'u', 3.8, 'eye', 'cast', 5, [dr(3), tk(1, SPR)], 'The third riddle is whether you counted the first two.');
+    dv('The Water Shrine', '2U', 'u', 3.8, 'wave', [sf(2)], [dr(1)], [bo(), dr(1)], 'Everyone who has entered agrees it is the worst one.');
+    dv('Library Beneath the Lake', '3U', 'r', 4.4, 'scroll', [dr(1)], [dr(1), tk(1, SPR)], [dr(2)]);
+    rl('Reed Flute', '2', 'u', 3.6, 'coin', { act: AX('1', true, {}, lo(1)) });
+    // ---- black: shades, graves and the thing under the castle
+    c('Grave Rattler', '1B', 2, 1, 'c', 3.1, 'skull', H, { dies: [tk(1, BON)] });
+    c('Crypt Bat', '1B', 1, 1, 'c', 3.1, 'bat', B, { kw: ['flying', 'lifelink'] });
+    c('Hand from the Floor', '2B', 2, 3, 'c', 3.2, 'skull', H, { etb: [dc()] }, 'There is never only one.');
+    c('Masked Stranger', '2B', 3, 2, 'c', 3.3, 'mage', null, { kw: ['menace'] }, 'He sells faces. Yours is not for sale yet.');
+    c('Bog Lurker', '3B', 3, 4, 'c', 3.2, 'serpent', B, { kw: ['deathtouch'] });
+    c('Gibbering Shade', 'B', 1, 1, 'c', 3, 'wisp', H, { act: AX('1B', false, {}, ps(1, 1)) });
+    c('Tomb Robber', '1B', 2, 2, 'c', 3.2, 'dagger', null, { otherDies: { fx: [sf(1)] } });
+    c('Bone Captain', '3B', 3, 3, 'u', 3.8, 'skull', H, { lord: { tribe: H, p: 1, t: 0 }, etb: [tk(1, BON)] });
+    c('Gravedigger of Kessel', '3B', 2, 3, 'c', 3.4, 'skull', V, { etb: [rg()] }, 'He runs tours at night. Attendance is mandatory.');
+    c('Shadow of the Hero', '2BB', 4, 4, 'u', 3.9, 'wisp', H, { kw: ['menace'] });
+    c('The Hollow King', '3BB', 5, 5, 'r', 4.7, 'crown', H, { legend: true, kw: ['menace'], etb: [ed()], otherDies: { fx: [dn(1)] } }, 'Maldren wanted the kingdom to last forever. It has. Nobody is awake to thank him.');
+    c('Wall Lurker', '2B', 1, 4, 'c', 3.1, 'eye', H, { kw: ['defender', 'deathtouch'] });
+    c('Soul Broker', '2B', 2, 2, 'u', 3.7, 'wisp', null, { otherDies: { fx: [grow(1)] } }, 'He pays well for souls and never says what for.');
+    c('Wailing Dead', '4B', 4, 4, 'u', 3.7, 'skull', H, { etb: [{ k: 'tap', tg: 'creature' }, pg(2)] });
+    c('Imp of the Turnabout Wood', '1BB', 2, 2, 'r', 4.5, 'goblin', null, { kw: ['haste'], etb: [dc()], atk: [dn(1)] });
+    g('Cursed Mask', '1B', 'u', 3.7, 'skull', { p: 2, t: 0, kw: ['menace'] }, 'It fits everyone. That is the problem.');
+    g('Bone Flail', '1B', 'c', 3.2, 'skull', { p: 2, t: -1 });
+    g('Shade Cloak', '2B', 'c', 3.3, 'wisp', { p: 1, t: 1, kw: ['deathtouch'] });
+    z('Drag Below', '1B', 'instant', 'c', 3.5, 'skull', [{ k: 'destroy', tg: 'creature', cond: 'small' }]);
+    z('Kingsbane', '2BB', 'sorcery', 'u', 3.9, 'dagger', [xx()]);
+    z('Pay the Ferryman', '1B', 'sorcery', 'c', 3.2, 'coin', [dc(), dr(1)]);
+    z('Rise Again', '2B', 'sorcery', 'c', 3.3, 'skull', [re({ max: 3 })]);
+    z('Night Falls Early', '3BB', 'sorcery', 'r', 4.4, 'bat', [{ k: 'sweep', n: 2 }], {}, 'The drawbridge goes up. Whatever is outside stays outside.');
+    z('Drain the Sprite Jar', 'B', 'instant', 'c', 3.1, 'moth', [dn(2)]);
+    z('Bargain at the Crossroads', '2B', 'sorcery', 'u', 3.7, 'eye', [dr(2), { k: 'mill', n: 2 }]);
+    q('Bounty on the Bandit King', '1B', 'c', 3.3, 'dagger', 'kill', 2, [dr(2)]);
+    q('Collect the Restless', '2B', 'u', 3.8, 'wisp', 'kill', 3, [re({}), dn(2)]);
+    dv('The Shadow Crypt', '2B', 'u', 3.8, 'skull', [{ k: 'mill', n: 3 }], [tk(1, BON)], [re({ max: 4 })], 'Bring a light. Bring a second light for when the first one leaves.');
+    dv('Under the Old Well', '1B', 'c', 3.3, 'eye', [dc()], [dn(1)], [tk(1, BON)]);
+    // ---- red: raiders, forges and fire mountain
+    c('Tusk Raider', 'R', 2, 1, 'c', 3.1, 'goblin', null, {}, 'Its plan has one step, and it is this one.');
+    c('Blastcap Picker', '1R', 2, 1, 'c', 3.2, 'flame', V, { dies: [dm(1, 'any')] });
+    c('Forge Apprentice', '1R', 1, 2, 'c', 3.2, 'flame', W, { castTribe: { tribe: 'Gear', fx: [ps(2, 0)] } });
+    c('Lizard Skirmisher', '2R', 3, 1, 'c', 3.2, 'serpent', B, { kw: ['first strike'] });
+    c('Boar Rider', '2R', 3, 2, 'c', 3.3, 'beast', null, { kw: ['haste'] });
+    c('Gravel Gourmand', '3R', 3, 4, 'c', 3.2, 'giant', null, { etb: [gn(2)] }, 'Sirloin. The grey kind.');
+    c('Cinder Bat Swarm', '2R', 2, 1, 'c', 3.2, 'bat', B, { kw: ['flying'], atk: [ps(1, 0)] });
+    c('Mountain Smith', '2R', 2, 3, 'u', 3.7, 'gear', W, { act: AX('1R', true, {}, tu('Gear', true)) }, 'Every sword he makes is the second-best he has ever made.');
+    c('Raid Boss Grukk', '2RR', 4, 3, 'r', 4.6, 'goblin', null, { legend: true, kw: ['haste', 'menace'], atk: [tk(1, tok('Raider', 2, 1, 'goblin'))] }, 'He was elected by being the last one standing.');
+    c('Volcano Drake', '4RR', 5, 5, 'r', 4.6, 'dragon', B, { kw: ['flying'], etb: [dm(3, 'any')] });
+    c('Stone-Thrower', '3R', 2, 3, 'c', 3.3, 'giant', null, { act: AX('R', true, {}, dm(1, 'any')) });
+    c('Tinder Lizard', '1R', 1, 1, 'c', 3.1, 'serpent', B, { kw: ['haste'], dies: [dm(1, 'any')] });
+    c('Duelist of the Pit', '1R', 2, 2, 'u', 3.7, 'soldier', W, { kw: ['first strike'], atk: [ps(1, 0)] });
+    c('Horn-Blower', '2R', 2, 2, 'c', 3.2, 'banner', null, { etb: [{ k: 'pump', tg: 'mine', p: 2, t: 0, kw: ['haste'] }] });
+    g('Powder Satchel', '1R', 'c', 3.3, 'flame', { p: 2, t: 0 }, 'Holds ten. He has eleven.');
+    g('Giantsmith\'s Blade', '3R', 'r', 4.5, 'dagger', { p: 4, t: 0, kw: ['trample'] }, 'Two hands. No shield. No regrets.');
+    g('Ember Wand', '2R', 'u', 3.7, 'flame', { p: 1, t: 0, kw: ['first strike', 'haste'] });
+    g('Iron Knuckles', 'R', 'c', 3.1, 'gear', { p: 1, t: 1 });
+    z('Blast Arrow', '1R', 'instant', 'c', 3.5, 'bolt', [dm(3, 'creature')]);
+    z('Light the Fuse', 'R', 'instant', 'c', 3.2, 'flame', [dm(2, 'any')]);
+    z('Rolling Boulder', '3R', 'sorcery', 'c', 3.3, 'rock', [dm(5, 'creature')]);
+    z('Din of the Forge', '2R', 'sorcery', 'u', 3.7, 'gear', [tu('Gear', true), dm(2, 'creature')]);
+    z('Eruption', '3RR', 'sorcery', 'r', 4.4, 'flame', [{ k: 'sweep', n: 3 }]);
+    z('Whirling Cut', '1R', 'instant', 'c', 3.2, 'dagger', [{ k: 'sweepOpp', n: 1 }], {}, 'Hold. Hold. Now.');
+    z('Battle Cry', '1R', 'instant', 'c', 3.1, 'banner', [pu(3, 0, ['first strike'])]);
+    q('Clear the Bandit Camp', '1R', 'c', 3.3, 'goblin', 'atk', 4, [dm(3, 'any')]);
+    q('Trial of the Pit', '2R', 'u', 3.8, 'dagger', 'atk', 6, [{ k: 'counters', tg: 'mine', n: 3 }, dm(2, 'any')]);
+    dv('Fire Mountain Mines', '2R', 'u', 3.8, 'flame', [dm(1, 'any')], [dm(2, 'creature')], [dm(3, 'any')], 'The carts only go one way.');
+    dv('Raider Stronghold', '3R', 'c', 3.3, 'gate', [tk(1, tok('Raider', 2, 1, 'goblin'))], [dm(1, 'any')], [tk(1, tok('Raider', 2, 1, 'goblin'))]);
+    // ---- green: the wild itself
+    c('Forest Child', 'G', 1, 1, 'c', 3.1, 'sprout', V, { act: AX('1G', false, {}, ps(1, 1)) }, 'Never grows up. Asks you why you did.');
+    c('Warden Sprout', '1G', 0, 3, 'c', 3, 'tree', null, { kw: ['defender', 'reach'], etb: [gn(2)] });
+    c('Dusk Wolf', '2G', 3, 2, 'c', 3.3, 'beast', B, { kw: ['trample'] });
+    c('Seedling in the Rocks', '1G', 1, 2, 'c', 3.2, 'sprout', null, { etb: [{ k: 'tutor', tribe: 'land', hand: true }] }, 'It hides under the one rock you were not going to lift.');
+    c('Stable Hand', '1G', 2, 2, 'c', 3.2, 'sprout', V, { otherEnters: { tribe: B, fx: [ps(1, 1)] } });
+    c('Great Elk', '3G', 4, 3, 'c', 3.3, 'stag', B, {});
+    c('Canopy Spider', '2G', 2, 4, 'c', 3.3, 'spider', B, { kw: ['reach'] });
+    c('Mother Bear', '4G', 4, 4, 'c', 3.4, 'beast', B, { etb: [tk(1, CUB)] });
+    c('Horse Whisperer', '2G', 2, 3, 'u', 3.7, 'banner', W, { lord: { tribe: B, p: 1, t: 1 } }, 'Carrots first. Trust later.');
+    c('Mossback Titan', '5G', 6, 6, 'u', 3.8, 'tree', null, { kw: ['trample'], cheapPer: B });
+    c('Old Man of the Grove', '2GG', 3, 5, 'r', 4.5, 'tree', G, { legend: true, kw: ['reach'], turn: [gn(1)], act: AX('2G', true, {}, tk(1, CUB)) }, 'The Great Thornroot has warned eleven heroes. He is running out of patience and bark.');
+    c('Apex of the Wild', '3GG', 5, 5, 'r', 4.6, 'beast', B, { kw: ['trample'], etb: [bite()] });
+    c('Trail Scout', '1G', 2, 1, 'c', 3.2, 'banner', W, { etb: [sf(1)] });
+    c('Burrowing Mole', '2G', 2, 2, 'c', 3.2, 'rat', B, { etb: [grow(1)] });
+    c('Herd Leader', '3G', 3, 3, 'u', 3.8, 'stag', B, { otherEnters: { tribe: B, fx: [grow(1)] } });
+    g('Slingshot', 'G', 'c', 3.1, 'sprout', { p: 1, t: 0, kw: ['reach'] });
+    g('Ranger\'s Bow', '1G', 'c', 3.3, 'dagger', { p: 1, t: 1, kw: ['reach'] });
+    g('Titan Gauntlets', '2G', 'u', 3.8, 'giant', { p: 3, t: 3 }, 'Now you can push the block.');
+    g('Wolf Pelt', '1G', 'c', 3.2, 'beast', { p: 2, t: 1, kw: ['trample'] });
+    z('Bite Back', '1G', 'sorcery', 'c', 3.4, 'beast', [bite()]);
+    z('Overgrow', 'G', 'instant', 'c', 3.2, 'tree', [pu(2, 2)]);
+    z('Call of the Herd', '2G', 'sorcery', 'c', 3.3, 'stag', [tk(1, CUB), gn(2)]);
+    z('Forage', '1G', 'sorcery', 'c', 3.1, 'sprout', [{ k: 'tutor', tribe: 'land', hand: true }, gn(2)]);
+    z('Stampede', '3GG', 'sorcery', 'r', 4.4, 'stag', [tk(3, CUB)], {}, 'You hear it before you see it. Then you only hear it.');
+    z('Shed the Old Skin', '1G', 'instant', 'c', 3.2, 'serpent', [{ k: 'counters', tg: 'mine', n: 2 }]);
+    z('Swat from the Sky', '1G', 'instant', 'c', 3.2, 'spider', [dm(4, 'creature')]);
+    q('Track the Great Stag', '1G', 'c', 3.3, 'stag', 'atk', 3, [tk(1, CUB), gn(2)]);
+    q('Plant the Nine Seeds', '2G', 'u', 3.8, 'sprout', 'enter', 4, [{ k: 'counters', tg: 'mine', n: 3 }, dr(1)], 'Under rocks. It is always under rocks.');
+    dv('The Turnabout Wood', '2G', 'u', 3.8, 'tree', [tk(1, CUB)], [{ k: 'counters', tg: 'mine', n: 1 }], [dr(1), gn(3)], 'Left, left, right, left. Or you are back at the start.');
+    dv('Heart of the Great Tree', '3G', 'c', 3.3, 'tree', [gn(2)], [tk(1, CUB)], [{ k: 'counters', tg: 'mine', n: 2 }]);
+    // ---- gold: ten ways to go adventuring
+    c('Knight-Errant of the Lamp', 'WU', 2, 2, 'u', 4, 'soldier', W, { kw: ['flying'], castTribe: { tribe: 'Gear', fx: [dr(1)] } });
+    z('Armory of the Order', '1WU', 'sorcery', 'u', 3.9, 'shield', [tu('Gear', true), dr(1)]);
+    c('Crypt Cartographer', 'UB', 1, 3, 'u', 4, 'scroll', G, { etb: [{ k: 'mill', n: 2 }], act: AX('2', true, {}, lo(1)) });
+    z('What the Dungeon Keeps', '1UB', 'sorcery', 'u', 3.9, 'skull', [dr(2), re({ max: 2 })]);
+    c('Marauder Chief', 'BR', 3, 2, 'u', 4, 'goblin', null, { kw: ['menace'], otherDies: { fx: [dm(1, 'any')] } });
+    z('Sack the Village', '1BR', 'sorcery', 'u', 3.9, 'flame', [dm(3, 'creature'), dc()]);
+    c('Beast-Tamer of the Peaks', 'RG', 2, 2, 'u', 4, 'banner', W, { otherEnters: { tribe: B, fx: [dm(1, 'any')] } });
+    z('Wild Charge', 'RG', 'instant', 'u', 3.9, 'beast', [pu(3, 3, ['trample'])]);
+    c('Shepherd of the Commons', 'GW', 2, 3, 'u', 4, 'sprout', V, { etb: [tk(1, VIL)], lord: { tribe: V, p: 0, t: 1 } });
+    z('Harvest Festival', '1GW', 'sorcery', 'u', 3.9, 'sprout', [tk(2, VIL), { k: 'gain', per: V }]);
+    c('Grave-Warden', 'WB', 2, 3, 'u', 4, 'skull', V, { kw: ['lifelink'], dies: [tk(1, BON)] });
+    c('Storm-Rod Adept', 'UR', 2, 2, 'u', 4, 'mage', G, { craft: [dm(1, 'any')] });
+    c('Rot-Root Druid', 'BG', 2, 3, 'u', 4, 'tree', G, { dies: [rg()], otherDies: { fx: [gn(1)] } });
+    c('Banner-Knight', 'RW', 3, 2, 'u', 4, 'banner', W, { kw: ['haste'], lord: { tribe: W, p: 1, t: 0 } });
+    c('Pond-Sage', 'GU', 1, 4, 'u', 4, 'wave', G, { etb: [dr(1)], castTribe: { tribe: 'Gear', fx: [gn(2)] } });
+    c('The Borrowed Knight', '1GW', 3, 3, 'r', 4.8, 'soldier', W, { legend: true, kw: ['vigilance', 'reach'], castTribe: { tribe: 'Gear', fx: [grow(1)] }, etb: [tu('Gear', true)] }, 'Nobody knows his name. Everybody has lent him a sword.');
+    c('Aurelin, Keeper of the Sealed Hall', '1WU', 2, 4, 'r', 4.8, 'crown', G, { legend: true, kw: ['hexproof'], draw2: [dr(1)], act: AX('2', true, {}, { k: 'arrest', tg: 'oppCreature' }) }, 'She has held the door for a hundred years. She would like someone else to have a turn.');
+    c('The Thing Under the Castle', '2UB', 4, 5, 'r', 4.8, 'eye', H, { legend: true, kw: ['menace'], etb: [{ k: 'mill', n: 2 }], atk: [re({ max: 2 })] });
+    c('Hroth, Tusk-King of the Marches', '2BR', 5, 4, 'r', 4.8, 'beast', null, { legend: true, kw: ['trample', 'menace'], etb: [dm(2, 'any')], otherDies: { fx: [grow(1)] } }, 'He took the throne room. The throne did not fit, so he took that apart too.');
+    c('Mother of Horses', '2RG', 4, 4, 'r', 4.8, 'stag', B, { legend: true, kw: ['haste', 'trample'], otherEnters: { tribe: B, fx: [ps(1, 1)] }, atk: [tk(1, CUB)] });
+    // ---- colourless: packs, keys and things found in chests
+    g('Traveller\'s Pack', '1', 'c', 3, 'coin', { p: 0, t: 1 });
+    g('Rusty Sword', '1', 'c', 3.1, 'dagger', { p: 1, t: 0 }, 'It was a good sword once. It tells everyone.');
+    g('Lead Boots', '2', 'c', 3, 'gear', { p: 0, t: 3 });
+    g('Master Key', '3', 'u', 3.6, 'coin', { p: 1, t: 1, kw: ['menace'] });
+    rl('Treasure Chest', '2', 'c', 3.1, 'coin', { act: AX('2', true, { sac: 'self' }, dr(2)) });
+    rl('Compass', '1', 'c', 2.9, 'gear', { act: AX('1', true, {}, sf(1)) });
+    rl('Sprite Spring', '3', 'u', 3.7, 'wave', { turn: [gn(1)], act: AX('3', true, {}, tk(1, SPR)) });
+    rl('Shop of Odd Goods', '2', 'u', 3.6, 'coin', { act: AX('2', true, {}, tu('Gear', true)) }, 'Everything is for sale. Nothing is priced.');
+    rl('The Sleeper\'s Crown', '4', 'r', 4.4, 'crown', { legend: true, turn: [sf(1)], act: AX('3', true, {}, { k: 'counters', tg: 'mine', n: 1 }), act2: AX('5', true, {}, dr(2)) }, 'It keeps the kingdom asleep. Nobody remembers who is allowed to take it off.');
+    c('Training Dummy', '2', 0, 4, 'c', 2.8, 'tree', null, { kw: ['defender'] });
+    c('Statue Sentinel', '4', 3, 4, 'c', 3, 'rock', null, { kw: ['vigilance'] }, 'Do not touch the statues. It is on the sign.');
+    c('Clockwork Guardian', '5', 5, 4, 'u', 3.5, 'gear', null, { kw: ['trample'] });
+    c('Wandering Merchant', '3', 2, 2, 'u', 3.5, 'coin', null, { etb: [tu('Gear', true)] });
+    dv('The Forgotten Vault', '3', 'u', 3.6, 'gate', [sf(2)], [dr(1)], [tu('Gear', true), dr(1)]);
+    q('The Long Road', '2', 'c', 3, 'banner', 'enter', 5, [dr(2), gn(3)]);
+    [['Castle Town', 'GW'], ['Lakeside Shrine', 'WU'], ['Shadow Marsh', 'UB'], ['Bandit Pass', 'BR'], ['Wild Plateau', 'RG']].forEach(a => add({ name: a[0], type: 'land', produces: a[1].split(''), tapped: true, rar: 'c', r: 3.1, art: 'gate', kw: [] }));
+    { const T = (n, o) => TW('wild', n, o);
+      T('Mother Bear', { p: 3, t: 4 }); T('Dusk Wolf', { p: 3, t: 1 }); T('Horse Whisperer', { lord: { tribe: B, p: 1, t: 0 } }); T('Apex of the Wild', { p: 4, t: 5 }); T('Herd Leader', { cost: '3G', p: 2, t: 3 }); T('Old Man of the Grove', { p: 2, t: 5 }); T('Shepherd of the Commons', { p: 2, t: 2 }); T('Harvest Festival', { cost: '2GW' }); T('Rot-Root Druid', { p: 2, t: 2 }); T('The Borrowed Knight', { p: 2, t: 3 }); T('Seedling in the Rocks', { p: 1, t: 1 });
+      T('Map-Maker', { p: 2, t: 2 }); T('Stream Trickster', { p: 2, t: 2 }); T('Mist Stalker', { p: 3, t: 4 }); T('Lake Serpent', { p: 5, t: 5 }); T('Riverbank Scholar', { p: 2, t: 2 }); T('Time-Worn Sage', { p: 2, t: 3, etb: [dr(1)] }); T('Chart the Drowned Road', { quest: { on: 'cast', n: 2, fx: [dr(2)] } }); T('The Three Riddles', { quest: { on: 'cast', n: 4, fx: [dr(3), tk(1, SPR)] } }); T('Song of Returning', { fx: [bo(), dr(1)], cost: '2U' }); T('Aurelin, Keeper of the Sealed Hall', { p: 3, t: 4 }); T('Reed-Lake Diver', { p: 3, t: 3 }); T('Tide-Pool Hermit', { p: 1, t: 5 }); }
+    add({ name: 'The Sleeping Capital', type: 'land', produces: ['W', 'U', 'B', 'R', 'G'], tapped: true, rar: 'u', r: 3.6, art: 'crown', kw: [], etb: [gn(1)], site: true });
+  }
+
+
+  // ================= THE SEAM: Vell and Orrow (see NEWSETS.md) =================
+  _set = 'seam';
+  { const V = 'Vell', O = 'Orrow';
+    const AX = (cost, tap, o, ...fx) => Object.assign({ cost, tap, fx }, o), pm = (p, t, kw) => ({ k: 'pump', tg: 'mine', p, t, kw }), grow = n => ({ k: 'grow', n }), lo = n => ({ k: 'loot', n }), tu = (t, hand) => ({ k: 'tutor', tribe: t, hand: !!hand }), re = o => Object.assign({ k: 'reanimate' }, o), ed = () => ({ k: 'edict' }), cx = tg => ({ k: 'cross', tg: tg || 'creature' });
+    const CIT = tok('Citizen', 1, 1, 'sprout', [], V), LUR = tok('Lurker', 1, 1, 'rat', [], O), WAT = tok('Watchman', 1, 2, 'eye');
+    const c = (name, cost, p, t, rar, r, art, tribe, x, fl) => cr(name, cost, p, t, rar, r, art, Object.assign(tribe ? { tribe } : {}, x, fl ? { flavor: fl } : {}));
+    const z = (name, cost, type, rar, r, art, fx, x, fl) => sp(name, cost, type, rar, r, art, fx, Object.assign({}, x, fl ? { flavor: fl } : {}));
+    const br = (name, cost, p, t, rar, r, art, x, fl) => c(name, cost, p, t, rar, r, art, null, Object.assign({ mimic: true }, x), fl);
+    // ---- white: Vell by daylight, and the Watch that sees both
+    c('Vell Constable', '1W', 2, 2, 'c', 3.2, 'soldier', V, { kw: ['vigilance'] }, 'He has walked past the same Orrow bakery for thirty years and could not tell you its name.');
+    c('Clerk of Permits', 'W', 1, 2, 'c', 3.1, 'scroll', V, { etb: [gn(2)] });
+    c('Seam Watchman', '2W', 2, 3, 'c', 3.3, 'eye', null, {}, 'Trained to see everything and report half.');
+    c('Tram Conductor', '2W', 2, 2, 'c', 3.3, 'gear', V, { etb: [tk(1, CIT)] });
+    c('Crosshatch Sentry', '3W', 2, 5, 'c', 3.2, 'shield', null, { kw: ['vigilance'] }, 'Posted where the streets belong to both. Paid by neither.');
+    c('Avenue Lamplighter', '1W', 1, 3, 'c', 3.1, 'flame', V, { otherEnters: { tribe: V, fx: [gn(1)] } });
+    c('Passport Officer', '2W', 1, 4, 'c', 3.2, 'gavel', V, { act: AX('1W', true, {}, cx('mine')) }, '"Papers. No, the other papers."');
+    c('Pigeon of Two Roofs', '1W', 1, 1, 'c', 3.2, 'bird', null, { kw: ['flying'] });
+    c('Parade Marshal', '3W', 3, 3, 'u', 3.8, 'banner', V, { lord: { tribe: V, p: 1, t: 1 } });
+    c('Inspector of the Watch', '2WW', 3, 4, 'u', 3.9, 'eye', null, { kw: ['vigilance'], etb: [ar()] }, 'She sees you. That is the whole of the charge.');
+    c('Census Taker', '2W', 0, 0, 'u', 3.7, 'scroll', V, { countPT: V });
+    c('Balcony Choir', '3W', 2, 4, 'c', 3.2, 'bird', V, { kw: ['flying'] });
+    c('Street Sweeper', 'W', 1, 1, 'c', 3, 'sprout', V, { dies: [tk(1, CIT)] });
+    c('Avatar of the Watch', '3WW', 4, 5, 'r', 4.6, 'angel', null, { kw: ['flying', 'vigilance'], atk: [cx('creature')] }, 'Nobody has seen its face. That is not a metaphor. It is the regulation.');
+    c('Mayor Illinca of Vell', '2WW', 3, 4, 'r', 4.6, 'crown', V, { legend: true, lord: { tribe: V, p: 1, t: 1 }, castTribe: { tribe: V, fx: [tk(1, CIT)] } }, 'She has governed half a street for eleven years and is very proud of her half.');
+    z('Deport', '1W', 'instant', 'c', 3.4, 'gavel', [cx('creature'), dr(1)], {}, 'It is a short walk and a different country.');
+    z('Unsee', 'W', 'instant', 'c', 3.2, 'eye', [pu(0, 4)]);
+    z('Cited for Breach', '1W', 'instant', 'c', 3.4, 'gavel', [{ k: 'destroy', tg: 'creature', cond: 'tapped' }]);
+    z('Curfew', '1W', 'sorcery', 'c', 3.3, 'gate', [ar()]);
+    z('Civic Holiday', '2W', 'sorcery', 'c', 3.3, 'banner', [tk(2, CIT)]);
+    z('Summon the Watch', '2W', 'instant', 'u', 3.8, 'eye', [tk(2, WAT)], {}, 'You do not call them. You are simply noticed.');
+    z('Rezoning', '2WW', 'sorcery', 'r', 4.4, 'gate', [{ k: 'sweepOpp', n: 2 }, tk(1, WAT)]);
+    z('Erased from the Register', '2WW', 'sorcery', 'u', 3.9, 'scroll', [xx()]);
+    z('Stand Your Corner', 'W', 'instant', 'c', 3.1, 'shield', [pu(1, 3)]);
+    z('Public Works', '3W', 'sorcery', 'c', 3.3, 'gear', [tk(2, CIT), gn(3)]);
+    au('Under Observation', '1W', 'c', 3.5, 'eye', { pacify: true });
+    au('Dual Citizenship', '1W', 'u', 3.6, 'scroll', { tg: 'mine', p: 1, t: 2, kw: ['vigilance'] });
+    rl('Boundary Stone', '2', 'c', 3, 'rock', { act: AX('2', true, {}, cx('creature')) });
+    // ---- blue: Orrow's archives and the people who study the Seam
+    c('Orrow Archivist', '1U', 1, 3, 'c', 3.2, 'scroll', O, { etb: [sf(1)] });
+    c('Fog-Street Courier', '1U', 2, 1, 'c', 3.2, 'rat', O, { atk: [lo(1)] });
+    c('Seam Theorist', '2U', 1, 4, 'c', 3.2, 'mage', null, { act: AX('U', true, {}, cx('creature')) }, 'Her thesis is that the border is a verb.');
+    c('Canal Eel', '2U', 3, 2, 'c', 3.2, 'serpent', O, {});
+    c('Rooftop Listener', '2U', 1, 3, 'c', 3.3, 'bat', O, { kw: ['flying'], etb: [dr(1)] });
+    c('Double-Booked Librarian', '3U', 2, 4, 'c', 3.3, 'scroll', null, { etb: [dr(1)] });
+    c('Glass Arcade Phantom', '3U', 3, 3, 'c', 3.3, 'wisp', O, { kw: ['flash'] });
+    c('Tide-Clock Keeper', '1U', 0, 4, 'c', 3, 'gear', O, { kw: ['defender'], act: AX('2', true, {}, lo(1)) });
+    c('Smuggler of Glances', '1U', 1, 2, 'u', 3.7, 'eye', O, { atk: [dr(1)] }, 'He sells the one thing both cities forbid: a good look.');
+    c('Cartographer of the Overlap', '2U', 2, 3, 'u', 3.8, 'scroll', null, { castTribe: { tribe: O, fx: [sf(1)] }, etb: [cx('creature')] });
+    c('The Unseen Tenant', '2UU', 3, 3, 'r', 4.5, 'wisp', O, { kw: ['hexproof'], atk: [dr(1)] }, 'Rents a room in a house that Vell insists is a wall.');
+    c('Professor Daubrecz', '1UU', 2, 4, 'r', 4.6, 'mage', null, { legend: true, draw2: [cx('creature')], act: AX('1U', true, {}, lo(1)) }, 'He found a third city once and has been un-finding it ever since.');
+    c('Mirror-Window Gull', 'U', 1, 1, 'c', 3.1, 'bird', O, { kw: ['flying'] });
+    c('Sleeper on the Night Tram', '4U', 4, 5, 'c', 3.2, 'gear', O, {});
+    z('Look Away', 'U', 'instant', 'c', 3.2, 'eye', [{ k: 'tap', tg: 'creature' }, dr(1)]);
+    z('Filed in the Wrong City', '1U', 'instant', 'c', 3.3, 'scroll', [bo()]);
+    z('Redact', '1UU', 'instant', 'u', 3.8, 'scroll', [cs()]);
+    z('Study the Crosshatch', '2U', 'sorcery', 'c', 3.3, 'scroll', [dr(2)]);
+    z('Border Fugue', '1U', 'instant', 'c', 3.3, 'wave', [cx('creature'), sf(1)], {}, 'For one bar the two anthems are the same song.');
+    z('Lost Between Streets', '2U', 'sorcery', 'c', 3.3, 'gate', [ar(), dr(1)]);
+    z('Third-City Rumour', '3UU', 'sorcery', 'r', 4.4, 'eye', [dr(3), tk(1, LUR)]);
+    z('Overlapping Shifts', '3U', 'sorcery', 'c', 3.2, 'gear', [dr(2), tk(1, LUR)]);
+    z('Walk Through', 'U', 'instant', 'c', 3.1, 'wisp', [pm(1, 1, ['hexproof'])]);
+    au('Wrong Coat', '1U', 'c', 3.3, 'mimic', { p: 0, t: 2, kw: ['hexproof'] });
+    rl('Bilingual Street Sign', '2', 'u', 3.5, 'gate', { act: AX('1', true, {}, sf(1)), act2: AX('3', true, {}, cx('creature')) });
+    // ---- black: Orrow after dark
+    c('Orrow Cutpurse', 'B', 1, 1, 'c', 3.1, 'dagger', O, { atk: [dn(1)] });
+    c('Alley Rat-King', '1B', 2, 1, 'c', 3.2, 'rat', O, { dies: [tk(1, LUR)] });
+    c('Night Porter', '1B', 2, 2, 'c', 3.2, 'gate', O, {}, 'He opens doors that Vell swears are bricked up.');
+    c('Breach-Hunter', '2B', 3, 2, 'c', 3.3, 'dagger', null, { kw: ['menace'] });
+    c('Cellar Thing', '3B', 3, 4, 'c', 3.2, 'eye', O, { kw: ['deathtouch'] });
+    c('Whisper Broker', '2B', 2, 3, 'c', 3.3, 'mage', O, { etb: [dc()] });
+    c('Unregistered Dead', '2B', 3, 1, 'c', 3.2, 'skull', O, { dies: [dn(1)] });
+    c('Gutter Chorus', '3B', 2, 2, 'c', 3.3, 'rat', O, { etb: [tk(2, LUR)] });
+    c('Fence of Two Markets', '1B', 1, 3, 'u', 3.7, 'coin', O, { otherDies: { fx: [sf(1)] }, act: AX('1', false, { sac: 'token' }, dr(1)) });
+    c('Orrow Boss', '3B', 3, 3, 'u', 3.8, 'crown', O, { lord: { tribe: O, p: 1, t: 0 }, etb: [tk(1, LUR)] });
+    c('The Man Nobody Saw', '2BB', 4, 3, 'r', 4.6, 'wisp', O, { legend: true, kw: ['menace'], etb: [ed()], atk: [dc()] }, 'Forty witnesses. Forty people who, by law, were looking the other way.');
+    c('Plague of the Low Streets', '3BB', 5, 5, 'r', 4.5, 'rat', O, { otherDies: { fx: [dn(1)] }, etb: [tk(2, LUR)] });
+    c('Sewer Drake', '4B', 4, 4, 'u', 3.7, 'dragon', O, { kw: ['flying'] });
+    c('Informant', '1B', 1, 2, 'c', 3.1, 'eye', null, { etb: [sf(1)] });
+    z('Disappeared', '1B', 'instant', 'c', 3.5, 'skull', [{ k: 'destroy', tg: 'creature', cond: 'small' }], {}, 'Nobody saw. Nobody is permitted to have seen.');
+    z('Breach Sentence', '2BB', 'sorcery', 'u', 3.9, 'gavel', [xx()]);
+    z('Shakedown on the Seam', '1B', 'sorcery', 'c', 3.2, 'coin', [dc(), dn(1)]);
+    z('Night Market Deal', '2B', 'sorcery', 'c', 3.3, 'coin', [dr(2), { k: 'mill', n: 2 }]);
+    z('Back from the Canal', '2B', 'sorcery', 'c', 3.3, 'skull', [re({ max: 3 })]);
+    z('Rats in Both Cities', '3B', 'sorcery', 'u', 3.7, 'rat', [tk(3, LUR)]);
+    z('Blackout', '3BB', 'sorcery', 'r', 4.4, 'bat', [{ k: 'sweep', n: 2 }]);
+    z('Knife in the Crowd', 'B', 'instant', 'c', 3.2, 'dagger', [dm(2, 'creature')]);
+    z('Push Across', '1B', 'instant', 'c', 3.3, 'gate', [cx('creature'), dn(1)]);
+    au('Marked by the Low Streets', '1B', 'c', 3.3, 'skull', { p: 2, t: -1 });
+    rl('Lantern That Shows Orrow', '2', 'u', 3.5, 'flame', { act: AX('2', true, {}, tk(1, LUR)) });
+    // ---- red: riots, demolition and people who cross on purpose
+    c('Vell Firebrand', 'R', 2, 1, 'c', 3.1, 'flame', V, {});
+    c('Wall-Jumper', '1R', 2, 1, 'c', 3.3, 'dagger', null, { mimic: true }, 'Both cities want her arrested. Neither will admit where she is.');
+    c('Demolition Crew', '2R', 3, 2, 'c', 3.3, 'gear', V, { etb: [dm(1, 'any')] });
+    c('Riot Drummer', '1R', 1, 2, 'c', 3.2, 'banner', V, { atk: [pm(1, 0)] });
+    c('Orrow Arsonist', '2R', 2, 2, 'c', 3.3, 'flame', O, { etb: [dm(2, 'creature')] });
+    c('Barricade Breaker', '3R', 4, 2, 'c', 3.2, 'giant', V, { kw: ['trample'] });
+    c('Tram-Roof Racer', '1R', 2, 1, 'c', 3.2, 'gear', O, { kw: ['haste'] });
+    c('Street Preacher', '2R', 2, 3, 'c', 3.2, 'mage', V, { castTribe: { tribe: V, fx: [ps(1, 0)] } });
+    c('Breach Agitator', '2R', 2, 2, 'u', 3.8, 'banner', null, { mimic: true, atk: [cx('creature')] });
+    c('Foundry Enforcer', '3R', 3, 3, 'u', 3.7, 'gear', V, { kw: ['first strike'], otherEnters: { tribe: V, fx: [ps(1, 0)] } });
+    c('Kalda Who Crossed', '1RR', 3, 2, 'r', 4.6, 'dagger', null, { legend: true, mimic: true, kw: ['haste', 'first strike'], atk: [cx('creature')] }, 'She walked across the square in daylight, looking at everything. They are still writing laws about it.');
+    c('Collapse of the Shared Wall', '4RR', 5, 5, 'r', 4.5, 'rock', null, { kw: ['trample'], etb: [{ k: 'sweepOpp', n: 2 }] });
+    c('Gutter Fire-Eater', '2R', 2, 2, 'c', 3.2, 'flame', O, { act: AX('R', false, {}, ps(1, 0)) });
+    c('Crossing Guard Gone Bad', '3R', 3, 3, 'c', 3.2, 'soldier', null, { etb: [cx('creature')] });
+    z('Brick Through Both Windows', 'R', 'instant', 'c', 3.3, 'rock', [dm(2, 'any')], {}, 'One brick. Two crimes.');
+    z('Torch the Checkpoint', '1R', 'instant', 'c', 3.5, 'flame', [dm(3, 'creature')]);
+    z('Street Fight', '1R', 'sorcery', 'c', 3.3, 'dagger', [{ k: 'bite', tg: 'oppCreature' }]);
+    z('Riot', '2R', 'sorcery', 'u', 3.7, 'banner', [tk(2, CIT), dm(1, 'any')]);
+    z('Tear Down the Sign', '1R', 'instant', 'c', 3.1, 'gate', [sm(), dr(1)]);
+    z('General Strike', '3RR', 'sorcery', 'r', 4.4, 'banner', [{ k: 'sweep', n: 3 }]);
+    z('Run the Border', 'R', 'instant', 'c', 3.2, 'dagger', [pm(2, 0, ['haste'])]);
+    z('Shove', '1R', 'instant', 'c', 3.2, 'giant', [cx('creature'), dr(1)]);
+    z('Demolish', '3R', 'sorcery', 'c', 3.3, 'rock', [dm(5, 'creature')]);
+    au('Wanted in Both Cities', '1R', 'c', 3.3, 'dagger', { p: 2, t: 0, kw: ['haste'] });
+    rl('Wrecking Ball', '3', 'u', 3.6, 'rock', { act: AX('2', true, {}, dm(1, 'any')) });
+    // ---- green: Vell's parks, markets and crowds
+    c('Vell Greengrocer', '1G', 2, 2, 'c', 3.2, 'sprout', V, { etb: [gn(2)] });
+    c('Park Keeper', '2G', 2, 4, 'c', 3.3, 'tree', V, { kw: ['reach'] });
+    c('Market Porter', '2G', 3, 3, 'c', 3.3, 'giant', V, {}, 'Carries a wardrobe through a crowd that is, legally, not there.');
+    c('Canal Ox', '3G', 4, 4, 'c', 3.3, 'beast', V, {});
+    c('Ivy of the Old Wall', '1G', 0, 4, 'c', 3, 'tree', null, { kw: ['defender', 'reach'] });
+    c('Stray of Both Cities', '1G', 2, 1, 'c', 3.2, 'beast', null, { mimic: true }, 'Dogs were never told.');
+    c('Festival Wrestler', '3G', 4, 3, 'c', 3.3, 'giant', V, { kw: ['trample'] });
+    c('Seed Smuggler', '1G', 1, 2, 'c', 3.2, 'sprout', O, { etb: [{ k: 'tutor', tribe: 'land', hand: true }] });
+    c('Crowd on the Avenue', '3G', 0, 0, 'u', 3.7, 'banner', V, { countPT: V, kw: ['trample'] });
+    c('Guildmother of the Markets', '2G', 2, 3, 'u', 3.8, 'crown', V, { otherEnters: { tribe: V, fx: [grow(1)] } });
+    c('The Park That Is In Both', '2GG', 4, 5, 'r', 4.5, 'tree', null, { mimic: true, kw: ['reach', 'vigilance'], turn: [gn(1)] }, 'Children from two cities play here and are taught not to notice the other game.');
+    c('Old Brannoch, Vell Strongman', '2GG', 5, 4, 'r', 4.6, 'giant', V, { legend: true, kw: ['trample'], etb: [{ k: 'bite', tg: 'oppCreature' }] }, 'He once lifted a tram. It was an Orrow tram, so officially he lifted nothing.');
+    c('Rooftop Gardener', '2G', 2, 2, 'c', 3.2, 'sprout', V, { etb: [tk(1, CIT)] });
+    c('Zoo Escapee', '4G', 5, 4, 'c', 3.3, 'beast', null, {});
+    z('Make Room', 'G', 'instant', 'c', 3.2, 'giant', [pu(2, 2)]);
+    z('Block Party', '2G', 'sorcery', 'c', 3.3, 'banner', [tk(2, CIT), gn(2)]);
+    z('Tossed Out', '1G', 'sorcery', 'c', 3.4, 'giant', [{ k: 'bite', tg: 'oppCreature' }]);
+    z('Overgrown Checkpoint', '1G', 'instant', 'c', 3.2, 'tree', [sm(), gn(3)]);
+    z('Crowd Surge', '3GG', 'sorcery', 'r', 4.4, 'banner', [tk(3, CIT), { k: 'counters', tg: 'mine', n: 2 }]);
+    z('Harvest Day', '1G', 'sorcery', 'c', 3.1, 'sprout', [{ k: 'tutor', tribe: 'land', hand: true }, gn(2)]);
+    z('Shoulder to Shoulder', '1G', 'instant', 'c', 3.2, 'shield', [{ k: 'counters', tg: 'mine', n: 2 }]);
+    z('Pulled from the Sky', '1G', 'instant', 'c', 3.2, 'spider', [dm(3, 'creature')]);
+    au('Crowd Favourite', '1G', 'c', 3.3, 'banner', { tg: 'mine', p: 2, t: 2 });
+    rl('Shared Fountain', '2', 'c', 3, 'wave', { turn: [gn(1)] });
+    // ---- gold
+    c('Liaison Officer', 'WU', 2, 3, 'u', 4, 'scroll', null, { etb: [dr(1)], act: AX('1', true, {}, cx('mine')) });
+    z('Joint Commission', '1WU', 'sorcery', 'u', 3.9, 'gavel', [ar(), dr(2)]);
+    c('Orrow Fixer', 'UB', 2, 2, 'u', 4, 'dagger', O, { atk: [lo(1)], dies: [dr(1)] });
+    z('Vanish Into the Other City', '1UB', 'instant', 'u', 3.9, 'wisp', [bo(), dc()]);
+    c('Breach Cell Leader', 'BR', 3, 2, 'u', 4, 'dagger', null, { mimic: true, kw: ['menace'], otherDies: { fx: [dm(1, 'any')] } });
+    z('Bomb on the Seam', '1BR', 'sorcery', 'u', 3.9, 'flame', [dm(3, 'creature'), dc()]);
+    c('Avenue Champion', 'RG', 3, 3, 'u', 4, 'giant', V, { kw: ['trample'], otherEnters: { tribe: V, fx: [ps(1, 1)] } });
+    z('Storm the Square', 'RG', 'instant', 'u', 3.9, 'banner', [pu(3, 3, ['trample'])]);
+    c('Neighbourhood Captain', 'GW', 2, 3, 'u', 4, 'shield', V, { etb: [tk(1, CIT)], lord: { tribe: V, p: 0, t: 1 } });
+    z('Twin Festivals', '1GW', 'sorcery', 'u', 3.9, 'banner', [tk(2, CIT), { k: 'gain', per: V }]);
+    c('Coroner of Both Morgues', 'WB', 2, 3, 'u', 4, 'skull', null, { kw: ['lifelink'], otherDies: { fx: [dn(1)] } });
+    c('Pamphleteer', 'UR', 2, 2, 'u', 4, 'scroll', null, { mimic: true, craft: [dm(1, 'any')] });
+    c('Canal Scavenger', 'BG', 2, 3, 'u', 4, 'rat', O, { otherDies: { fx: [grow(1)] }, dies: [rg()] });
+    c('Riot Constable', 'RW', 3, 2, 'u', 4, 'soldier', V, { kw: ['first strike'], lord: { tribe: V, p: 1, t: 0 } });
+    c('Botanist of the Overlap', 'GU', 1, 4, 'u', 4, 'tree', null, { etb: [dr(1)], act: AX('2', true, {}, cx('creature')) });
+    c('Ambassador Tye-Rosk', '1WU', 2, 4, 'r', 4.8, 'crown', null, { legend: true, mimic: true, kw: ['vigilance'], etb: [dr(1)], act: AX('1', true, {}, cx('creature')) }, 'The only person permitted to see both cities. He describes it as a headache with a salary.');
+    c('The Orrow Under Vell', '2UB', 4, 4, 'r', 4.8, 'eye', O, { legend: true, kw: ['menace'], etb: [{ k: 'mill', n: 2 }], atk: [re({ max: 2 })] });
+    c('Twice-Hanged Marrec', '1BR', 3, 3, 'r', 4.8, 'skull', null, { legend: true, mimic: true, kw: ['haste'], dies: [re({ max: 3 })], otherDies: { fx: [grow(1)] } }, 'Executed in Vell for a crime in Orrow, then in Orrow for having been in Vell.');
+    c('Festival Queen Odalys', '1RG', 3, 3, 'r', 4.8, 'crown', V, { legend: true, kw: ['trample'], castTribe: { tribe: V, fx: [tk(1, CIT)] }, lord: { tribe: V, p: 1, t: 0 } });
+    c('The Watch Entire', '2GW', 4, 6, 'r', 4.8, 'eye', null, { legend: true, kw: ['vigilance', 'reach'], etb: [tk(2, WAT)], atk: [ar()] }, 'It is not an organisation. It is what happens when you are seen.');
+    // ---- colourless and lands
+    c('Seam Automaton', '3', 2, 3, 'c', 3, 'gear', null, { mimic: true });
+    c('Checkpoint Golem', '4', 3, 4, 'c', 3, 'rock', null, { kw: ['vigilance'] });
+    c('Clock of Two Hours', '2', 0, 4, 'c', 2.8, 'gear', null, { kw: ['defender'], act: AX('2', true, {}, sf(1)) });
+    c('Unattended Luggage', '2', 1, 1, 'u', 3.4, 'coin', null, { dies: [dr(1), dm(1, 'any')] });
+    c('Stray Tram', '5', 5, 4, 'u', 3.5, 'gear', null, { mimic: true, kw: ['trample'] });
+    rl('Forged Papers', '1', 'c', 3, 'scroll', { act: AX('1', true, { sac: 'self' }, cx('creature'), dr(1)) });
+    rl('The Copula Tower', '4', 'r', 4.4, 'gate', { legend: true, turn: [sf(1)], act: AX('2', true, {}, cx('creature')), act2: AX('4', true, {}, dr(2)) }, 'The one building in both cities. The lifts do not agree which floor they are on.');
+    rl('Map With Half Erased', '2', 'c', 3, 'scroll', { act: AX('2', true, {}, lo(1)) });
+    [['Shared Square', 'GW'], ['Customs House', 'WU'], ['Fog Canal', 'UB'], ['Burnt Checkpoint', 'BR'], ['Market Mile', 'RG']].forEach(a => add({ name: a[0], type: 'land', produces: a[1].split(''), tapped: true, rar: 'c', r: 3.1, art: 'gate', kw: [] }));
+    { const T = (n, o) => TW('seam', n, o);
+      T('Neighbourhood Captain', { p: 2, t: 2 }); T('Canal Ox', { p: 4, t: 3 }); T('Zoo Escapee', { p: 4, t: 4 }); T('Festival Wrestler', { p: 3, t: 3 }); T('The Park That Is In Both', { p: 3, t: 5 }); T('Old Brannoch, Vell Strongman', { p: 4, t: 4 }); T('Rooftop Gardener', { p: 1, t: 2 }); T('Twin Festivals', { cost: '2GW' }); T('The Watch Entire', { p: 3, t: 5 }); T('Tossed Out', { cost: '2G' }); T('Guildmother of the Markets', { p: 1, t: 3 }); T('Market Porter', { p: 3, t: 2 });
+      T('Canal Eel', { p: 3, t: 3 }); T('Orrow Archivist', { p: 2, t: 3 }); T('Sleeper on the Night Tram', { p: 5, t: 5 }); T('Glass Arcade Phantom', { p: 3, t: 4 }); T('Fog-Street Courier', { p: 2, t: 2 }); T('The Unseen Tenant', { p: 4, t: 3 }); T('Study the Crosshatch', { type: 'instant' }); T('Smuggler of Glances', { p: 2, t: 2 }); T('Rooftop Listener', { p: 2, t: 3 }); T('Double-Booked Librarian', { p: 3, t: 4 }); }
+    add({ name: 'The Crosshatch', type: 'land', produces: ['W', 'U', 'B', 'R', 'G'], tapped: true, rar: 'u', r: 3.6, art: 'gate', kw: [], etb: [sf(1)], site: true });
+  }
+
+
+  // ================= THE BACKWARD TIDE (see NEWSETS.md) =================
+  _set = 'tide';
+  { const P = 'Pilgrim', R = 'Revenant', T = 'Tidewalker';
+    const AX = (cost, tap, o, ...fx) => Object.assign({ cost, tap, fx }, o), pm = (p, t, kw) => ({ k: 'pump', tg: 'mine', p, t, kw }), grow = n => ({ k: 'grow', n }), lo = n => ({ k: 'loot', n }), re = o => Object.assign({ k: 'reanimate' }, o), ed = () => ({ k: 'edict' }), hs = () => ({ k: 'hasten' });
+    const PIL = tok('Pilgrim', 1, 1, 'sprout', [], P), ECH = tok('Echo', 1, 1, 'wisp', ['flying'], R), HOUR = tok('Lost Hour', 2, 2, 'moth', [], T);
+    const c = (name, cost, p, t, rar, r, art, tribe, x, fl) => cr(name, cost, p, t, rar, r, art, Object.assign(tribe ? { tribe } : {}, x, fl ? { flavor: fl } : {}));
+    const z = (name, cost, type, rar, r, art, fx, x, fl) => sp(name, cost, type, rar, r, art, fx, Object.assign({}, x, fl ? { flavor: fl } : {}));
+    const q = (name, cost, rar, r, art, on, n, fx, fl) => rl(name, cost, rar, r, art, Object.assign({ quest: { on, n, fx } }, fl ? { flavor: fl } : {}));
+    // ---- white: the road, the patient and the ones who keep the hours
+    c('Road Pilgrim', 'W', 1, 1, 'c', 3.1, 'sprout', P, { etb: [gn(1)] }, 'She set out before she was born, by the tide\'s reckoning.');
+    c('Hour-Keeper', '1W', 1, 3, 'c', 3.2, 'gear', P, { act: AX('1', true, {}, hs()) }, 'He winds the clock toward whatever is coming.');
+    c('Tomb-Road Guard', '2W', 2, 3, 'c', 3.3, 'shield', P, { kw: ['vigilance'] });
+    c('Herald of What Comes', '1W', 4, 4, 'c', 3.4, 'angel', null, { await: 3, kw: ['flying'] }, 'It is already on its way. It has always been on its way.');
+    c('Dawn Yet to Break', 'W', 2, 2, 'c', 3.2, 'bird', null, { await: 1, kw: ['flying'] });
+    c('Litany Singer', '2W', 2, 2, 'c', 3.3, 'mage', P, { etb: [tk(1, PIL)] });
+    c('Wayside Hospitaller', '2W', 1, 4, 'c', 3.2, 'mage', P, { act: AX('1', true, {}, gn(2)) });
+    c('Sentinel of the Last Morning', '2W', 5, 6, 'u', 3.8, 'giant', null, { await: 4, kw: ['vigilance'], arrive: [gn(4)] });
+    c('Abbot of the Slow Road', '3W', 2, 4, 'u', 3.8, 'crown', P, { lord: { tribe: P, p: 1, t: 1 } });
+    c('Candle-Bearer', '1W', 2, 1, 'c', 3.2, 'flame', P, { dies: [tk(1, PIL)] });
+    c('The Seventh Pilgrim', '2WW', 3, 4, 'r', 4.6, 'crown', P, { legend: true, kw: ['vigilance'], castTribe: { tribe: P, fx: [tk(1, PIL)] }, act: AX('2', true, {}, hs()) }, 'Six told their stories on the road. Mother Anselka is saving hers for the door.');
+    c('Angel of the Appointed Hour', '2WW', 6, 6, 'r', 4.6, 'angel', null, { await: 3, kw: ['flying', 'lifelink'], arrive: [ar()] });
+    c('Reliquary Mule', '2W', 1, 3, 'c', 3.1, 'beast', null, { etb: [sf(1)], dies: [gn(2)] });
+    c('Witness to the Opening', '3W', 3, 3, 'c', 3.2, 'eye', P, { kw: ['flying'] });
+    z('Keep the Vigil', 'W', 'instant', 'c', 3.2, 'flame', [pu(1, 3), hs()]);
+    z('Appointed Hour', '1W', 'instant', 'c', 3.3, 'gear', [hs(), dr(1)], {}, 'The tide does not hurry. It can be asked.');
+    z('Turned Back at the Gate', '1W', 'instant', 'c', 3.4, 'gate', [{ k: 'destroy', tg: 'creature', cond: 'tapped' }]);
+    z('Stilled Moment', '1W', 'sorcery', 'c', 3.3, 'gavel', [ar()]);
+    z('Procession', '2W', 'sorcery', 'c', 3.3, 'banner', [tk(2, PIL)]);
+    z('Unhappen', '2WW', 'sorcery', 'u', 3.9, 'eye', [xx()], {}, 'It did not die. It was never going to have been.');
+    z('The Tombs Open', '3WW', 'sorcery', 'r', 4.4, 'gate', [tk(3, PIL), hs(), gn(3)]);
+    z('Rest at the Waystation', '1W', 'sorcery', 'c', 3.1, 'sprout', [gn(4), dr(1)]);
+    au('Held in the Hour', '1W', 'c', 3.5, 'gear', { pacify: true });
+    q('The Long Walk', '1W', 'c', 3.3, 'banner', 'enter', 3, [tk(2, PIL), gn(2)]);
+    q('Seven Tales', '2W', 'u', 3.8, 'scroll', 'cast', 7, [dr(3), tk(3, PIL)], 'Each pilgrim owes the road one story. The road is patient about collecting.');
+    // ---- blue: the tide itself
+    c('Tide-Reader', '1U', 1, 3, 'c', 3.2, 'wave', T, { etb: [sf(1)] });
+    c('Visitor from Tomorrow', '1U', 3, 2, 'c', 3.3, 'wisp', T, { fade: 2, etb: [dr(1)] }, 'She apologised for being early and for what she knew.');
+    c('Hindsight Gull', '1U', 1, 1, 'c', 3.2, 'bird', null, { kw: ['flying'], etb: [lo(1)] });
+    c('Backward Heron', '2U', 2, 3, 'c', 3.3, 'bird', T, { kw: ['flying'], fade: 3 });
+    c('Leviathan Not Yet Risen', '2U', 7, 7, 'u', 3.8, 'serpent', T, { await: 4 }, 'The fishermen moved the village in time. In time is all anyone can do.');
+    c('Archivist of Things to Come', '2U', 1, 4, 'c', 3.2, 'scroll', null, { act: AX('1U', true, {}, lo(1)) });
+    c('Eddy in the Hours', '2U', 2, 2, 'c', 3.3, 'wave', T, { kw: ['flash'], etb: [bo()] });
+    c('Undertow Stalker', '3U', 3, 4, 'c', 3.3, 'serpent', T, {});
+    c('Paradox Scholar', '1U', 1, 2, 'u', 3.7, 'mage', null, { draw2: [hs()], etb: [dr(1)] });
+    c('Twice-Met Stranger', '2U', 3, 3, 'u', 3.8, 'mimic', T, { fade: 2, etb: [{ k: 'tap', tg: 'creature' }, dr(1)] });
+    c('The Navigator of Hours', '1UU', 2, 4, 'r', 4.6, 'crown', T, { legend: true, kw: ['flying'], act: AX('U', true, {}, hs()), act2: AX('2U', true, {}, bo()) }, 'Captain Oressa Vane sails on the ebb. She has made port before she left it.');
+    c('Kraken of the Final Ebb', '3UU', 8, 8, 'r', 4.5, 'serpent', T, { await: 3, kw: ['hexproof'], arrive: [bo()] });
+    c('Sandglass Sprite', 'U', 1, 1, 'c', 3.1, 'moth', null, { kw: ['flying'], fade: 2 });
+    c('Drowned Bell-Ringer', '3U', 2, 5, 'c', 3.2, 'wave', R, { etb: [dr(1)] });
+    z('Rewind', '1U', 'instant', 'c', 3.3, 'wave', [bo()], {}, 'Not undone. Only not yet.');
+    z('Foreknowledge', '2U', 'sorcery', 'c', 3.3, 'eye', [dr(2)], { echo: '4U' });
+    z('It Never Happened', '1UU', 'instant', 'u', 3.8, 'eye', [cs()]);
+    z('Ebb', 'U', 'instant', 'c', 3.1, 'wave', [{ k: 'tap', tg: 'creature' }, dr(1)]);
+    z('Meet Yourself Coming Back', '2U', 'instant', 'u', 3.7, 'mimic', [bo(), dr(1)]);
+    z('The Tide Goes Out', '3UU', 'sorcery', 'r', 4.4, 'wave', [{ k: 'sweepOpp', n: 1 }, dr(2), hs()]);
+    z('Borrowed Time', '1U', 'sorcery', 'c', 3.2, 'gear', [hs(), sf(2)]);
+    z('Slow the Hours', '2U', 'sorcery', 'c', 3.3, 'gavel', [ar(), dr(1)]);
+    au('Out of Step', '1U', 'c', 3.3, 'wisp', { p: 0, t: 2, kw: ['hexproof'] });
+    rl('Tide Table', '2', 'u', 3.6, 'scroll', { act: AX('1', true, {}, sf(1)), act2: AX('2', true, {}, hs()) });
+    q('Chart the Ebb', '1U', 'c', 3.3, 'wave', 'cast', 3, [dr(2)]);
+    // ---- black: revenants, and things that were buried before they lived
+    c('Tomb Sweeper', '1B', 2, 1, 'c', 3.2, 'skull', R, { dies: [sf(1)] });
+    c('Thing from the Sealed Tomb', '1B', 5, 4, 'c', 3.4, 'skull', R, { await: 3, kw: ['menace'] }, 'The seal is dated next year.');
+    c('Grief Before the Fact', 'B', 1, 1, 'c', 3.1, 'wisp', R, { dies: [dn(1)] });
+    c('Mourner in Advance', '2B', 2, 3, 'c', 3.2, 'mage', P, { otherDies: { fx: [gn(1)] } });
+    c('Borrowed Corpse', '1B', 3, 3, 'c', 3.3, 'skull', R, { fade: 2 }, 'On loan from a funeral that has not been held.');
+    c('Grave Tide', '3B', 3, 4, 'c', 3.2, 'wave', R, { kw: ['deathtouch'] });
+    c('Collector of Last Words', '2B', 2, 2, 'c', 3.3, 'scroll', null, { etb: [dc()] });
+    c('Carrion Clock', '2B', 1, 4, 'u', 3.7, 'gear', null, { otherDies: { fx: [hs()] }, act: AX('1', false, { sac: 'any' }, dr(1)) });
+    c('Revenant Captain', '3B', 3, 3, 'u', 3.8, 'skull', R, { lord: { tribe: R, p: 1, t: 0 }, etb: [tk(1, ECH)] });
+    c('The One Who Waits in the Tomb', '2BB', 7, 6, 'r', 4.6, 'eye', R, { legend: true, await: 3, kw: ['menace'], arrive: [ed(), dc()] }, 'The pilgrims call it the Thorn Saint. It kills them in an order it has already decided.');
+    c('Eater of Afternoons', '3BB', 5, 5, 'r', 4.5, 'bat', R, { kw: ['flying'], atk: [dn(2)] });
+    c('Unburied Yet', '1B', 2, 2, 'c', 3.2, 'skull', R, { dies: [{ k: 'mill', n: 2 }] });
+    c('Pallbearer for Hire', '2B', 3, 2, 'c', 3.2, 'giant', null, { fade: 3, etb: [dn(1)] });
+    c('Night Before', '4B', 4, 4, 'u', 3.7, 'bat', R, { kw: ['flying'], etb: [dc()] });
+    z('Die Yesterday', '1B', 'instant', 'c', 3.5, 'skull', [{ k: 'destroy', tg: 'creature', cond: 'small' }], {}, 'The wound arrives first. The blade is still being forged.');
+    z('Foregone Conclusion', '2BB', 'sorcery', 'u', 3.9, 'dagger', [xx()]);
+    z('Exhume', '2B', 'sorcery', 'c', 3.3, 'skull', [re({ max: 3 })], { echo: '4B' });
+    z('Toll of the Dead', '1B', 'sorcery', 'c', 3.2, 'coin', [dc(), dn(1)]);
+    z('Read the Entrails', '2B', 'sorcery', 'c', 3.3, 'eye', [dr(2), { k: 'mill', n: 2 }]);
+    z('The Burying Ground Wakes', '3BB', 'sorcery', 'r', 4.4, 'skull', [tk(3, ECH), dn(2)]);
+    z('Hour of the Wolf', '3BB', 'sorcery', 'r', 4.4, 'bat', [{ k: 'sweep', n: 2 }]);
+    z('Bleed the Clock', 'B', 'instant', 'c', 3.1, 'gear', [dn(2)]);
+    au('Dead Man\'s Hours', '1B', 'c', 3.3, 'skull', { p: 2, t: -1 });
+    q('Count the Tombs', '1B', 'c', 3.3, 'skull', 'kill', 2, [dr(2)]);
+    rl('Urn of Tomorrow\'s Ashes', '2', 'u', 3.5, 'coin', { act: AX('2', true, {}, { k: 'mill', n: 2 }), act2: AX('4', true, {}, re({ max: 2 })) });
+    // ---- red: what arrives suddenly
+    c('Spark Ahead of the Fire', 'R', 2, 1, 'c', 3.1, 'flame', null, { fade: 2, kw: ['haste'] });
+    c('Ember Runner', '1R', 2, 1, 'c', 3.2, 'flame', P, { kw: ['haste'] });
+    c('Avalanche on Its Way', '1R', 6, 4, 'c', 3.4, 'rock', null, { await: 3, kw: ['trample'] }, 'You can hear it. You have been able to hear it for days.');
+    c('Meteor Already Falling', 'R', 4, 1, 'c', 3.3, 'bolt', null, { await: 2, kw: ['haste'], arrive: [dm(2, 'any')] });
+    c('Road Bandit', '2R', 3, 2, 'c', 3.3, 'dagger', null, { kw: ['first strike'] });
+    c('Furnace Pilgrim', '2R', 2, 3, 'c', 3.2, 'flame', P, { act: AX('R', false, {}, ps(1, 0)) });
+    c('Wildfire Courier', '2R', 3, 1, 'c', 3.2, 'flame', T, { fade: 2, kw: ['haste'], etb: [dm(1, 'any')] });
+    c('Tomb Breaker', '3R', 4, 3, 'c', 3.3, 'giant', null, { etb: [sm()] });
+    c('Oracle of Sudden Ends', '2R', 2, 2, 'u', 3.7, 'mage', null, { etb: [dm(2, 'creature')], castTribe: { tribe: P, fx: [ps(1, 0)] } });
+    c('Stormfront Drake', '2R', 5, 4, 'u', 3.8, 'dragon', null, { await: 3, kw: ['flying'], arrive: [dm(2, 'any')] });
+    c('Kesh the Too-Soon', '1RR', 3, 3, 'r', 4.6, 'dagger', P, { legend: true, kw: ['haste', 'first strike'], atk: [hs()], otherEnters: { fx: [ps(1, 0)] } }, 'He draws before the insult. He has never once been wrong about the insult.');
+    c('The Sun That Sets Twice', '3RR', 6, 6, 'r', 4.5, 'flame', null, { await: 2, kw: ['trample'], arrive: [{ k: 'sweepOpp', n: 2 }] });
+    c('Cinder Hound', '1R', 2, 2, 'c', 3.2, 'beast', null, { dies: [dm(1, 'any')] });
+    c('Signal-Fire Keeper', '2R', 1, 4, 'c', 3.1, 'flame', P, { act: AX('1R', true, {}, hs()) });
+    z('Strike Before the Thunder', 'R', 'instant', 'c', 3.3, 'bolt', [dm(2, 'any')]);
+    z('Burn the Calendar', '1R', 'instant', 'c', 3.5, 'flame', [dm(3, 'creature')]);
+    z('Now!', 'R', 'instant', 'c', 3.2, 'banner', [hs(), pm(2, 0, ['haste'])], {}, 'The shortest prophecy.');
+    z('Landslide', '3R', 'sorcery', 'c', 3.3, 'rock', [dm(5, 'creature')]);
+    z('The Fire Next Time', '2R', 'sorcery', 'c', 3.3, 'flame', [dm(3, 'any')], { echo: '4R' });
+    z('Ahead of Schedule', '1R', 'sorcery', 'u', 3.7, 'gear', [hs(), dr(1)]);
+    z('Day of Burning', '3RR', 'sorcery', 'r', 4.4, 'flame', [{ k: 'sweep', n: 3 }]);
+    z('Rush the Gate', '1R', 'instant', 'c', 3.2, 'banner', [pu(3, 0, ['first strike'])]);
+    au('Running Out of Time', '1R', 'c', 3.3, 'gear', { p: 2, t: 0, kw: ['haste'] });
+    q('Outrun the Tide', '1R', 'c', 3.3, 'wave', 'atk', 4, [dm(3, 'any')]);
+    rl('Beacon of the Coming Storm', '3', 'u', 3.6, 'bolt', { turn: [hs()], act: AX('2', true, {}, dm(1, 'any')) });
+    // ---- green: slow growth, and enormous things on their way
+    c('Seed of an Old Forest', 'G', 3, 3, 'c', 3.3, 'tree', null, { await: 2 }, 'The tree is three hundred years old. It will be planted on Thursday.');
+    c('Trail Forager', '1G', 2, 2, 'c', 3.2, 'sprout', P, { etb: [gn(2)] });
+    c('Elk of the Far Season', '1G', 5, 5, 'c', 3.4, 'stag', null, { await: 3 });
+    c('Burr-Coat Pilgrim', '2G', 2, 3, 'c', 3.2, 'sprout', P, { etb: [{ k: 'tutor', tribe: 'land', hand: true }] });
+    c('Orchard Spider', '2G', 2, 4, 'c', 3.3, 'spider', null, { kw: ['reach'] });
+    c('Yearling Bear', '2G', 3, 3, 'c', 3.3, 'beast', null, {});
+    c('Mammoth of the Next Ice', '2G', 8, 8, 'u', 3.8, 'beast', null, { await: 4, kw: ['trample'] }, 'The herd follows a winter that has not come yet.');
+    c('Gardener of Late Fruit', '2G', 1, 3, 'u', 3.7, 'sprout', P, { act: AX('1', true, {}, hs()), turn: [gn(1)] });
+    c('Moss That Remembers', '1G', 0, 4, 'c', 3, 'tree', null, { kw: ['defender', 'reach'], turn: [gn(1)] });
+    c('Root-Wise Elder', '3G', 3, 4, 'u', 3.8, 'tree', P, { otherEnters: { tribe: P, fx: [grow(1)] } });
+    c('The Forest After Us', '2GG', 9, 9, 'r', 4.6, 'tree', null, { legend: true, await: 4, kw: ['trample', 'reach'], arrive: [tk(2, HOUR)] }, 'Every road the pilgrims cut, it has already closed.');
+    c('Yaro, Tender of Seasons', '1GG', 2, 4, 'r', 4.6, 'crown', P, { legend: true, turn: [hs()], castTribe: { tribe: P, fx: [gn(2)] } }, 'He plants for a harvest he has already eaten.');
+    c('Bramble Hound', '1G', 2, 1, 'c', 3.2, 'beast', null, { kw: ['trample'] });
+    c('Old-Growth Stag', '4G', 5, 4, 'c', 3.3, 'stag', null, { kw: ['vigilance'] });
+    z('Ripen', 'G', 'instant', 'c', 3.2, 'sprout', [pu(2, 2)]);
+    z('Season Turns', '1G', 'sorcery', 'c', 3.3, 'tree', [hs(), gn(3)]);
+    z('Run Down', '1G', 'sorcery', 'c', 3.4, 'beast', [{ k: 'bite', tg: 'oppCreature' }]);
+    z('Thaw', '1G', 'sorcery', 'c', 3.1, 'wave', [{ k: 'tutor', tribe: 'land', hand: true }, hs()]);
+    z('Growth Rings', '1G', 'instant', 'c', 3.2, 'tree', [{ k: 'counters', tg: 'mine', n: 2 }]);
+    z('A Thousand Springs', '3GG', 'sorcery', 'r', 4.4, 'tree', [tk(3, HOUR), hs()]);
+    z('Snare the Kite', '1G', 'instant', 'c', 3.2, 'spider', [dm(3, 'creature')]);
+    z('Herd Arrives', '3G', 'sorcery', 'c', 3.3, 'stag', [tk(2, HOUR)]);
+    au('Deep Roots', '1G', 'c', 3.3, 'tree', { tg: 'mine', p: 2, t: 2 });
+    q('Plant for the Grandchildren', '1G', 'c', 3.3, 'sprout', 'enter', 4, [{ k: 'counters', tg: 'mine', n: 3 }, dr(1)]);
+    rl('Sundial in the Clearing', '2', 'c', 3.1, 'gear', { act: AX('2', true, {}, hs()) });
+    // ---- gold
+    c('Keeper of the Appointed Hour', 'WU', 1, 4, 'u', 4, 'gear', P, { kw: ['flying'], act: AX('1', true, {}, hs()) });
+    z('In Due Course', '1WU', 'instant', 'u', 3.9, 'gear', [hs(), dr(2)]);
+    c('Ebb-Tide Thief', 'UB', 2, 2, 'u', 4, 'dagger', T, { fade: 2, etb: [dr(1), dc()] });
+    z('Twice Buried', '1UB', 'sorcery', 'u', 3.9, 'skull', [bo(), re({ max: 3 })]);
+    c('Pyre-Keeper', 'BR', 2, 3, 'u', 4, 'flame', R, { act: AX('1', false, { sac: 'any' }, dm(1, 'any')), otherDies: { fx: [ps(1, 0)] } });
+    z('Burn Before Fading', '1BR', 'instant', 'u', 3.9, 'flame', [dm(3, 'creature'), dn(1)]);
+    c('Herald of the Stampede', 'RG', 3, 2, 'u', 4, 'banner', null, { kw: ['haste'], atk: [hs()] });
+    z('It Is Here', 'RG', 'instant', 'u', 3.9, 'beast', [hs(), pu(3, 3, ['trample'])]);
+    c('Shepherd of the Road', 'GW', 2, 3, 'u', 4, 'sprout', P, { etb: [tk(1, PIL)], lord: { tribe: P, p: 0, t: 1 } });
+    z('Caravan', '1GW', 'sorcery', 'u', 3.9, 'banner', [tk(2, PIL), { k: 'gain', per: P }]);
+    c('Confessor of the Dead', 'WB', 2, 3, 'u', 4, 'mage', P, { kw: ['lifelink'], otherDies: { fx: [dn(1)] } });
+    c('Storm-Glass Seer', 'UR', 2, 2, 'u', 4, 'eye', T, { craft: [dm(1, 'any')], etb: [sf(1)] });
+    c('Bog-Mummy', 'BG', 3, 3, 'u', 4, 'skull', R, { dies: [rg()], otherDies: { fx: [grow(1)] } });
+    c('Vanguard of the Seventh Day', 'RW', 3, 2, 'u', 4, 'soldier', P, { kw: ['first strike'], lord: { tribe: P, p: 1, t: 0 } });
+    c('Tide-Pool Hermit Crab', 'GU', 1, 5, 'u', 4, 'wave', T, { etb: [dr(1)], act: AX('2', true, {}, bo()) });
+    c('Sister Ilemne, Who Walks Ahead', '1GW', 3, 3, 'r', 4.8, 'crown', P, { legend: true, kw: ['vigilance'], castTribe: { tribe: P, fx: [tk(1, PIL)] }, atk: [hs()] }, 'She reaches every waystation a day early and leaves it tidy.');
+    c('The Scholar Out of Order', '1WU', 2, 4, 'r', 4.8, 'scroll', null, { legend: true, kw: ['flying'], draw2: [dr(1), hs()], etb: [sf(2)] }, 'Dr. Halvek lives his days in the wrong sequence and has stopped correcting people.');
+    c('Mother of Revenants', '2UB', 4, 4, 'r', 4.8, 'wisp', R, { legend: true, kw: ['flying'], etb: [{ k: 'mill', n: 2 }], atk: [re({ max: 2 })] });
+    c('The Thorn Saint\'s Herald', '1BR', 4, 3, 'r', 4.8, 'dagger', R, { legend: true, fade: 3, kw: ['haste', 'menace'], etb: [ed()], atk: [dn(1)] });
+    c('The Beast at the End of the Road', '1RG', 10, 10, 'r', 4.8, 'beast', null, { legend: true, await: 4, kw: ['trample', 'haste'], arrive: [dm(4, 'any')] }, 'Everyone on the pilgrimage has dreamed it. It dreams them back.');
+    // ---- colourless and lands
+    c('Waystation Golem', '4', 3, 4, 'c', 3, 'rock', null, { kw: ['vigilance'] });
+    c('Clockwork Pilgrim', '2', 2, 1, 'c', 3, 'gear', null, { mimic: true });
+    c('Statue That Will Be Raised', '2', 5, 5, 'u', 3.5, 'rock', null, { await: 4 }, 'The plinth was built first. The hero is still being born.');
+    c('Hourglass Sentinel', '3', 1, 5, 'c', 2.9, 'gear', null, { kw: ['defender'], act: AX('2', true, {}, hs()) });
+    c('Tomb That Walks Backward', '5', 6, 6, 'r', 4.4, 'gate', null, { legend: true, await: 2, arrive: [re({ max: 4 })] }, 'It was sealed in the future and is travelling to the day it was built.');
+    rl('Pilgrim\'s Staff', '1', 'c', 2.9, 'sprout', { act: AX('1', true, {}, sf(1)) });
+    rl('Water Clock', '2', 'c', 3.1, 'wave', { act: AX('1', true, {}, hs()) });
+    rl('Book of Hours Unwritten', '3', 'u', 3.6, 'scroll', { act: AX('2', true, {}, lo(1)), act2: AX('4', true, {}, dr(2)) });
+    [['Pilgrim Road', 'GW'], ['Ebb Harbour', 'WU'], ['Drowned Necropolis', 'UB'], ['Burning Pass', 'BR'], ['Far-Season Steppe', 'RG']].forEach(a => add({ name: a[0], type: 'land', produces: a[1].split(''), tapped: true, rar: 'c', r: 3.1, art: 'gate', kw: [] }));
+    { const X = (n, o) => TW('tide', n, o);
+      X('Herald of What Comes', { await: 2 }); X('Tomb-Road Guard', { p: 2, t: 4 }); X('Witness to the Opening', { p: 3, t: 4 }); X('Sentinel of the Last Morning', { await: 3 }); X('Hour-Keeper', { p: 2, t: 3 }); X('Keep the Vigil', { fx: [pu(2, 3), hs()] }); X('Abbot of the Slow Road', { p: 3, t: 4 }); X('Vanguard of the Seventh Day', { p: 3, t: 3 }); X('Keeper of the Appointed Hour', { p: 2, t: 4 });
+      X('Backward Heron', { p: 3, t: 3 }); X('Undertow Stalker', { p: 4, t: 4 }); X('Chart the Ebb', { quest: { on: 'cast', n: 2, fx: [dr(2)] } }); X('Drowned Bell-Ringer', { p: 3, t: 5 }); X('Tide-Reader', { p: 2, t: 3 });
+      X('Elk of the Far Season', { cost: '2G' }); X('Old-Growth Stag', { p: 4, t: 4 }); X('Bog-Mummy', { p: 2, t: 3 }); X('Root-Wise Elder', { p: 2, t: 4 }); X('Night Before', { p: 3, t: 4 }); X('The Thorn Saint\'s Herald', { p: 3, t: 3 }); }
+    add({ name: 'The Valley of Tombs', type: 'land', produces: ['W', 'U', 'B', 'R', 'G'], tapped: true, rar: 'u', r: 3.6, art: 'gate', kw: [], etb: [hs()], site: true });
+  }
+
+
+  // ================= THE EIGHT COURTS BELOW (see NEWSETS.md) =================
+  _set = 'below';
+  { const S = 'Scholar', H = 'Shade', M = 'Magistrate';
+    const AX = (cost, tap, o, ...fx) => Object.assign({ cost, tap, fx }, o), pm = (p, t, kw) => ({ k: 'pump', tg: 'mine', p, t, kw }), grow = n => ({ k: 'grow', n }), lo = n => ({ k: 'loot', n }), re = o => Object.assign({ k: 'reanimate' }, o), ed = () => ({ k: 'edict' }), ds = n => ({ k: 'build', n: n || 1 }), up = n => ({ k: 'ascend', n: n || 1 }), Ct = (n, f) => Object.assign({ ifHeight: n }, f);
+    const SHD = tok('Shade', 1, 1, 'wisp', [], H), IMP = tok('Clerk-Imp', 1, 1, 'goblin', [], M), MOTH = tok('Lamp Moth', 1, 1, 'moth', ['flying']);
+    const c = (name, cost, p, t, rar, r, art, tribe, x, fl) => cr(name, cost, p, t, rar, r, art, Object.assign(tribe ? { tribe } : {}, x, fl ? { flavor: fl } : {}));
+    const z = (name, cost, type, rar, r, art, fx, x, fl) => sp(name, cost, type, rar, r, art, fx, Object.assign({}, x, fl ? { flavor: fl } : {}));
+    // ---- white: guides, lamps and the ones who pull you back
+    c('Lamp-Carrier', 'W', 1, 2, 'c', 3.1, 'flame', S, { etb: [gn(1)] }, 'One lamp between two. Do not ask who holds it on the way back.');
+    c('Thread-Holder', '1W', 1, 3, 'c', 3.2, 'sprout', S, { act: AX('2W', true, {}, up(1)) }, 'She stays at the top with the other end.');
+    c('Stairwell Guide', '2W', 2, 2, 'c', 3.3, 'banner', S, { etb: [ds()] });
+    c('Gate Usher', '2W', 2, 4, 'c', 3.2, 'gate', M, { kw: ['vigilance'] });
+    c('Chalk-Circle Warder', '1W', 2, 2, 'c', 3.2, 'shield', S, { high: { n: 3, p: 0, t: 2 } });
+    c('Petitioner\'s Advocate', '3W', 3, 3, 'c', 3.3, 'gavel', M, { etb: [up(1)] });
+    c('Moth of the First Landing', '1W', 1, 1, 'c', 3.2, 'moth', null, { kw: ['flying'], high: { n: 2, p: 1, t: 1 } });
+    c('Pilgrim of the Upper Stair', '2W', 2, 3, 'c', 3.2, 'sprout', S, { atk: [gn(1)] });
+    c('Bailiff of the Second Court', '3W', 2, 5, 'u', 3.7, 'gavel', M, { etb: [ar()], high: { n: 4, p: 2, t: 0 } });
+    c('Keeper of the Way Back', '2W', 2, 3, 'u', 3.8, 'flame', S, { act: AX('1W', true, {}, up(1)), otherEnters: { tribe: S, fx: [gn(1)] } });
+    c('Professor Aldous Brand', '2WW', 3, 4, 'r', 4.6, 'crown', S, { legend: true, kw: ['vigilance'], etb: [ds()], act: AX('2', true, {}, up(1)) }, 'He went down for his supervisor. He intends to come back with an apology in writing.');
+    c('Angel of the Sealed Stair', '3WW', 4, 5, 'r', 4.6, 'angel', null, { kw: ['flying', 'vigilance'], etb: [up(2)] }, 'It guards the way down. It has stopped pretending it is for your sake.');
+    c('Ledger Dove', '2W', 2, 2, 'c', 3.3, 'bird', null, { kw: ['flying'] });
+    c('Chaplain of Small Mercies', '2W', 1, 4, 'c', 3.2, 'mage', S, { turn: [gn(1)] });
+    z('Haul Up', '1W', 'instant', 'c', 3.3, 'sprout', [up(1), dr(1)], {}, 'The rope goes taut. Somebody at the top is not letting go.');
+    z('Writ of Return', '2W', 'sorcery', 'u', 3.8, 'scroll', [up(2), gn(2)]);
+    z('Contempt of Court', '1W', 'instant', 'c', 3.4, 'gavel', [{ k: 'destroy', tg: 'creature', cond: 'tapped' }]);
+    z('Held for Questioning', '1W', 'sorcery', 'c', 3.3, 'gavel', [ar()]);
+    z('Light the Next Landing', '1W', 'sorcery', 'c', 3.3, 'flame', [ds(), gn(2)]);
+    z('Stricken from the Docket', '2WW', 'sorcery', 'u', 3.9, 'scroll', [xx()]);
+    z('Chalk and Salt', 'W', 'instant', 'c', 3.1, 'shield', [pu(1, 3)]);
+    z('The Court Adjourns', '3WW', 'sorcery', 'r', 4.4, 'gavel', [up(3), tk(2, MOTH)]);
+    z('Company on the Stair', '2W', 'sorcery', 'c', 3.3, 'banner', [tk(2, MOTH)]);
+    au('Bound Over', '1W', 'c', 3.5, 'gavel', { pacify: true });
+    rl('Ariadne Spool', '2', 'u', 3.6, 'sprout', { act: AX('2', true, {}, up(1)) });
+    // ---- blue: scholars who came to find out
+    c('Doctoral Candidate', '1U', 1, 3, 'c', 3.2, 'scroll', S, { etb: [sf(1)] }, 'Her thesis requires a primary source. The primary source is in the Sixth Court.');
+    c('Footnote Imp', 'U', 1, 1, 'c', 3.1, 'goblin', M, { kw: ['flying'] });
+    c('Reader of Sentences', '2U', 2, 2, 'c', 3.3, 'mage', S, { etb: [dr(1)] });
+    c('Cartographer of Stairs', '2U', 1, 4, 'c', 3.2, 'scroll', S, { act: AX('2U', true, {}, ds()) });
+    c('Cold-Lamp Wraith', '3U', 3, 3, 'c', 3.3, 'wisp', H, { kw: ['flying'] });
+    c('Registrar of the Third Court', '3U', 2, 5, 'c', 3.2, 'gavel', M, { etb: [lo(1)], high: { n: 3, p: 1, t: 0 } });
+    c('Examiner in the Dark', '2U', 2, 3, 'u', 3.7, 'eye', M, { draw2: [ds()] }, 'The viva has no time limit and no door.');
+    c('Rival from the Other College', '1U', 2, 1, 'c', 3.2, 'dagger', S, { atk: [lo(1)] });
+    c('Lethe Eel', '3U', 4, 3, 'c', 3.2, 'serpent', null, { etb: [{ k: 'mill', n: 2 }] });
+    c('Archivist of Verdicts', '2U', 1, 3, 'u', 3.7, 'scroll', M, { act: AX('1U', true, {}, dr(1)), high: { n: 5, p: 2, t: 2 } });
+    c('Dean of the Drowned Faculty', '2UU', 3, 4, 'r', 4.6, 'crown', S, { legend: true, kw: ['hexproof'], draw2: [ds()], etb: [dr(1)] }, 'Dean Marchetti chaired a committee on the descent. The committee is still in session, somewhere below.');
+    c('The Question Itself', '3UU', 4, 6, 'r', 4.5, 'eye', null, { kw: ['flying'], atk: [dr(1), up(1)] });
+    c('Marginal Spirit', '1U', 1, 2, 'c', 3.1, 'wisp', H, { kw: ['flying'], dies: [sf(1)] });
+    c('Proof-Reader', '3U', 3, 4, 'c', 3.2, 'mage', S, { etb: [{ k: 'tap', tg: 'creature' }] });
+    z('Cite the Precedent', '1U', 'instant', 'c', 3.3, 'scroll', [bo()]);
+    z('Objection', '1UU', 'instant', 'u', 3.8, 'gavel', [cs()], {}, 'Sustained. Everything is sustained down here.');
+    z('Read by Cold Lamp', '2U', 'sorcery', 'c', 3.3, 'scroll', [dr(2)]);
+    z('Appeal Upward', '1U', 'instant', 'c', 3.3, 'gavel', [up(1), sf(1)]);
+    z('Lost in the Stacks', '2U', 'sorcery', 'c', 3.3, 'scroll', [ar(), dr(1)]);
+    z('Thesis Defence', '3U', 'sorcery', 'u', 3.8, 'scroll', [dr(2), ds()]);
+    z('Forget Why You Came', '3UU', 'sorcery', 'r', 4.4, 'wave', [up(2), dr(3)]);
+    z('Hush of the Reading Room', 'U', 'instant', 'c', 3.1, 'eye', [{ k: 'tap', tg: 'creature' }, dr(1)]);
+    z('Down the Index', '2U', 'sorcery', 'c', 3.3, 'scroll', [ds(), sf(2)]);
+    au('Peer Review', '1U', 'c', 3.3, 'scroll', { p: 0, t: 2, kw: ['hexproof'] });
+    rl('Lexicon of the Dead Tongue', '2', 'u', 3.6, 'scroll', { act: AX('1', true, {}, sf(1)), act2: AX('3', true, {}, ds()) });
+    // ---- black: debts, shades and what the courts take
+    c('Debt Collector', '1B', 2, 2, 'c', 3.2, 'coin', M, { etb: [pg(1)] });
+    c('Shade of a Sophomore', 'B', 1, 1, 'c', 3.1, 'wisp', H, { dies: [ds()] }, 'He took the stairs for a dare in first term.');
+    c('Whispering Usher', '1B', 1, 2, 'c', 3.2, 'wisp', H, { etb: [ds()] });
+    c('Bone Clerk', '2B', 2, 3, 'c', 3.2, 'skull', M, { etb: [dc()] });
+    c('Ferryman\'s Apprentice', '2B', 3, 2, 'c', 3.3, 'wave', H, { atk: [dn(1)] });
+    c('Pit Lamprey', '3B', 3, 4, 'c', 3.2, 'serpent', null, { kw: ['deathtouch'] });
+    c('Creditor Shade', '2B', 2, 2, 'c', 3.3, 'wisp', H, { kw: ['lifelink'], high: { n: 5, p: 2, t: 1 } });
+    c('Usurer of the Fifth Court', '3B', 3, 3, 'u', 3.8, 'coin', M, { turn: [dn(1)] }, 'Interest compounds nightly. There is only night.');
+    c('Gallows Witness', '2B', 2, 2, 'u', 3.7, 'eye', H, { otherDies: { fx: [ds()] } });
+    c('Lord of Unpaid Things', '3BB', 5, 5, 'r', 4.6, 'crown', M, { legend: true, kw: ['menace'], etb: [ed()], turn: [dn(1)] }, 'Magistrate Ossuel holds a marker on every soul that ever said "I owe you one."');
+    c('Thing That Was a Supervisor', '2BB', 4, 4, 'r', 4.5, 'eye', H, { kw: ['menace'], etb: [ds(2)], atk: [dc()] });
+    c('Tallow Shade', '1B', 2, 1, 'c', 3.2, 'flame', H, { dies: [dn(1)] });
+    c('Chain Gang', '3B', 2, 2, 'c', 3.3, 'skull', H, { etb: [tk(2, SHD)] });
+    c('Night Clerk', '2B', 1, 4, 'c', 3.1, 'scroll', M, { act: AX('1B', true, { sac: 'any' }, ds(), dr(1)) });
+    z('Sentence Passed', '1B', 'instant', 'c', 3.5, 'gavel', [{ k: 'destroy', tg: 'creature', cond: 'small' }]);
+    z('Oubliette', '2BB', 'sorcery', 'u', 3.9, 'gate', [xx()], {}, 'A court for those the other courts would rather not discuss.');
+    z('Sign in Blood', '1B', 'sorcery', 'c', 3.3, 'scroll', [ds(), dr(1), { k: 'mill', n: 1 }]);
+    z('Pay What Is Owed', '1B', 'sorcery', 'c', 3.2, 'coin', [dc(), dn(1)]);
+    z('Plunge', '2B', 'sorcery', 'c', 3.3, 'skull', [ds(2)], {}, 'Faster than the stairs. Kinder, some say.');
+    z('Called to the Bar', '2B', 'sorcery', 'c', 3.3, 'skull', [re({ max: 3 })]);
+    z('Foreclosure', '3BB', 'sorcery', 'r', 4.4, 'coin', [{ k: 'sweep', n: 2 }, ds()]);
+    z('Drink from the Black River', 'B', 'instant', 'c', 3.1, 'wave', [dn(2)]);
+    z('Garnish', '2B', 'sorcery', 'u', 3.7, 'coin', [dn(2), dr(1)]);
+    au('Shackled to the Docket', '1B', 'c', 3.3, 'skull', { p: 2, t: -1 });
+    rl('Marker of Debt', '2', 'u', 3.5, 'coin', { act: AX('2', true, {}, dn(1)) });
+    // ---- red: trespassers who fight their way down
+    c('Stair-Rusher', 'R', 2, 1, 'c', 3.1, 'dagger', S, {});
+    c('Torch-Thrower', '1R', 2, 1, 'c', 3.2, 'flame', S, { etb: [dm(1, 'any')] });
+    c('Gate-Crasher', '2R', 3, 2, 'c', 3.3, 'giant', null, { atk: [ds()] }, 'The Second Court has a door. Had.');
+    c('Hellhound Pup', '1R', 2, 2, 'c', 3.2, 'beast', null, { kw: ['haste'] });
+    c('Contemptuous Brawler', '2R', 3, 3, 'c', 3.3, 'soldier', S, { high: { n: 4, p: 1, t: 0, kw: ['first strike'] } });
+    c('Furnace Bailiff', '3R', 3, 3, 'c', 3.3, 'flame', M, { etb: [dm(2, 'creature')] });
+    c('Ember Imp', '1R', 1, 1, 'c', 3.1, 'goblin', M, { kw: ['flying', 'haste'] });
+    c('Riot in the Gallery', '3R', 2, 2, 'c', 3.3, 'banner', null, { etb: [tk(2, IMP)] });
+    c('Breaker of Seals', '2R', 2, 2, 'u', 3.8, 'dagger', S, { kw: ['first strike'], atk: [ds()] });
+    c('Magma Advocate', '3R', 4, 3, 'u', 3.7, 'flame', M, { kw: ['menace'], high: { n: 5, p: 2, t: 0 } });
+    c('Varga Who Kicked the Door', '1RR', 3, 3, 'r', 4.6, 'dagger', S, { legend: true, kw: ['haste'], atk: [ds()], high: { n: 4, p: 2, t: 0, kw: ['trample'] } }, 'Her supervisor went down politely. She is going down to fetch him, impolitely.');
+    c('The Seventh Court\'s Fire', '4RR', 6, 5, 'r', 4.5, 'dragon', M, { kw: ['flying'], etb: [Ct(5, dm(4, 'any')), dm(2, 'any')] });
+    c('Cinder Mastiff', '2R', 3, 1, 'c', 3.2, 'beast', null, { kw: ['trample'], dies: [dm(1, 'any')] });
+    c('Chain-Snapper', '3R', 4, 2, 'c', 3.2, 'giant', null, { kw: ['trample'] });
+    z('Kick Down the Door', '1R', 'sorcery', 'c', 3.3, 'gate', [ds(), dm(1, 'any')]);
+    z('Throw the Lamp', 'R', 'instant', 'c', 3.3, 'flame', [dm(2, 'any')]);
+    z('Burn the Brief', '1R', 'instant', 'c', 3.5, 'flame', [dm(3, 'creature')]);
+    z('Headlong', '2R', 'sorcery', 'u', 3.7, 'dagger', [ds(2), dm(1, 'any')]);
+    z('Brawl on the Landing', '1R', 'sorcery', 'c', 3.3, 'giant', [{ k: 'bite', tg: 'oppCreature' }]);
+    z('Bring the Roof Down', '3RR', 'sorcery', 'r', 4.4, 'rock', [{ k: 'sweep', n: 3 }]);
+    z('No Way But Down', '1R', 'instant', 'c', 3.2, 'banner', [pu(3, 0, ['first strike'])]);
+    z('Collapse the Stair', '2R', 'sorcery', 'u', 3.7, 'rock', [up(1), dm(3, 'creature')], {}, 'Yours, or theirs. She did not specify.');
+    z('Pitchfork Justice', '3R', 'sorcery', 'c', 3.3, 'dagger', [dm(5, 'creature')]);
+    au('Nothing Left to Lose', '1R', 'c', 3.3, 'flame', { p: 2, t: 0, kw: ['haste'] });
+    rl('Battering Ram', '3', 'u', 3.6, 'gate', { act: AX('3', true, {}, ds()) });
+    // ---- green: the roots that go all the way down
+    c('Root-Stair Climber', '1G', 2, 2, 'c', 3.2, 'sprout', S, { high: { n: 3, p: 1, t: 1 } });
+    c('Cave Forager', '1G', 1, 2, 'c', 3.2, 'sprout', S, { etb: [{ k: 'tutor', tribe: 'land', hand: true }] });
+    c('Blind Stag of the Deep', '3G', 4, 3, 'c', 3.3, 'stag', null, { etb: [ds()] });
+    c('Fungus Warden', '2G', 2, 4, 'c', 3.3, 'tree', null, { kw: ['reach'] });
+    c('Burrow Mother', '3G', 3, 3, 'c', 3.3, 'beast', null, { etb: [tk(1, tok('Kit', 1, 1, 'rat'))] });
+    c('Lichen Guide', '2G', 2, 3, 'c', 3.2, 'sprout', S, { atk: [gn(2)] }, 'She follows the glow. The glow has been right so far.');
+    c('Cavern Bear', '4G', 5, 4, 'c', 3.3, 'beast', null, {});
+    c('Tap-Root Elder', '2G', 1, 4, 'u', 3.7, 'tree', null, { kw: ['defender'], act: AX('1G', true, {}, ds()), turn: [gn(1)] });
+    c('Herald of the Under-Forest', '3G', 3, 4, 'u', 3.8, 'stag', null, { otherEnters: { fx: [gn(1)] }, high: { n: 4, p: 2, t: 2 } });
+    c('The Tree With Roots in Every Court', '3GG', 5, 7, 'r', 4.6, 'tree', null, { legend: true, kw: ['reach', 'vigilance'], turn: [ds()] }, 'The courts were built around it. It is the only thing down here that was not sentenced.');
+    c('Orsolya, Who Followed the Roots', '1GG', 3, 3, 'r', 4.6, 'crown', S, { legend: true, etb: [ds()], otherEnters: { tribe: S, fx: [grow(1)] }, high: { n: 6, p: 2, t: 2, kw: ['trample'] } });
+    c('Glow-Worm Swarm', '1G', 1, 1, 'c', 3.1, 'moth', null, { kw: ['flying'], dies: [gn(2)] });
+    c('Stalactite Crawler', '2G', 3, 2, 'c', 3.2, 'spider', null, { kw: ['reach'] });
+    c('Mole-Rat Pack', '2G', 2, 2, 'c', 3.2, 'rat', null, { etb: [grow(1)] });
+    z('Deeper Roots', 'G', 'instant', 'c', 3.2, 'tree', [pu(2, 2)]);
+    z('Follow the Glow', '1G', 'sorcery', 'c', 3.3, 'moth', [ds(), gn(2)]);
+    z('Dragged Into the Burrow', '1G', 'sorcery', 'c', 3.4, 'beast', [{ k: 'bite', tg: 'oppCreature' }]);
+    z('Mushroom Feast', '1G', 'sorcery', 'c', 3.1, 'sprout', [gn(4), dr(1)]);
+    z('Root Ladder', '2G', 'sorcery', 'u', 3.7, 'tree', [ds(2), gn(2)]);
+    z('Overgrow the Stair', '2G', 'instant', 'u', 3.7, 'tree', [up(1), { k: 'counters', tg: 'mine', n: 2 }]);
+    z('The Under-Forest Wakes', '3GG', 'sorcery', 'r', 4.4, 'tree', [tk(3, tok('Kit', 1, 1, 'rat')), { k: 'counters', tg: 'mine', n: 2 }]);
+    z('Thick Hide', '1G', 'instant', 'c', 3.2, 'beast', [{ k: 'counters', tg: 'mine', n: 2 }]);
+    z('Swatted from the Dark', '1G', 'instant', 'c', 3.2, 'spider', [dm(3, 'creature')]);
+    au('Bark Armour', '1G', 'c', 3.3, 'tree', { tg: 'mine', p: 2, t: 2 });
+    rl('Glow-Cap Lantern', '2', 'c', 3.1, 'flame', { turn: [gn(1)] });
+    // ---- gold
+    c('Counsel for the Living', 'WU', 2, 3, 'u', 4, 'gavel', S, { kw: ['flying'], etb: [up(1)] });
+    z('Stay of Descent', '1WU', 'instant', 'u', 3.9, 'gavel', [up(2), dr(1)]);
+    c('Clerk of Forgotten Cases', 'UB', 1, 4, 'u', 4, 'scroll', M, { etb: [{ k: 'mill', n: 2 }, ds()] });
+    z('Buried in the Archive', '1UB', 'sorcery', 'u', 3.9, 'scroll', [dr(2), ds()]);
+    c('Debtor With a Torch', 'BR', 3, 2, 'u', 4, 'flame', S, { kw: ['menace'], atk: [ds()] });
+    z('Burn the Ledger', '1BR', 'sorcery', 'u', 3.9, 'flame', [dm(3, 'creature'), ds()]);
+    c('Tunnel Brute', 'RG', 3, 3, 'u', 4, 'giant', null, { kw: ['trample'], atk: [ds()] });
+    z('Through the Wall', 'RG', 'instant', 'u', 3.9, 'rock', [pu(3, 3, ['trample'])]);
+    c('Lamp-and-Root Guide', 'GW', 2, 3, 'u', 4, 'flame', S, { etb: [ds(), gn(2)] });
+    z('Safe Landing', '1GW', 'sorcery', 'u', 3.9, 'sprout', [ds(), tk(2, MOTH)]);
+    c('Confessor of Debts', 'WB', 2, 3, 'u', 4, 'mage', M, { kw: ['lifelink'], turn: [dn(1)] });
+    c('Pyromantic Fellow', 'UR', 2, 2, 'u', 4, 'mage', S, { craft: [dm(1, 'any')], etb: [sf(1)] });
+    c('Grave-Moss Shambler', 'BG', 3, 3, 'u', 4, 'tree', H, { dies: [rg(), ds()] });
+    c('Sergeant of the Stair', 'RW', 3, 2, 'u', 4, 'soldier', S, { kw: ['first strike'], lord: { tribe: S, p: 1, t: 0 } });
+    c('Spelunking Naturalist', 'GU', 1, 4, 'u', 4, 'scroll', S, { etb: [dr(1)], act: AX('2', true, {}, ds()) });
+    c('The Two Who Went Down Together', '1WU', 2, 4, 'r', 4.8, 'crown', S, { legend: true, kw: ['vigilance'], etb: [ds(), dr(1)], act: AX('1', true, {}, up(1)) }, 'Rivals for the same chair. Each is certain the other will need rescuing.');
+    c('Chief Justice of the Eighth Court', '2UB', 4, 5, 'r', 4.8, 'gavel', M, { legend: true, kw: ['menace'], etb: [Ct(5, dr(2)), ds()], atk: [dc()] }, 'Nobody has appealed his rulings. Nobody has got that far.');
+    c('The Unpaid', '1BR', 4, 3, 'r', 4.8, 'skull', H, { legend: true, kw: ['haste'], otherDies: { fx: [ds()] }, act: AX('1', false, { sac: 'any' }, dm(1, 'any')) });
+    c('Beast of the Sixth Stair', '2RG', 5, 5, 'r', 4.8, 'beast', null, { legend: true, kw: ['trample'], atk: [ds()], high: { n: 6, p: 3, t: 3 } });
+    c('Abbess of the Last Lamp', '1GW', 3, 4, 'r', 4.8, 'flame', S, { legend: true, kw: ['vigilance', 'lifelink'], turn: [gn(1)], act: AX('2', true, {}, ds()), act2: AX('2', true, {}, up(1)) }, 'She has guided a thousand down and a dozen back. She says the ratio is improving.');
+    // ---- colourless and lands
+    c('Stone Usher', '3', 2, 4, 'c', 3, 'rock', null, { kw: ['vigilance'] });
+    c('Brass Summoner', '2', 2, 1, 'c', 3, 'gear', null, { etb: [sf(1)] });
+    c('Lift Cage', '4', 3, 3, 'u', 3.5, 'gear', null, { etb: [ds()], act: AX('3', true, {}, ds()) });
+    c('Statue of a Former Dean', '2', 0, 4, 'c', 2.8, 'rock', null, { kw: ['defender'], high: { n: 3, p: 3, t: 0 } });
+    c('Gargoyle of the Landing', '5', 4, 4, 'u', 3.5, 'bat', null, { kw: ['flying'] });
+    rl('Chalk', '1', 'c', 2.9, 'coin', { act: AX('1', true, {}, sf(1)) });
+    rl('Lantern Oil', '2', 'c', 3, 'flame', { act: AX('2', true, { sac: 'self' }, ds(), dr(1)) });
+    rl('Scales of the Courts', '4', 'r', 4.4, 'gavel', { legend: true, turn: [sf(1)], act: AX('2', true, {}, ds()), act2: AX('2', true, {}, up(1)) }, 'They weigh a soul against a feather, a debt, and a deadline.');
+    rl('Map of the First Three', '2', 'c', 3, 'scroll', { act: AX('2', true, {}, lo(1)) });
+    [['Lamp-Lit Stair', 'GW'], ['Court of Appeals', 'WU'], ['Black River Landing', 'UB'], ['Debtors\' Furnace', 'BR'], ['Root Cavern', 'RG']].forEach(a => add({ name: a[0], type: 'land', produces: a[1].split(''), tapped: true, rar: 'c', r: 3.1, art: 'gate', kw: [] }));
+    { const X = (n, o) => TW('below', n, o);
+      X('Chalk-Circle Warder', { p: 2, t: 3 }); X('Petitioner\'s Advocate', { p: 3, t: 4 }); X('Cold-Lamp Wraith', { p: 3, t: 4 }); X('Proof-Reader', { p: 3, t: 5 }); X('Reader of Sentences', { p: 2, t: 3 }); X('Rival from the Other College', { p: 2, t: 2 }); X('The Two Who Went Down Together', { p: 3, t: 4 }); X('Doctoral Candidate', { p: 2, t: 3 }); X('Stairwell Guide', { p: 2, t: 3 }); X('Lethe Eel', { p: 4, t: 4 }); X('Pilgrim of the Upper Stair', { p: 3, t: 3 });
+      X('The Tree With Roots in Every Court', { p: 4, t: 6 }); X('Cavern Bear', { p: 4, t: 4 }); X('Beast of the Sixth Stair', { p: 4, t: 5 }); X('Tunnel Brute', { p: 3, t: 2 }); X('Burrow Mother', { p: 2, t: 3 }); X('Mole-Rat Pack', { p: 2, t: 1 }); }
+    add({ name: 'The Stair Itself', type: 'land', produces: ['W', 'U', 'B', 'R', 'G'], tapped: true, rar: 'u', r: 3.6, art: 'gate', kw: [], etb: [ds()], site: true });
+  }
+
   // ---------- flavour text (shown when there is room in the text box) ----------
   const FLV = (set, o) => { for (const n of Object.keys(o)) { const d = Object.values(CARDS).find(c => c.set === set && c.name === n); if (d) d.flavor = o[n]; } };
   FLV('hollow', {
@@ -2001,6 +2750,18 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     chim: { key: 'chim', name: 'Chimera', tag: 'Abilities are counters, and counters never die', groupWord: 'Five laboratories',
       groups: [['The Sanctum', 'WU', 'Stack lifelink and flying on one creature.'], ['The Sunken Lab', 'UB', 'Hexproof carriers and menace grafts.'], ['The Furnace', 'BR', 'Haste and deathtouch passed down the line.'], ['The Wilds', 'RG', 'Evolve: every bigger arrival grows the pack.'], ['The Garden', 'GW', 'Counters everywhere; nothing is wasted.']].map(g => ({ name: g[0], colors: g[1], text: g[2] })),
       mechs: [['Inheritance', MECH.inherit], ['Trait counters', MECH.trait], ['Evolve', MECH.evolve], ['Abilities', MECH.act]].concat(COMMON_MECHS) },
+    wild: { key: 'wild', name: 'Wildermark: The Sleeping Kingdom', tag: 'One sword, many borrowers, and a kingdom that will not wake', groupWord: 'Five ways to adventure',
+      groups: [['The Lantern Order', 'WU', 'Gear matters. Every piece you equip pays you again.'], ['Delvers', 'UB', 'Dungeons and graveyards: mill, loot and bring things back.'], ['Marauders', 'BR', 'Kill quests and death triggers.'], ['The Wild', 'RG', 'Beasts that grow the herd and quests for attacking.'], ['The Commons', 'GW', 'Villagers in numbers and quests for arriving.']].map(g => ({ name: g[0], colors: g[1], text: g[2] })),
+      mechs: [['Gear', MECH.gear], ['Quests', MECH.quest], ['Delves', MECH.delve], ['Abilities', MECH.act]].concat([['Arrest', GUILDS.WU.hint], ['Sift', GUILDS.UB.hint], ['Spellcraft', MECH.craft], ['Second page', MECH.page], ['Many hands', MECH.hands], ['Find', 'Find: search your deck for a card of that kind, show it, and put it into your hand or on top of your deck as the card says.'], ['Tokens', 'Tokens: creatures made by cards. Their size and type are on the card that makes them; a token that names a people or a city counts as one of them.'], ['Decks run out', 'A player who must draw from an empty deck loses. Decks are 30 cards, so heavy card drawing and milling is a real risk in a long game.']]).concat(COMMON_MECHS) },
+    seam: { key: 'seam', name: 'The Seam: Vell and Orrow', tag: 'Two cities, one street, and the crime of looking', groupWord: 'Five ways to live on the Seam',
+      groups: [['The Commission', 'WU', 'Cross creatures at the right moment: yours to block, theirs out of the way.'], ['Orrow by night', 'UB', 'Small Orrow attackers nobody in Vell can block, and cards for getting through.'], ['Breach cells', 'BR', 'Breach creatures that fight in both cities, and removal.'], ['The avenues', 'RG', 'Vell in a crowd: lords, counters and trample.'], ['The Watch', 'GW', 'Creatures of neither city that can block anyone.']].map(g => ({ name: g[0], colors: g[1], text: g[2] })),
+      mechs: [['Two cities', MECH.cities], ['Breach', MECH.breach], ['Cross', MECH.cross], ['Abilities', MECH.act]].concat([['Arrest', GUILDS.WU.hint], ['Sift', GUILDS.UB.hint], ['Spellcraft', MECH.craft], ['Second page', MECH.page], ['Many hands', MECH.hands], ['Find', 'Find: search your deck for a card of that kind, show it, and put it into your hand or on top of your deck as the card says.'], ['Tokens', 'Tokens: creatures made by cards. Their size and type are on the card that makes them; a token that names a people or a city counts as one of them.'], ['Decks run out', 'A player who must draw from an empty deck loses. Decks are 30 cards, so heavy card drawing and milling is a real risk in a long game.']]).concat(COMMON_MECHS) },
+    tide: { key: 'tide', name: 'The Backward Tide', tag: 'The tombs are travelling toward us from the future. So is everything in them.', groupWord: 'Five ways to spend time',
+      groups: [['The Patient', 'WU', 'Await great flyers, hold the ground, and hasten the hour.'], ['Visitors', 'UB', 'Fading creatures with arrival effects: let them return and cast them again.'], ['The Unmade', 'BR', 'Sacrifice what is about to fade; death triggers.'], ['Arrivals', 'RG', 'Enormous awaited creatures and spells that bring them now.'], ['The Road', 'GW', 'Pilgrims in numbers, and quests.']].map(g => ({ name: g[0], colors: g[1], text: g[2] })),
+      mechs: [['Await', MECH.awaitM], ['Fading', MECH.fading], ['Quests', MECH.quest], ['Echo', MECH.echo], ['Abilities', MECH.act]].concat([['Arrest', GUILDS.WU.hint], ['Sift', GUILDS.UB.hint], ['Spellcraft', MECH.craft], ['Second page', MECH.page], ['Many hands', MECH.hands], ['Find', 'Find: search your deck for a card of that kind, show it, and put it into your hand or on top of your deck as the card says.'], ['Tokens', 'Tokens: creatures made by cards. Their size and type are on the card that makes them; a token that names a people or a city counts as one of them.'], ['Decks run out', 'A player who must draw from an empty deck loses. Decks are 30 cards, so heavy card drawing and milling is a real risk in a long game.']]).concat(COMMON_MECHS) },
+    below: { key: 'below', name: 'The Eight Courts Below', tag: 'Go down far enough and you win. Go down far enough and it costs you.', groupWord: 'Five reasons to descend',
+      groups: [['The Rescuers', 'WU', 'Descend carefully and drag your opponent back up.'], ['The Faculty', 'UB', 'Cards for depth: draw, loot and mill your way down.'], ['The Debtors', 'BR', 'Sacrifice and drain. Deaths take you deeper.'], ['Trespassers', 'RG', 'Descend by attacking; bigger the deeper you are.'], ['The Guides', 'GW', 'Steady descent with life to pay the Court of Debts.']].map(g => ({ name: g[0], colors: g[1], text: g[2] })),
+      mechs: [['The descent', MECH.descent], ['Hauled back', MECH.ascend], ['Spellcraft', MECH.craft], ['Abilities', MECH.act]].concat([['Arrest', GUILDS.WU.hint], ['Sift', GUILDS.UB.hint], ['Spellcraft', MECH.craft], ['Second page', MECH.page], ['Many hands', MECH.hands], ['Find', 'Find: search your deck for a card of that kind, show it, and put it into your hand or on top of your deck as the card says.'], ['Tokens', 'Tokens: creatures made by cards. Their size and type are on the card that makes them; a token that names a people or a city counts as one of them.'], ['Decks run out', 'A player who must draw from an empty deck loses. Decks are 30 cards, so heavy card drawing and milling is a real risk in a long game.']]).concat(COMMON_MECHS) },
     babel: { key: 'babel', name: 'Babel: The Unfinished Tower', tag: 'Five Tongues, one tower, no one left who knows why', groupWord: 'The five Tongues',
       groups: [['Masons', 'GW', 'Go wide. Labourers, cards that count your Masons, and spells that get cheaper with every hand.'], ['Scribes', 'WU', 'Draw two cards in a turn and everything switches on.'], ['Unspoken', 'UB', 'Fill your graveyard, then spend it.'], ['Stokers', 'BR', 'Sacrifice your own creatures for cards, damage and growth.'], ['Climbers', 'RG', 'Get a creature to power 4 and the rest of the deck wakes up.']].map(g => ({ name: g[0], colors: g[1], text: g[2] })),
       mechs: [['Tongues', MECH.tongue], ['Polyglots', MECH.polyglot], ['Build and Height', MECH.build], ['Confound', MECH.confound], ['Speak', MECH.speak], ['Many hands', MECH.hands], ['Sacrifice', MECH.feed], ['Second page', MECH.page], ['Giants', MECH.heights], ['Spellcraft', MECH.craft], ['Echo', MECH.echo], ['Abilities', MECH.act]].concat(COMMON_MECHS) },
@@ -2013,18 +2774,21 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   const parseCost = str => { const o = { n: 0, W: 0, U: 0, B: 0, R: 0, G: 0 }; for (const m of (str || '').match(/\d+|[WUBRG]/g) || []) { if (/\d/.test(m)) o.n += +m; else o[m]++; } return o; };
   const cmc = d => { const c = parseCost(d.cost); return c.n + c.W + c.U + c.B + c.R + c.G; };
   const cap = t => t[0].toUpperCase() + t.slice(1);
-  const typeLine = d => d.type === 'land' ? 'Land' : d.type === 'aura' ? 'Aura' : d.type === 'relic' ? (d.legend ? 'Legendary Relic' : 'Relic') : d.type !== 'creature' ? cap(d.type) + (d.tribe ? ' \u2014 ' + d.tribe : '') : (d.legend ? 'Legendary Creature' : 'Creature') + (d.mimic ? (d.set === 'babel' ? ' \u2014 Polyglot' : ' \u2014 Mimic') : d.tribe ? ' \u2014 ' + d.tribe : '');
+  const typeLine = d => d.type === 'land' ? 'Land' : d.type === 'aura' ? (d.gear ? 'Gear' : 'Aura') : d.type === 'relic' ? (d.legend ? 'Legendary Relic' : 'Relic') : d.type !== 'creature' ? cap(d.type) + (d.tribe ? ' \u2014 ' + d.tribe : '') : (d.legend ? 'Legendary Creature' : 'Creature') + (d.mimic ? (d.set === 'babel' ? ' \u2014 Polyglot' : ' \u2014 Mimic') : d.tribe ? ' \u2014 ' + d.tribe : '');
   const auraFx = d => ({ k: 'aura', tg: d.aura.tg || 'creature' });
   const castFxs = (d, a) => d.modes ? d.modes[(a && a.mode) || 0].fx : d.fx;
   const TG = { relic: 'target Relic', any: 'any target', creature: 'target creature', oppCreature: 'target creature an opponent controls', mine: 'target creature you control', flyer: 'target creature with flying', spell: 'target spell' };
   function fxText(f) {
-    const X = f.per ? `, where X is the number of ${plural(f.per)} you control` : f.perLand ? ', where X is the number of lands you control' : f.perWilt ? ', where X is the number of creatures your opponent controls with -1/-1 counters' : f.perGy ? ', where X is the number of creature cards in your graveyard' : f.perHeight ? ', where X is the height of your tower' : '', n = isX(f) ? 'X' : f.n, kin = f.ifKin ? 'Kin \u2014 ' : f.ifGrim ? 'Grim \u2014 ' : f.ifNight ? 'Night \u2014 ' : f.ifDay ? 'Day \u2014 ' : f.ifHit ? 'Shadowstep \u2014 ' : f.ifHeight ? `Height ${f.ifHeight} \u2014 ` : f.ifBig ? 'Giants (you control a creature with power 4+) \u2014 ' : f.ifMax ? 'Mastery \u2014 ' : '';
+    const X = f.per ? `, where X is the number of ${plural(f.per)} you control` : f.perLand ? ', where X is the number of lands you control' : f.perWilt ? ', where X is the number of creatures your opponent controls with -1/-1 counters' : f.perGy ? ', where X is the number of creature cards in your graveyard' : f.perHeight ? ', where X is the height of your tower' : '', n = isX(f) ? 'X' : f.n, kin = f.ifKin ? 'Kin \u2014 ' : f.ifGrim ? 'Grim \u2014 ' : f.ifNight ? 'Night \u2014 ' : f.ifDay ? 'Day \u2014 ' : f.ifHit ? 'Shadowstep \u2014 ' : f.ifHeight ? `${TS === 'below' ? 'Court' : 'Height'} ${f.ifHeight} \u2014 ` : f.ifBig ? 'Giants (you control a creature with power 4+) \u2014 ' : f.ifMax ? 'Mastery \u2014 ' : '';
     return kin + fxText1(f, n, X);
   }
   function fxText1(f, n, X) {
     switch (f.k) {
       case 'dmg': return `Deal ${n} damage to ${TG[f.tg]}${X}.`;
-      case 'build': return f.n === 1 ? 'Build.' : `Build ${f.n}.`;
+      case 'build': return TS === 'below' ? (f.n === 1 ? 'Descend.' : `Descend ${f.n}.`) : f.n === 1 ? 'Build.' : `Build ${f.n}.`;
+      case 'cross': return f.tg === 'mine' ? 'Target creature you control crosses to the other city.' : 'Target creature crosses to the other city.';
+      case 'hasten': return 'Your awaited creatures arrive one turn sooner.';
+      case 'ascend': return `Your opponent is hauled back ${f.n} court${f.n > 1 ? 's' : ''} toward the surface.`;
       case 'confound': return 'Confound target creature.';
       case 'tutor': return f.tribe === 'land' ? 'Find a basic land in your deck and put it into your hand.' : `Find a ${f.tribe} card in your deck and put it ${f.hand ? 'into your hand' : 'on top'}.`;
       case 'edict': return 'Your opponent sacrifices their weakest creature.';
@@ -2071,12 +2835,13 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     }
     return '';
   }
-  function rulesText(d) {
+  let TS = '';
+  function rulesText(d) { TS = d.set || '';
     const L = [];
     if (d.type === 'land') { if (d.tapped) L.push('Enters tapped.'); L.push(d.produces.length === 5 ? '{T}: add one mana of any colour.' : `{T}: add ${d.produces.map(c => '{' + c + '}').join(' or ')}.`); if (d.etb) L.push('When this enters: ' + d.etb.map(fxText).join(' ')); return L; }
     if (d.kw && d.kw.length) L.push(cap(d.kw.join(', ')));
     if (d.masked) L.push('Face down. Its owner may turn it face up at any time by paying its unmask cost.');
-    if (d.mimic) L.push(d.set === 'babel' ? 'Polyglot (speaks every Tongue)' : 'Mimic');
+    if (d.mimic) L.push(d.set === 'babel' ? 'Polyglot (speaks every Tongue)' : d.set === 'seam' ? 'Breach (in both cities at once)' : 'Mimic');
     if (d.ch) L.push(`Costs ${d.ch} charge to cast.`);
     if (d.fuel) L.push(`Fuel ${d.fuel}: at the start of your turn, spend ${d.fuel} charge or this becomes tapped.`);
     if (d.trap) L.push(`Trap: costs {${d.trap}} less on your opponent's turn.`);
@@ -2098,7 +2863,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     const nk = a => (a || []).filter(f => !f.ifKick), kk = [].concat(d.etb || [], d.fx || []).filter(f => f.ifKick), sg = n => (n < 0 ? '\u2212' + -n : '+' + (n || 0)), bon = (o, verb) => [o.p || o.t ? `${verb}s ${sg(o.p)}/${sg(o.t)}` : '', o.kw ? (verb === 'get' ? 'has ' : 'have ') + o.kw.join(', ') : ''].filter(Boolean).join(' and ');
     if (d.day) L.push('Day: ' + bon(d.day, 'get') + '.');
     if (d.feral) L.push('Night: ' + bon(d.feral, 'get') + '.');
-    if (d.aura) L.push(d.aura.pacify ? "Enchant creature. It can't attack or block." : `Enchant ${d.aura.tg === 'mine' ? 'a creature you control' : 'creature'}. It ${bon(d.aura, 'get')}.`);
+    if (d.aura) L.push(d.aura.pacify ? "Enchant creature. It can't attack or block." : `${d.gear ? 'Equip' : 'Enchant'} ${d.aura.tg === 'mine' ? 'a creature you control' : 'creature'}. It ${bon(d.aura, 'get')}.` + (d.gear ? ' When its bearer leaves, this returns to your hand.' : ''));
     if (d.modes) L.push('Choose one \u2014 ' + d.modes.map(m => '\u2022 ' + m.fx.map(fxText).join(' ')).join(' '));
     if (d.turn) L.push('At the start of your turn: ' + d.turn.map(fxText).join(' '));
     if (nk(d.etb).length) L.push('When this enters: ' + nk(d.etb).map(fxText).join(' '));
@@ -2110,7 +2875,9 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     if (d.cheapPer) L.push(`Many hands: costs {1} less for each ${d.cheapPer} you control.`);
     if (d.sac) L.push(`As you cast this, sacrifice ${d.sac === 'any' ? 'a creature' : d.sac === 'token' ? 'a token' : 'a ' + d.sac}.`);
     if (d.countPT) L.push(`Its power and toughness are each equal to the number of ${plural(d.countPT)} you control.`);
-    if (d.high) L.push(`Height ${d.high.n}: ` + bon(d.high, 'get') + '.');
+    if (d.high) L.push(`${TS === 'below' ? 'Court' : 'Height'} ${d.high.n}: ` + bon(d.high, 'get') + '.');
+    if (d.await) L.push(`Await ${d.await} (it arrives in ${d.await} turn${d.await > 1 ? 's' : ''}; until then it can't attack, block or use abilities)`); if (d.arrive) L.push('When this arrives: ' + d.arrive.map(fxText).join(' ')); if (d.fade) L.push(`Fading ${d.fade} (after ${d.fade} of your turns it returns to your hand)`);
+    if (d.quest) L.push(`Quest \u2014 ${({ atk: 'Whenever a creature you control attacks', cast: 'Whenever you cast a spell', kill: 'Whenever a creature your opponent controls dies', enter: 'Whenever a creature enters under your control' })[d.quest.on]}, mark a deed. At ${d.quest.n} deeds: ${d.quest.fx.map(fxText).join(' ')} Then this is done.`);
     if (d.atk) L.push('Whenever this attacks: ' + d.atk.map(fxText).join(' '));
     if (d.draw2) L.push('Second page: whenever you draw your second card in a turn, ' + d.draw2.map(fxText).join(' ').replace(/^./, c => c.toLowerCase()));
     if (d.castTribe) L.push(`Whenever you cast a ${d.castTribe.tribe} spell: ` + d.castTribe.fx.map(fxText).join(' '));
@@ -2123,7 +2890,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     return L;
   }
   function mechHints(d) {
-    const H = [], all = [].concat(d.etb || [], d.fx || [], d.dies || [], ...(d.modes || []).map(m => m.fx), d.turn || [], d.act ? d.act.fx : [], d.act2 ? d.act2.fx : [], d.atk || [], d.draw2 || [], d.castTribe ? d.castTribe.fx : [], d.otherEnters ? d.otherEnters.fx : [], d.otherDies ? d.otherDies.fx : []);
+    const H = [], all = [].concat(d.etb || [], d.fx || [], d.dies || [], ...(d.modes || []).map(m => m.fx), d.turn || [], d.act ? d.act.fx : [], d.act2 ? d.act2.fx : [], d.atk || [], d.draw2 || [], d.castTribe ? d.castTribe.fx : [], d.otherEnters ? d.otherEnters.fx : [], d.otherDies ? d.otherDies.fx : [], d.arrive || [], d.quest ? d.quest.fx : []);
     if (d.uproar) H.push(GUILDS.RG.hint); if (d.rally) H.push(GUILDS.GW.hint); if (d.alt) H.push(GUILDS.BR.hint);
     if (all.some(f => f.k === 'arrest')) H.push(GUILDS.WU.hint); if (all.some(f => f.k === 'sift')) H.push(GUILDS.UB.hint);
     if (d.mimic) H.push(MECH.mimic); if (d.kin || all.some(f => f.ifKin)) H.push(MECH.kin); if (d.fleet) H.push(MECH.fleet);
@@ -2138,6 +2905,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
       if (more.some(f => f.ifHit)) H.push(MECH.shadow); if (d.saga) H.push(MECH.saga); if (cre && d.set === 'neon') H.push(MECH.market);
       if (d.ect || hasK('trait')) H.push(MECH.trait); if (d.evolve) H.push(MECH.evolve); if (cre && d.set === 'chim' && (d.ect || d.ecp || d.evolve)) H.push(MECH.inherit); }
     if (d.set === 'babel') { const hk = k => all.some(f => f.k === k); if (d.tribe || d.mimic) H.push(d.mimic ? MECH.polyglot : MECH.tongue); if (hk('build') || d.high || all.some(f => f.ifHeight || f.perHeight)) H.push(MECH.build); if (hk('confound')) H.push(MECH.confound); if (d.speak) H.push(MECH.speak); if (d.cheapPer) H.push(MECH.hands); if (d.sac || actsOf(d).some(A => A.sac)) H.push(MECH.feed); if (d.draw2) H.push(MECH.page); if (all.some(f => f.ifBig)) H.push(MECH.heights); if (hk('tutor')) H.push(MECH.harbinger); }
+    { const hk2 = k => all.concat(d.arrive || [], d.quest ? d.quest.fx : [], ...(d.saga || [])).some(f => f.k === k); if (d.gear) H.push(MECH.gear); if (d.quest) H.push(MECH.quest); if (d.saga && d.set === 'wild') H.push(MECH.delve); if (d.set === 'seam' && (d.tribe === 'Vell' || d.tribe === 'Orrow')) H.push(MECH.cities); if (d.set === 'seam' && d.mimic) H.push(MECH.breach); if (hk2('cross')) H.push(MECH.cross); if (d.await || hk2('hasten')) H.push(MECH.awaitM); if (d.fade) H.push(MECH.fading); if (d.set === 'below' && (hk2('build') || d.high || all.some(f => f.ifHeight))) H.push(MECH.descent); if (hk2('ascend')) H.push(MECH.ascend); }
     if (d.craft) H.push(MECH.craft); if (d.day || all.some(f => f.ifDay)) H.push(MECH.day); if (all.some(f => f.ifNight)) H.push(MECH.feral); if (d.day || d.feral || all.some(f => f.ifDay || f.ifNight || f.k === 'night' || f.k === 'day')) H.push(MECH.daynight);
     if (all.some(f => f.ifGrim)) H.push(MECH.grim); if (d.feral) H.push(MECH.feral); if (d.landfall) H.push(MECH.trail); if (d.company) H.push(MECH.company);
     return H;
@@ -2172,6 +2940,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     for (const x of cs) {
       const a = { p: 0, t: 0, kw: [] }, d = defOf(x);
       if (x.conf) { x.aura = a; continue; }
+      if (s.set === 'below' && d.type === 'creature') { const hh = s.players[x.ctrl].height | 0; if (hh >= 3) a.p += 1; if (hh >= 6) a.kw.push('menace'); }
       if (d.high && (s.players[x.ctrl].height | 0) >= d.high.n) { a.p += d.high.p || 0; a.t += d.high.t || 0; if (d.high.kw) a.kw.push(...d.high.kw); }
       if (d.countPT) { const n = countTribe(s, x.ctrl, d.countPT); a.p += n; a.t += n; }
       for (const y of s.bf) { const l = defOf(y).lord; if (l && y !== x && y.ctrl === x.ctrl && (l.tribe === '*' || isTribe(x, l.tribe))) { a.p += l.p; a.t += l.t; if (l.kw) a.kw.push(...l.kw); } }
@@ -2278,7 +3047,8 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     if (d.ecn) x.counters = -d.ecn;
     if (d.ecp) x.counters = d.ecp; if (d.ect) x.traits = d.ect.slice();
     if (d.saga) { x.lore = 1; for (const f of d.saga[0]) s.todo.push({ fx: f, ctrl, src: x.iid, name: d.name }); }
-    s.bf.push(x); ev(s, { t: 'enter', id: x.iid });
+    if (d.await) { x.away = d.await; x.detain = 2; } if (d.fade) x.fade = d.fade;
+    s.bf.push(x); ev(s, { t: 'enter', id: x.iid }); if (d.type === 'creature') deed(s, ctrl, 'enter');
     if (d.uproar) s.todo.push({ fx: { k: 'uproar' }, ctrl, src: x.iid });
     for (const f of d.etb || []) s.todo.push({ fx: f, ctrl, src: x.iid, name: d.name, kick: !!kick });
     if (d.type === 'land') for (const y of s.bf) { const dy = defOf(y); if (y.ctrl === ctrl && dy.landfall) for (const f of dy.landfall) s.todo.push({ fx: f, ctrl, src: y.iid, name: dy.name }); }
@@ -2287,11 +3057,13 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     if (d.tribe === 'Company') for (const y of s.bf) { const dy = defOf(y); if (y.ctrl === ctrl && dy.company) for (const f of dy.company) s.todo.push({ fx: f, ctrl, src: y.iid, name: dy.name }); }
     return x;
   }
-  function leave(s, x) { for (const a of x.att || []) s.players[a.owner].gy.push(a); x.att = []; s.bf.splice(s.bf.indexOf(x), 1); for (const y of s.bf) if (y.blocking === x.iid) y.blocking = null; }
+  function leave(s, x) { for (const a of x.att || []) { if (CARDS[a.c].gear) { s.players[a.owner].hand.push(a); log(s, `${CARDS[a.c].name} returns to its owner's hand.`); } else s.players[a.owner].gy.push(a); } x.att = []; s.bf.splice(s.bf.indexOf(x), 1); for (const y of s.bf) if (y.blocking === x.iid) y.blocking = null; }
+  function deed(s, p, kind) { for (const y of s.bf.slice()) { const q = defOf(y).quest; if (!q || y.ctrl !== p || q.on !== kind || y.done) continue; y.lore = (y.lore | 0) + 1; ev(s, { t: 'buff', id: y.iid }); if (y.lore >= q.n) { y.done = true; log(s, `${defOf(y).name} is complete.`); for (const f of q.fx) s.todo.push({ fx: f, ctrl: p, src: y.iid, name: defOf(y).name }); s.todo.push({ fx: { k: 'sagaEnd' }, ctrl: p, src: y.iid, name: defOf(y).name }); } } }
+  function arrive(s, x) { x.away = 0; if (x.detain === 2) x.detain = null; const d = defOf(x); log(s, `${d.name} arrives.`); ev(s, { t: 'buff', id: x.iid }); for (const f of d.arrive || []) s.todo.push({ fx: f, ctrl: x.ctrl, src: x.iid, name: d.name }); }
   function die(s, x) {
     const d = defOf(x); leave(s, x); ev(s, { t: 'die', id: x.iid }); const realName = x.down ? `Masked Guest (${CARDS[x.c].name})` : d.name;
     if (s.set === 'chim' && (x.counters > 0 || (x.traits || []).length)) s.todo.push({ fx: { k: 'inherit', n: Math.max(0, x.counters), traits: (x.traits || []).slice(), tg: 'mine' }, ctrl: x.ctrl, name: 'Inheritance' });
-    s.died = (s.died || 0) + 1;
+    s.died = (s.died || 0) + 1; if (d.type === 'creature') deed(s, 1 - x.ctrl, 'kill');
     if (!x.tok && d.kw.includes('unquiet') && x.counters >= 0) { log(s, `${d.name} dies and returns (Unquiet).`); const y = enter(s, { iid: s.nid++, c: x.c, owner: x.owner }, x.owner); y.counters = -1; }
     else { if (!x.tok) s.players[x.owner].gy.push({ iid: x.iid, c: x.c, owner: x.owner }); log(s, `${realName} dies.`); }
     if (x.conf) return;
@@ -2320,7 +3092,10 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     if (f.tg && !targetOK(s, me, f, t)) return;
     const n = num(s, f, me);
     switch (f.k) {
-      case 'build': P.height = (P.height | 0) + f.n; ev(s, { t: 'life', p: me, d: 0 }); log(s, `${who(s, me)} build${me === 0 && s.names[0] === 'You' ? '' : 's'}: tower height ${P.height}.`); break;
+      case 'cross': { const c0 = cityOf(x); if (c0 === 'Vell' || c0 === 'Orrow') { x.city = c0 === 'Vell' ? 'Orrow' : 'Vell'; ev(s, { t: 'buff', id: x.iid }); log(s, `${tgName(s, t)} crosses to ${x.city}.`); } } break;
+      case 'hasten': for (const y of s.bf.slice()) if (y.ctrl === me && y.away) { y.away--; if (!y.away) arrive(s, y); else ev(s, { t: 'buff', id: y.iid }); } break;
+      case 'ascend': { const O = s.players[1 - me]; O.height = Math.max(0, (O.height | 0) - f.n); ev(s, { t: 'life', p: 1 - me, d: 0 }); log(s, `${who(s, 1 - me)} is dragged up to court ${O.height}.`); } break;
+      case 'build': if (s.set === 'below') { P.height = Math.min(8, (P.height | 0) + f.n); ev(s, { t: 'life', p: me, d: 0 }); log(s, `${who(s, me)} descend${me === 0 && s.names[0] === 'You' ? '' : 's'} to court ${P.height}.`); if (P.height >= 8 && s.winner == null) { s.winner = me; s.endReason = 'depth'; log(s, `${who(s, me)} reached the Eighth Court.`); } break; } P.height = (P.height | 0) + f.n; ev(s, { t: 'life', p: me, d: 0 }); log(s, `${who(s, me)} build${me === 0 && s.names[0] === 'You' ? '' : 's'}: tower height ${P.height}.`); break;
       case 'confound': x.conf = true; x.eot = null; ev(s, { t: 'buff', id: x.iid }); log(s, `${tgName(s, t)} is confounded (no abilities and no Tongue until end of turn).`); break;
       case 'tutor': { const j = P.lib.findIndex(c => f.tribe === 'land' ? CARDS[c.c].basic : cardTribe(CARDS[c.c], f.tribe)); if (j >= 0) { const c = P.lib.splice(j, 1)[0]; if (f.hand) { P.hand.push(c); ev(s, { t: 'draw', p: me, iid: c.iid }); } else P.lib.unshift(c); log(s, `${it.name} finds ${CARDS[c.c].name}${f.hand ? '' : ' and puts it on top of the deck'}.`); } } break;
       case 'edict': { const cs = creatures(s, 1 - me).slice().sort((u, v) => val(u) - val(v)); if (cs.length) { log(s, `${who(s, 1 - me)} sacrifice${1 - me === 0 && s.names[0] === 'You' ? '' : 's'} ${defOf(cs[0]).name}.`); die(s, cs[0]); } } break;
@@ -2415,9 +3190,10 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
   }
 
   // ---------- combat ----------
-  const canAttack = x => isCreature(x) && !x.pac && !x.tapped && (!x.sick || has(x, 'haste')) && x.detain == null && !has(x, 'defender');
-  const canBlock = x => isCreature(x) && !x.pac && !x.tapped && x.detain == null;
-  const canBlockThis = (b, a) => (!has(a, 'flying') || has(b, 'flying') || has(b, 'reach')) && !(has(a, 'dread') && b.counters < 0);
+  const canAttack = x => isCreature(x) && !x.pac && !x.tapped && (!x.sick || has(x, 'haste')) && x.detain == null && !x.away && !has(x, 'defender');
+  const canBlock = x => isCreature(x) && !x.pac && !x.tapped && x.detain == null && !x.away;
+  const cityOf = x => { const d = defOf(x); return d.mimic ? '*' : x.city || (d.tribe === 'Vell' || d.tribe === 'Orrow' ? d.tribe : null); };
+  const canBlockThis = (b, a) => (!has(a, 'flying') || has(b, 'flying') || has(b, 'reach')) && !(has(a, 'dread') && b.counters < 0) && (() => { const ca = cityOf(a), cb = cityOf(b); return !ca || !cb || ca === '*' || cb === '*' || ca === cb; })();
   function combatDamage(s, fsStep, anyFS) {
     const D = 1 - s.active, hits = [];
     const deals = x => !anyFS || (fsStep ? has(x, 'first strike') : !has(x, 'first strike'));
@@ -2481,6 +3257,8 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
         s.spells = 0; s.died = 0;
         if (s.set === 'brass') s.players[D].charge = (s.players[D].charge | 0) + 1;
         for (const x of s.bf) { if (x.ctrl === D) { x.tapped = false; x.sick = false; const fu = defOf(x).fuel; if (fu) { const PD = s.players[D]; if ((PD.charge | 0) >= fu) PD.charge -= fu; else { x.tapped = true; log(s, `${defOf(x).name} has no fuel and stalls.`); } } } if (x.detain === D) x.detain = null; }
+        for (const x of s.bf.slice()) { if (x.ctrl !== D) continue; if (x.away) { x.away--; if (!x.away) arrive(s, x); else ev(s, { t: 'buff', id: x.iid }); } if (x.fade) { x.fade--; if (!x.fade) { log(s, `${defOf(x).name} fades back to its owner's hand.`); leave(s, x); ev(s, { t: 'bounce', id: x.iid }); if (!x.tok) s.players[x.owner].hand.push({ iid: x.iid, c: x.c, owner: x.owner }); } } }
+        if (s.set === 'below' && (s.players[D].height | 0) >= 5) { s.players[D].life -= 1; ev(s, { t: 'life', p: D, d: -1 }); log(s, `The Court of Debts takes 1 life from ${who(s, D)}.`); }
         log(s, `Turn ${s.turn}: ${who(s, D)}.`); ev(s, { t: 'turn', p: D });
         drawCards(s, D, 1);
         for (const y of s.bf) { const dy = defOf(y); if (y.ctrl === D && dy.turn) for (const f of dy.turn) s.todo.push({ fx: f, ctrl: D, src: y.iid, name: dy.name }); if (y.ctrl === D && dy.saga && (y.lore | 0) < dy.saga.length) { y.lore = (y.lore | 0) + 1; for (const f of dy.saga[y.lore - 1]) s.todo.push({ fx: f, ctrl: D, src: y.iid, name: dy.name }); if (y.lore >= dy.saga.length) s.todo.push({ fx: { k: 'sagaEnd' }, ctrl: D, src: y.iid, name: dy.name }); } }
@@ -2530,7 +3308,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     for (const c of P.hand) { const def = CARDS[c.c]; if (!def.sac) continue; const cand = s.bf.filter(v => sacOK(s, p, v, def.sac, null)); for (let i = acts.length - 1; i >= 0; i--) { const a0 = acts[i]; if (a0.type === 'cast' && a0.iid === c.iid && !a0.mask && a0.sac == null) acts.splice(i, 1, ...cand.map(v => Object.assign({}, a0, { sac: v.iid }))); } }
     for (const x of s.bf) {
       if (x.ctrl === p && x.down) { const rd = CARDS[x.c]; if (planFor(s, p, parseCost(rd.unmask ? rd.unmask.cost : rd.cost), false, null)) acts.push({ type: 'unmask', id: x.iid }); continue; }
-      if (x.ctrl !== p || x.detain != null || x.conf) continue;
+      if (x.ctrl !== p || x.detain != null || x.away || x.conf) continue;
       actsOf(defOf(x)).forEach((A, ai) => {
         if ((A.ch | 0) > (P.charge | 0)) return; if (A.fx[0].k === 'lvl' && (!sorc || (x.lvl | 0) >= defOf(x).lv.max)) return;
         if (A.sorc && !sorc) return; if (A.tap && (x.tapped || (x.sick && !has(x, 'haste')))) return;
@@ -2575,7 +3353,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
         const i = P.hand.findIndex(c => c.iid === a.iid), c = P.hand.splice(i, 1)[0];
         P.landPlayed = (P.landPlayed | 0) + 1; enter(s, c, p); log(s, `${who(s, p)} play${p === 0 && s.names[0] === 'You' ? '' : 's'} ${CARDS[c.c].name}.`); break;
       }
-      case 'cast': {
+      case 'cast': { deed(s, p, 'cast');
         const zone = a.gy ? P.gy : P.hand, i = zone.findIndex(c => c.iid === a.iid), c = zone[i], def = CARDS[c.c], m = { fleet: !!(a.fleet && def.fleet), kick: !!(a.kick && def.kick), echo: !!(a.gy && def.echo), mask: !!(a.mask && s.set === 'mask' && def.type === 'creature') }, plan = payPlan(s, p, def, m);
         if (!plan || (a.gy && !def.echo) || (!m.mask && (def.ch | 0) > (P.charge | 0))) throw new Error('cannot pay ' + def.name);
         if (def.ch && !m.mask) P.charge -= def.ch;
@@ -2606,7 +3384,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
       }
       case 'attack': {
         const ids = (a.ids || []).filter(id => d.eligible.includes(id));
-        for (const id of ids) { const x = perm(s, id); x.attacking = true; if (!has(x, 'vigilance')) x.tapped = true; const dx = defOf(x); if (dx.atk && !x.conf) for (const f of dx.atk) s.todo.push({ fx: f, ctrl: p, src: x.iid, name: dx.name }); }
+        for (const id of ids) { const x = perm(s, id); x.attacking = true; deed(s, p, 'atk'); if (!has(x, 'vigilance')) x.tapped = true; const dx = defOf(x); if (dx.atk && !x.conf) for (const f of dx.atk) s.todo.push({ fx: f, ctrl: p, src: x.iid, name: dx.name }); }
         if (ids.length) { log(s, `${who(s, p)} attack${p === 0 && s.names[0] === 'You' ? '' : 's'} with ${ids.map(id => defOf(perm(s, id)).name).join(', ')}.`); ev(s, { t: 'attack', ids }); }
         s.phase = 'afterAttack'; s.win = ids.length ? [1 - p] : []; break;
       }
@@ -2700,7 +3478,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
       switch (f.k) {
         case 'mendAll': { const k = creatures(s, me).reduce((a, y) => a + Math.max(0, -y.counters), 0); v = k >= 2 ? 2 + k * 2 : castFxs(d, a).length > 1 ? 0 : -5; break; }
         case 'ramp': v = myTurnMain && P.lib.some(c => CARDS[c.c].basic) ? 9 : -5; break;
-        case 'build': v = myTurnMain ? 2.5 : 0; break; case 'tutor': v = myTurnMain ? 3.5 : 0; break; case 'loot': v = P.lib.length < 8 ? -9 : myTurnMain ? 3.5 : 1; break; case 'edict': v = creatures(s, opp).length ? 8 : -5; break; case 'reanimate': v = P.gy.some(g => CARDS[g.c].type === 'creature') ? 9 : (castFxs(d, a).length > 1 ? 0 : -5); break;
+        case 'build': v = myTurnMain ? (s.set === 'below' ? 3.5 + (P.height | 0) * 0.6 : 2.5) : 0; break; case 'cross': v = 1.5; break; case 'hasten': v = s.bf.some(y => y.ctrl === me && y.away) ? 4 : -3; break; case 'ascend': v = (s.players[1 - me].height | 0) >= f.n ? 3 + (s.players[1 - me].height | 0) * 0.7 : -3; break; case 'tutor': v = myTurnMain ? 3.5 : 0; break; case 'loot': v = P.lib.length < 8 ? -9 : myTurnMain ? 3.5 : 1; break; case 'edict': v = creatures(s, opp).length ? 8 : -5; break; case 'reanimate': v = P.gy.some(g => CARDS[g.c].type === 'creature') ? 9 : (castFxs(d, a).length > 1 ? 0 : -5); break;
         case 'charge': v = myTurnMain ? 1 + f.n : 0; break; case 'assemble': v = myTurnMain ? 3 + f.n * 2.5 : -1; break;
         case 'mill': v = P.lib.length < 14 ? -9 : 0.5; break;
         case 'wager': v = 1.5; break;
@@ -2815,7 +3593,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
         case 'gain': v += 1; break; case 'drain': case 'ping': v += f.n >= s.players[opp].life ? 1000 : s.phase === 'end' || s.phase === 'main2' ? 4 : -1; break;
         case 'token': v += mainNow && s.phase === 'main2' ? 5 : -1; break; case 'regrow': v += P.gy.some(g => CARDS[g.c].type === 'creature') && (s.phase === 'end' || s.phase === 'main2') ? 5 : -5; break;
         case 'grow': v += s.phase === 'end' || s.phase === 'main2' ? 4 : -1; break;
-        case 'build': v += s.phase === 'main2' || s.phase === 'end' ? 3 : -1; break; case 'tutor': v += s.phase === 'main2' ? 3 : -1; break; case 'loot': v += P.lib.length < 9 ? -9 : s.phase === 'end' || s.phase === 'main2' ? 4 : -1; break; case 'edict': v += creatures(s, opp).length ? 7 : -5; break; case 'reanimate': v += P.gy.some(g => CARDS[g.c].type === 'creature') ? 8 : -5; break;
+        case 'build': v += s.set === 'below' ? 3 + (P.height | 0) * 0.6 : s.phase === 'main2' || s.phase === 'end' ? 3 : -1; break; case 'cross': v += 1; break; case 'hasten': v += s.bf.some(y => y.ctrl === me && y.away) ? 3 : -3; break; case 'ascend': v += (s.players[1 - me].height | 0) >= f.n ? 3 : -3; break; case 'tutor': v += s.phase === 'main2' ? 3 : -1; break; case 'loot': v += P.lib.length < 9 ? -9 : s.phase === 'end' || s.phase === 'main2' ? 4 : -1; break; case 'edict': v += creatures(s, opp).length ? 7 : -5; break; case 'reanimate': v += P.gy.some(g => CARDS[g.c].type === 'creature') ? 8 : -5; break;
         case 'lvl': v += s.phase === 'main2' ? 4 + (defOf(x).lv.tiers.some(q => q[0] === (x.lvl | 0) + 1) ? 3 : 0) : -5; break;
         case 'charge': v += s.phase === 'main2' || s.phase === 'end' ? 2 : -1; break; case 'assemble': v += s.phase === 'main2' || s.phase === 'end' ? 2 + f.n * 2 : -1; break;
         case 'mendSelf': v += x.counters < 0 && (s.phase === 'end' || s.phase === 'main2') ? 3 - x.counters * 2 : -5; break;
@@ -2920,7 +3698,7 @@ button.seg.aib{padding:4px 16px;cursor:pointer}
     const user = `Your drafting style: ${persona}\nYour picks so far (${picks.length}): ${Object.keys(cnt).map(k => k + (cnt[k] > 1 ? ' x' + cnt[k] : '')).join(', ') || 'none'}\n\nPick ${pickNo} of 30. The pack:\n` + pack.map((id, i) => `${i + 1}. ${cardLine(CARDS[id])}`).join('\n') + `\n\nReply with only the number of the card you take.`;
     return { system, user, parse: t => { const m = /\d+/.exec(t || ''); const i = m ? +m[0] - 1 : -1; return i >= 0 && i < pack.length ? i : null; } };
   }
-  const permLine = (s, x) => { const d = defOf(x); return `${d.name} ${power(x)}/${tough(x)}${x.tapped ? ' (tapped)' : ''}${x.sick && !has(x, 'haste') ? ' (arrived this turn)' : ''}${x.detain != null ? ' (arrested)' : ''}${x.attacking ? ' (attacking)' : ''}${x.dmg ? ' (' + x.dmg + ' damage)' : ''} — ${plain(rulesText(d).join(' ')) || 'no abilities'}`; };
+  const permLine = (s, x) => { const d = defOf(x); return `${d.name} ${power(x)}/${tough(x)}${x.tapped ? ' (tapped)' : ''}${x.sick && !has(x, 'haste') ? ' (arrived this turn)' : ''}${x.away ? ' (awaited, arrives in ' + x.away + ')' : x.detain != null ? ' (arrested until the arresting player\'s next turn)' : ''}${x.fade ? ' (fades in ' + x.fade + ')' : ''}${x.attacking ? ' (attacking)' : ''}${x.dmg ? ' (' + x.dmg + ' damage)' : ''} — ${plain(rulesText(d).join(' ')) || 'no abilities'}`; };
   function actText(s, a) {
     const P = s.players[s.decision.player], name = iid => CARDS[P.hand.find(h => h.iid === iid).c].name, tg = t => t.p != null ? (t.p === s.decision.player ? 'yourself' : 'the opponent') : t.id != null ? (perm(s, t.id) ? (perm(s, t.id).ctrl === s.decision.player ? 'your ' : "opponent's ") + defOf(perm(s, t.id)).name + ' ' + power(perm(s, t.id)) + '/' + tough(perm(s, t.id)) : 'a creature') : 'the spell ' + CARDS[s.stack.find(i => i.sid === t.sid).card.c].name;
     if (a.type === 'pass') return s.stack.length ? 'Pass (let the top spell resolve)' : 'Pass (move to the next step)';
@@ -8276,7 +9054,7 @@ const Art = (() => {
   function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   const CUR = { set: 'spire' };
   function scenery(g, d, x, y, w, h, rnd) {
-    const cs = d.colors || [], k0 = cs[0] || 'C', k1 = cs[cs.length - 1] || 'C', S0 = SC[k0], S1 = SC[k1], setk = d.set === 'all' || !d.set ? CUR.set : d.set, city = setk === 'spire' || setk === 'brass' || setk === 'neon' || setk === 'mask', dusk = setk === 'eclipse' || setk === 'grave' || setk === 'neon';
+    const cs = d.colors || [], k0 = cs[0] || 'C', k1 = cs[cs.length - 1] || 'C', S0 = SC[k0], S1 = SC[k1], setk = d.set === 'all' || !d.set ? CUR.set : d.set, city = setk === 'seam' || setk === 'spire' || setk === 'brass' || setk === 'neon' || setk === 'mask', dusk = setk === 'tide' || setk === 'eclipse' || setk === 'grave' || setk === 'neon';
     const sky = g.createLinearGradient(0, y, 0, y + h * 0.8); sky.addColorStop(0, S0[0]); sky.addColorStop(1, S0[1]); g.fillStyle = sky; g.fillRect(x, y, w, h);
     const sx = x + w * (0.2 + rnd() * 0.6), sy = y + h * (0.2 + rnd() * 0.14), sr = h * 0.13;
     const gl = g.createRadialGradient(sx, sy, sr * 0.4, sx, sy, sr * 4.5); gl.addColorStop(0, 'rgba(255,255,255,.55)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gl; g.fillRect(x, y, w, h);
@@ -8457,6 +9235,7 @@ const Art = (() => {
     if (v.crown) crown(c, P, -96, 8);
     item(c, P, v.item, 25.500, -32);
   };
+  const NEWSET = { babel: 1, wild: 1, seam: 1, tide: 1, below: 1 };
   const HK = { soldier: 'soldier', shield: 'soldier', gavel: 'soldier', mage: 'mage', scroll: 'mage', banner: 'herald', dagger: 'rogue', eye: 'rogue', flame: 'torch', crown: 'royal', sprout: 'villager' };
   const HUM = { W: [['#f4efe2', '#b9b19a'], ['#d9c9a0', '#8f7f55']], U: [['#5f86cf', '#2f477f'], ['#7fb5c9', '#3f6f85']], B: [['#5a4a6e', '#2a2038'], ['#3f3f4a', '#191922']], R: [['#c9573f', '#7a2a1c'], ['#b5743a', '#6e4016']], G: [['#5f9a52', '#2c5a2a'], ['#8a9a4a', '#4f5a22']], C: [['#9aa3ad', '#5a626c']] };
   const SKINS = [['#f6d9bd', '#d4a57c'], ['#e9bf95', '#b98455'], ['#c68f5f', '#8a5a34'], ['#8f623f', '#5a3a22']], HAIRS = [['#3a2a1e', '#1c130c'], ['#8a5a2e', '#5a3516'], ['#d9b86a', '#a8843a'], ['#e9e6df', '#a9a59a'], ['#b5482e', '#70250f']];
@@ -8605,15 +9384,15 @@ const Art = (() => {
   }
   let scratch = null;
   function drawFigure(g, d, x, y, w, h, rnd, sun, opt) {
-    const TK = { Hob: 'hob', Warden: 'warden', Tidefolk: 'tide', Emberkin: 'ember', Stonekin: 'giant', Beastfolk: 'beast' }, HT = { Human: 0, Spirit: 'spirit', Risen: 'risen', Noble: 'noble', Company: 'explorer', Mason: 0, Scribe: 0, Stoker: 0, Climber: 0, Unspoken: 'spirit' }, royal = d.art === 'crown';
+    const TK = { Hob: 'hob', Warden: 'warden', Tidefolk: 'tide', Emberkin: 'ember', Stonekin: 'giant', Beastfolk: 'beast' }, HT = { Human: 0, Spirit: 'spirit', Risen: 'risen', Noble: 'noble', Company: 'explorer', Mason: 0, Scribe: 0, Stoker: 0, Climber: 0, Unspoken: 'spirit', Wanderer: 0, Villager: 0, Sage: 0, Shade: 'spirit', Vell: 0, Orrow: 0, Pilgrim: 0, Revenant: 'risen', Tidewalker: 'spirit', Scholar: 0, Magistrate: 'noble' }, royal = d.art === 'crown';
     let key = null, kind = null;
     if (d.mimic && d.set !== 'babel') key = ['hob', 'warden', 'tide'][Math.floor(rnd() * 3)]; else if (TK[d.tribe]) key = TK[d.tribe];
-    else if (d.tribe in HT) { key = 'human'; kind = HT[d.tribe] || HK[d.art] || 'villager'; if (royal && !HT[d.tribe]) kind = d.set === 'babel' ? ({ Mason: 'soldier', Scribe: 'mage', Stoker: 'torch', Climber: 'explorer' })[d.tribe] || 'herald' : 'royal'; }
+    else if (d.tribe in HT) { key = 'human'; kind = HT[d.tribe] || HK[d.art] || 'villager'; if (royal && !HT[d.tribe]) kind = NEWSET[d.set] ? ({ Mason: 'soldier', Scribe: 'mage', Stoker: 'torch', Climber: 'explorer', Wanderer: 'soldier', Sage: 'mage', Scholar: 'mage', Pilgrim: 'herald', Vell: 'herald', Orrow: 'rogue' })[d.tribe] || 'herald' : 'royal'; }
     else if (!d.tribe && HK[d.art] && d.art !== 'sprout') { key = 'human'; kind = HK[d.art]; }
     else if (FIG[d.art] && d.art !== 'human' && d.art !== 'beast') key = d.art;
     if (!key || !FIG[key]) return false;
     const F0 = FP[key], cl = F0.cl[Math.floor(rnd() * F0.cl.length)], hatc = F0.cl[Math.floor(rnd() * F0.cl.length)], kw = d.kw || [], fx = [].concat(d.etb || [], d.act ? d.act.fx : []);
-    const v = { hat: Math.floor(rnd() * 3), crown: d.set === 'babel' ? false : !!d.lord || royal || (d.rar === 'r' && key !== 'hob' && key !== 'human'), item: F0.items[Math.floor(rnd() * F0.items.length)], kind, hair: Math.floor(rnd() * 3), beard: rnd() < 0.22, grim: (d.colors || []).includes('B') || (d.colors || []).includes('R') && rnd() < 0.5 };
+    const v = { hat: Math.floor(rnd() * 3), crown: NEWSET[d.set] ? false : !!d.lord || royal || (d.rar === 'r' && key !== 'hob' && key !== 'human'), item: F0.items[Math.floor(rnd() * F0.items.length)], kind, hair: Math.floor(rnd() * 3), beard: rnd() < 0.22, grim: (d.colors || []).includes('B') || (d.colors || []).includes('R') && rnd() < 0.5 };
     if (key === 'human') v.item = ({ soldier: ['spear', 'spear', 'dagger'], mage: ['staff'], herald: ['spear'], rogue: ['dagger'], torch: ['torch'], villager: ['none', 'torch', 'spear', 'lantern'], explorer: ['lantern', 'none', 'spear'], noble: ['none', 'dagger'], risen: ['none'], spirit: ['none', 'lantern'], royal: ['staff'] })[kind].slice().sort(() => rnd() - 0.5)[0];
     const nm = d.name.toLowerCase(), pick = (re, it) => { if (re.test(nm)) v.item = it; };
     if (kw.includes('deathtouch') && key !== 'giant') v.item = 'dagger'; if (kw.includes('reach') && key === 'warden') v.item = 'bow'; if (fx.some(f => f.k === 'dmg') && key === 'giant') v.item = 'boulder'; if (fx.some(f => f.k === 'dmg') && key === 'ember') v.item = 'torch'; if (fx.some(f => f.k === 'draw') && key === 'tide') v.item = 'staff';
@@ -8712,7 +9491,7 @@ const Art = (() => {
     const F = FR[frameKey(d)]; let sd = hash(d.name); const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
     g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
     const sun = scenery(g, d, x, y, w, h, rnd);
-    const BB = d.set === 'babel';
+    const BB = d.set === 'babel' || d.set === 'below', NS = NEWSET[d.set];
     if (d.rar === 'r') { const hl = g.createRadialGradient(x + w / 2, y + h * 0.5, h * 0.1, x + w / 2, y + h * 0.5, h * 0.6); hl.addColorStop(0, 'rgba(255,240,170,.55)'); hl.addColorStop(1, 'rgba(255,240,170,0)'); g.fillStyle = hl; g.fillRect(x, y, w, h); }
     const area = w * h, bigN = Math.round(Math.max(140, Math.min(1000, area / 62)));
     painterly(g, x, y, w, h, rnd, bigN, h * 0.085, 0.62);
@@ -8720,8 +9499,8 @@ const Art = (() => {
     const cs = CASTBY[(d.set || '') + '|' + d.name]; let built = false, spellCast = false;
     if (cs) { let s2 = hash(cs.who); const r2 = () => (s2 = (s2 * 16807) % 2147483647) / 2147483647, isC = d.type === 'creature';
       built = drawFigure(G, Object.assign({ kw: [], rar: 'c', type: 'creature' }, cs.fig, { name: cs.who, kw: isC ? d.kw : (cs.fig.kw || []) }), x, y, w, h, r2, sun, isC ? null : { fx: 0.3 }); spellCast = built && !isC; }
-    if (!built && BB && d.type !== 'creature' && d.type !== 'land' && d.type !== 'relic') { const tr = d.tribe || ({ W: 'Mason', U: 'Scribe', B: 'Unspoken', R: 'Stoker', G: 'Climber' })[(d.colors || [])[0]]; if (tr) { built = drawFigure(G, { type: 'creature', set: 'babel', tribe: tr, colors: d.colors, kw: [], rar: 'c', name: d.name, art: ({ Mason: 'soldier', Scribe: 'scroll', Stoker: 'flame', Climber: 'banner', Unspoken: 'wisp' })[tr] }, x, y, w, h, rnd, sun, { fx: 0.3 }); spellCast = built; } }
-    if (!built && d.type === 'creature' && ((!d.tribe && !d.mimic) || d.set === 'babel') && AK[d.art] && d.art !== 'angel') built = reliefCreature(G, d, x, y, w, h, rnd, sun);
+    if (!built && NS && (d.type === 'instant' || d.type === 'sorcery')) { const CT = ({ babel: { W: 'Mason', U: 'Scribe', B: 'Unspoken', R: 'Stoker', G: 'Climber' }, wild: { W: 'Wanderer', U: 'Sage', B: 'Shade', R: 'Wanderer', G: 'Villager' }, seam: { W: 'Vell', U: 'Orrow', B: 'Orrow', R: 'Vell', G: 'Vell' }, tide: { W: 'Pilgrim', U: 'Tidewalker', B: 'Revenant', R: 'Pilgrim', G: 'Pilgrim' }, below: { W: 'Scholar', U: 'Scholar', B: 'Shade', R: 'Scholar', G: 'Scholar' } })[d.set], tr = (d.set === 'babel' && d.tribe) || CT[(d.colors || [])[0]]; if (tr) { built = drawFigure(G, { type: 'creature', set: 'babel', tribe: tr, colors: d.colors, kw: [], rar: 'c', name: d.name, art: ({ Mason: 'soldier', Scribe: 'scroll', Stoker: 'flame', Climber: 'banner', Unspoken: 'wisp', Wanderer: 'soldier', Sage: 'scroll', Shade: 'wisp', Villager: 'sprout', Vell: 'banner', Orrow: 'dagger', Pilgrim: 'banner', Tidewalker: 'wisp', Revenant: 'skull', Scholar: 'scroll' })[tr] }, x, y, w, h, rnd, sun, { fx: 0.3 }); spellCast = built; } }
+    if (!built && d.type === 'creature' && ((!d.tribe && !d.mimic) || NEWSET[d.set]) && AK[d.art] && d.art !== 'angel') built = reliefCreature(G, d, x, y, w, h, rnd, sun);
     if (!built) built = d.type === 'creature' && drawFigure(G, d, x, y, w, h, rnd, sun);
     if (spellCast) { const s = h * 0.46 / 48, gx = x + w * 0.7, gy0 = y + h * 0.36, gl = G.createRadialGradient(gx, gy0, 2, gx, gy0, h * 0.42); gl.addColorStop(0, 'rgba(255,250,220,.8)'); gl.addColorStop(0.4, F[0] + 'aa'); gl.addColorStop(1, F[0] + '00'); G.fillStyle = gl; G.fillRect(x, y, w, h);
       G.strokeStyle = 'rgba(255,250,220,.6)'; G.lineWidth = h * 0.012; G.lineCap = 'round'; G.beginPath(); G.moveTo(x + w * 0.42, y + h * 0.5); G.quadraticCurveTo(x + w * 0.52, y + h * 0.34, gx - 20 * s, gy0 + 4 * s); G.stroke();
@@ -8768,6 +9547,10 @@ const Art = (() => {
     hollow: { p0: '#fffaf0', p1: '#e9dfc4', ink: '#17130f', sub: '#4a3d2a', win: 'rect', tex: 'diag', rule: 'rgba(60,45,20,.3)' },
     eclipse: { p0: '#3a3547', p1: '#1c1925', ink: '#f1eadb', sub: '#b9aec9', win: 'rect', tex: 'ash', rule: 'rgba(255,240,210,.3)', dim: true },
     grave: { p0: '#efe1bb', p1: '#c9b381', ink: '#2a1a0e', sub: '#5a4022', win: 'gothic', tex: 'hatch', rule: 'rgba(70,40,10,.35)' },
+    wild: { p0: '#f3f6e4', p1: '#c9d6a4', ink: '#17220f', sub: '#4a5a2a', win: 'round', tex: 'contour', rule: 'rgba(40,70,20,.3)' },
+    seam: { p0: '#e9e6ee', p1: '#b9b3c6', ink: '#16121e', sub: '#4d4560', win: 'cut', tex: 'pin', rule: 'rgba(40,30,60,.3)' },
+    tide: { p0: '#2a3440', p1: '#131a22', ink: '#eaf2f6', sub: '#9fc0cf', win: 'gothic', tex: 'ash', rule: 'rgba(200,230,245,.3)', dim: true },
+    below: { p0: '#f1e4d6', p1: '#c9a98a', ink: '#24120c', sub: '#6e3a24', win: 'rect', tex: 'hatch', rule: 'rgba(80,30,10,.35)' },
     babel: { p0: '#f4ead2', p1: '#d2bd90', ink: '#241a10', sub: '#6a4f2a', win: 'gothic', tex: 'hatch', rule: 'rgba(80,55,20,.35)' },
     brass: { p0: '#f3e2b8', p1: '#c9a25a', ink: '#23180a', sub: '#5c4416', win: 'cut', tex: 'hatch', rule: 'rgba(80,50,10,.35)' },
     neon: { p0: '#2b1f3d', p1: '#140c22', ink: '#f4ecff', sub: '#c9a8ff', win: 'round', tex: 'pin', rule: 'rgba(230,200,255,.3)', dim: true },
@@ -8946,7 +9729,7 @@ const tableTex = new THREE.CanvasTexture(tableCv); tableTex.encoding = THREE.sRG
 function paintTable() {
   Art.CUR.set = SETK;
   const g = tableCv.getContext('2d'), hollow = SETK !== 'spire', gold = hollow ? '#f2d98a' : '#e9c46a'; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
-  const bg = g.createRadialGradient(512, 512, 40, 512, 512, 720); const C = ({ hollow: ['#3f6b3a', '#1f3d27', '#07130c'], eclipse: ['#4a3a66', '#251c3a', '#0a0714'], grave: ['#3d4652', '#1e252e', '#07090c'], far: ['#8a5a2c', '#4a2c16', '#140a05'], brass: ['#7a5a22', '#3a2a12', '#0f0a04'], babel: ['#8a7350', '#3d3020', '#0e0a06'], neon: ['#6a2a7a', '#241038', '#07030f'], asc: ['#5a7a8a', '#2a3f4c', '#0a1216'], mask: ['#7a2233', '#3a0f1c', '#120408'], chim: ['#3a7a5a', '#173a2c', '#04100b'] })[SETK] || ['#1d4a5c', '#102c3a', '#050b12']; bg.addColorStop(0, C[0]); bg.addColorStop(0.5, C[1]); bg.addColorStop(1, C[2]); g.fillStyle = bg; g.fillRect(0, 0, 1024, 1024);
+  const bg = g.createRadialGradient(512, 512, 40, 512, 512, 720); const C = ({ wild: ['#4f7a3a', '#274a24', '#08140a'], seam: ['#4a4560', '#252236', '#0a0914'], tide: ['#2f5a6a', '#16303a', '#050d12'], below: ['#6a3526', '#33160f', '#0d0504'], hollow: ['#3f6b3a', '#1f3d27', '#07130c'], eclipse: ['#4a3a66', '#251c3a', '#0a0714'], grave: ['#3d4652', '#1e252e', '#07090c'], far: ['#8a5a2c', '#4a2c16', '#140a05'], brass: ['#7a5a22', '#3a2a12', '#0f0a04'], babel: ['#8a7350', '#3d3020', '#0e0a06'], neon: ['#6a2a7a', '#241038', '#07030f'], asc: ['#5a7a8a', '#2a3f4c', '#0a1216'], mask: ['#7a2233', '#3a0f1c', '#120408'], chim: ['#3a7a5a', '#173a2c', '#04100b'] })[SETK] || ['#1d4a5c', '#102c3a', '#050b12']; bg.addColorStop(0, C[0]); bg.addColorStop(0.5, C[1]); bg.addColorStop(1, C[2]); g.fillStyle = bg; g.fillRect(0, 0, 1024, 1024);
   let sd = 9; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   g.globalAlpha = 0.05; for (let i = 0; i < 2600; i++) { g.fillStyle = rnd() < 0.5 ? '#fff' : '#000'; g.fillRect(rnd() * 1024, rnd() * 1024, 2 + rnd() * 3, 1); } g.globalAlpha = 1;
   g.translate(512, 512); g.strokeStyle = gold;
@@ -9403,10 +10186,10 @@ function findCard(iid) { for (let p = 0; p < 2; p++) { const P = S.players[p]; i
 const PH = { main1: 'Main phase', attack: 'Choose attackers', afterAttack: 'Attackers declared', block: 'Choose blockers', afterBlock: 'Blockers declared', damage: 'Combat damage', damageDone: 'Combat damage', main2: 'Second main phase', end: 'End of turn', cleanup: 'End of turn' };
 function updateHUD() {
   for (let p = 0; p < 2; p++) $('life' + p).textContent = S.players[p].life;
-  $('oppSub').textContent = `${S.players[AI].hand.length} in hand` + (SETK === 'brass' ? ` \u00b7 \u26A1${S.players[AI].charge | 0}` : '') + (SETK === 'babel' ? ` \u00b7 tower ${S.players[AI].height | 0}` : '');
+  $('oppSub').textContent = `${S.players[AI].hand.length} in hand` + (SETK === 'brass' ? ` \u00b7 \u26A1${S.players[AI].charge | 0}` : '') + (SETK === 'babel' ? ` \u00b7 tower ${S.players[AI].height | 0}` : SETK === 'below' ? ` \u00b7 court ${S.players[AI].height | 0}` : '');
   const mp = $('mana'); mp.textContent = ''; const src = S.bf.filter(x => x.ctrl === ME && !x.tapped && (E.defOf(x).type === 'land' || (E.defOf(x).mana && !x.sick)));
   for (const x of src) { const d = E.defOf(x), c = d.produces || [d.mana], i = el('i', 'pip'); i.style.background = c.length > 1 ? `linear-gradient(135deg, ${Art.PIP[c[0]][0]} 50%, ${Art.PIP[c[1]][0]} 50%)` : Art.PIP[c[0]][0]; mp.appendChild(i); }
-  if (SETK === 'babel') { const hb = el('b', null, 'Tower ' + (S.players[ME].height | 0)); hb.style.cssText = 'margin-left:8px;color:#f0d9a0;font-size:14px'; mp.appendChild(hb); }
+  if (SETK === 'babel' || SETK === 'below') { const hb = el('b', null, (SETK === 'below' ? 'Court ' : 'Tower ') + (S.players[ME].height | 0)); hb.style.cssText = 'margin-left:8px;color:#f0d9a0;font-size:14px'; mp.appendChild(hb); }
   if (SETK === 'brass') { const ch = el('b', null, '\u26A1' + (S.players[ME].charge | 0)); ch.style.cssText = 'margin-left:8px;color:#ffd24a;font-size:15px'; mp.appendChild(ch); }
   if (!src.length) mp.appendChild(el('span', 'dim', 'No mana'));
   $('phaseTxt').textContent = `${S.active === ME ? 'Your turn' : "Rival's turn"} ${S.turn} · ${PH[S.phase] || ''}${SETK === 'grave' ? (S.quiet ? ' · \u263E Night' : ' · \u2600 Day') : ''}`;
@@ -9519,7 +10302,7 @@ function chooseTarget(t) {
 }
 $('hudOpp').onclick = () => { if ($('hudOpp').classList.contains('tgt')) chooseTarget({ p: AI }); };
 $('hudMe').onclick = () => { if ($('hudMe').classList.contains('tgt')) chooseTarget({ p: ME }); };
-function inspect(key) { const o = objs.get(key); if (!o) return; if (o.zone === 'ohand') return; const x = o.perm, notes = []; if (x && x.down && x.ctrl === ME) return openZoom(E.CARDS[x.c], { note: 'This is your face-down creature. Only you can see what it is. Tap it when you have priority and the mana to turn it face up.' }); if (x && x.lvl) notes.push('Level ' + x.lvl + '.'); if (x && x.traits && x.traits.length) notes.push('Trait counters: ' + x.traits.join(', ') + '. It has these abilities for as long as the counters stay on it, and they pass to another of its owner\'s creatures when it dies.'); if (x && x.counters) notes.push((x.counters > 0 ? '+1/+1' : '-1/-1') + ' counters: ' + Math.abs(x.counters) + '.'); if (x && x.lore) notes.push('Chapter ' + x.lore + ' of ' + (o.def.saga || []).length + '.'); if (x && x.detain != null) notes.push('Arrested: it cannot attack or block until the arresting player\'s next turn.'); if (x && x.att && x.att.length) notes.push('Attached: ' + x.att.map(a => { const d = E.CARDS[a.c]; return d.name + ' (' + E.plain(E.rulesText(d).join(' ')).replace('Enchant creature. ', '').replace('Enchant a creature you control. ', '') + ')'; }).join('; ')); openZoom(o.def, { note: notes.join(' ') || undefined, perm: x || undefined }); }
+function inspect(key) { const o = objs.get(key); if (!o) return; if (o.zone === 'ohand') return; const x = o.perm, notes = []; if (x && x.down && x.ctrl === ME) return openZoom(E.CARDS[x.c], { note: 'This is your face-down creature. Only you can see what it is. Tap it when you have priority and the mana to turn it face up.' }); if (x && x.lvl) notes.push('Level ' + x.lvl + '.'); if (x && x.traits && x.traits.length) notes.push('Trait counters: ' + x.traits.join(', ') + '. It has these abilities for as long as the counters stay on it, and they pass to another of its owner\'s creatures when it dies.'); if (x && x.counters) notes.push((x.counters > 0 ? '+1/+1' : '-1/-1') + ' counters: ' + Math.abs(x.counters) + '.'); if (x && x.lore) notes.push(o.def.quest ? 'Deeds: ' + x.lore + ' of ' + o.def.quest.n + '.' : 'Chapter ' + x.lore + ' of ' + (o.def.saga || []).length + '.'); if (x && x.away) notes.push('Awaited: arrives in ' + x.away + ' turn' + (x.away > 1 ? 's' : '') + '. Until then it cannot attack, block or use abilities.'); if (x && x.fade) notes.push('Fading: returns to its owner\'s hand in ' + x.fade + ' turn' + (x.fade > 1 ? 's' : '') + '.'); if (x && x.city) notes.push('Crossed over: it is in ' + x.city + ' now.'); if (x && x.detain != null && !x.away) notes.push('Arrested: it cannot attack or block until the arresting player\'s next turn.'); if (x && x.att && x.att.length) notes.push('Attached: ' + x.att.map(a => { const d = E.CARDS[a.c]; return d.name + ' (' + E.plain(E.rulesText(d).join(' ')).replace('Enchant creature. ', '').replace('Enchant a creature you control. ', '') + ')'; }).join('; ')); openZoom(o.def, { note: notes.join(' ') || undefined, perm: x || undefined }); }
 // Sacrifice costs: if the same play can give up different creatures, ask which.
 function withSac(list, cont) { const ids = [...new Set(list.map(a => a.sac).filter(v => v != null))]; if (ids.length < 2) return cont(list); openSheet('Sacrifice which creature?', b => { cardGrid(b, ids.map(id => E.defOf(E.perm(S, id))), 104, i => { show('sheet', false); cont(list.filter(a => a.sac === ids[i])); }); }, [{ label: 'Cancel', fn: () => { } }]); }
 function handOptions(key) {
