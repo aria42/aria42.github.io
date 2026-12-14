@@ -1,28 +1,20 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
 <title>Boolen's Book</title>
-<meta name="claude:search" content="A learn-to-read game for a young child. Boolen the ghost kitty shows a short funny story one sentence at a time, listens as the child reads each word aloud, and only moves on when the word is read. A Boo power meter fills as words are read, Boolen helps with tricky words, and the child can say what the story should be about. Reading practice, phonics, early reader, speech recognition.">
+<meta name="claude:search" content="A learn-to-read game for a young child. Boolen the ghost kitty shows funny stories about unicorns and banana slugs one page at a time, listens as the child reads each word aloud, and only moves on when the word is read. A Boo power meter fills as words are read, Boolen helps with tricky words, and the child can say what the story should be about. Reading practice, phonics, early reader, speech recognition.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap">
 <style>
 /* Layout: one screen. Boolen and her speech bubble sit beside an open "page" of very large words; the meter runs along the top. */
 :root{
-  --bg:#E9F3F1; --surface:#FFFFFF; --ink:#1F2340; --muted:#5A6184; --line:#CFDDE0;
-  --accent:#0C8F80; --accent-ink:#FFFFFF; --sun:#F6A723; --rose:#D9475C;
-  --ghost:#FFFFFF; --ghost-shade:#DCE5F6; --now:#FFEFC2; --pink:#F7A8B8;
+  --bg:#1A1B3C; --surface:#FFF8EA; --ink:#2B2147; --muted:#6B6390; --line:#E0D6C2;
+  --accent:#7A4FD0; --accent-ink:#FFFFFF; --sun:#F6B93B; --rose:#E8588A; --done:#12897B;
+  --now:#FFE7A0; --pink:#F7A8B8; --night-ink:#F6F0FF; --night-muted:#BDB5E6;
   --read:"Andika","Comic Sans MS","Trebuchet MS",system-ui,sans-serif;
   --play:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
 }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#14172E; --surface:#1E2242; --ink:#F1F2FF; --muted:#A9AFD2; --line:#333963;
-  --accent:#3FD0BC; --accent-ink:#0B1F24; --sun:#FFC04D; --rose:#FF8494;
-  --ghost:#F4F6FF; --ghost-shade:#C6CFEE; --now:#4D4520; --pink:#F7A8B8; color-scheme:dark } }
-:root[data-theme="dark"]{
-  --bg:#14172E; --surface:#1E2242; --ink:#F1F2FF; --muted:#A9AFD2; --line:#333963;
-  --accent:#3FD0BC; --accent-ink:#0B1F24; --sun:#FFC04D; --rose:#FF8494;
-  --ghost:#F4F6FF; --ghost-shade:#C6CFEE; --now:#4D4520; --pink:#F7A8B8; color-scheme:dark }
 
 html,body{height:100%}
-body{background:var(--bg);color:var(--ink);font-family:var(--play);font-size:18px;line-height:1.35}
+body{background:radial-gradient(900px 520px at 12% -10%,#3D3185 0%,transparent 65%),radial-gradient(760px 520px at 100% 110%,#5B2B70 0%,transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font-family:var(--play);font-size:18px;line-height:1.35}
 *{box-sizing:border-box}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -78,10 +70,10 @@ h1,h2{font-family:var(--play);font-weight:800;margin:0;text-wrap:balance;line-he
 h1{font-size:clamp(1.6rem,4vw,2.3rem)} h2{font-size:1.2rem;color:var(--muted);font-weight:600}
 
 .chips{display:flex;flex-wrap:wrap;gap:10px}
-.chip{background:var(--bg);border:2px solid var(--ink);border-radius:16px;padding:10px 18px;font-family:var(--read);font-size:1.35rem;font-weight:700}
+.chip{background:#FFFFFF;border:2px solid var(--ink);border-radius:16px;padding:10px 18px;font-family:var(--read);font-size:1.35rem;font-weight:700}
 .chip:hover{background:var(--now)}
 .own{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.own input{flex:1 1 200px;min-width:0;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-family:var(--read);font-size:1.15rem}
+.own input{flex:1 1 200px;min-width:0;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:#FFFFFF;font-family:var(--read);font-size:1.15rem}
 .big{background:var(--accent);color:var(--accent-ink);border:2px solid var(--ink);border-radius:16px;padding:10px 20px;font-weight:800;font-size:1.15rem;box-shadow:3px 3px 0 var(--ink)}
 .big:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 .big.alt{background:var(--sun);color:#1F2340}
@@ -114,11 +106,22 @@ h1{font-size:clamp(1.6rem,4vw,2.3rem)} h2{font-size:1.2rem;color:var(--muted);fo
 .sheet{position:fixed;inset:0;background:rgba(15,18,40,.55);display:grid;place-items:center;padding:16px;z-index:20}
 .panel{background:var(--surface);color:var(--ink);border:2px solid var(--ink);border-radius:22px;padding:20px;width:min(100%,460px);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:14px}
 .field{display:flex;flex-direction:column;gap:4px;font-size:.95rem;font-weight:600}
-.field input,.field select{padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-family:system-ui,sans-serif;font-size:1rem;font-weight:400;min-width:0}
+.field input,.field select{padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:#FFFFFF;font-family:system-ui,sans-serif;font-size:1rem;font-weight:400;min-width:0}
 .secret{-webkit-text-security:disc}
 .field small{font-weight:400;color:var(--muted);font-family:system-ui,sans-serif}
 .row{display:flex;gap:10px;flex-wrap:wrap} .row .field{flex:1 1 140px;min-width:0}
 
+.brand,.count{color:var(--night-ink)} .meter-name{color:var(--night-muted)}
+.bar .ghostbtn{color:var(--night-muted);border-color:#4D4A90} .bar .ghostbtn:hover{color:var(--night-ink);border-color:var(--night-ink)}
+.track{border-color:var(--night-ink);background:#2A2B5A} .track i{background:var(--night-ink)}
+.fill{background:linear-gradient(90deg,#E8588A,#F6B93B,#4FD1B5,#8E6BF0)}
+.book{box-shadow:6px 6px 0 #7A4FD0;border-color:#120F2E} .bubble{border-color:#120F2E}
+.w.done{color:var(--done)} .w.heard{color:var(--done)}
+.boolen .float{filter:drop-shadow(0 0 7px #FFD98A)}
+.words.long{font-size:clamp(1.4rem,3.2vw,2.3rem);justify-content:flex-start;align-content:flex-start;line-height:1.4;gap:.25em .36em}
+.stories{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.story{text-align:left;background:#FFFFFF;border:2px solid var(--ink);border-left-width:12px;border-radius:16px;padding:10px 14px;font-family:var(--play);font-weight:800;font-size:1.1rem;line-height:1.2;display:flex;flex-direction:column;gap:4px;min-width:0}
+.story:hover{background:var(--now)} .story small{font-weight:600;color:var(--muted);font-size:.85rem}
 @media (max-width:720px){
   .stage{grid-template-columns:1fr;grid-template-rows:auto 1fr}
   .buddy{flex-direction:row-reverse;align-items:center}
@@ -146,43 +149,39 @@ h1{font-size:clamp(1.6rem,4vw,2.3rem)} h2{font-size:1.2rem;color:var(--muted);fo
   <main class="stage">
     <section class="buddy" aria-label="Boolen the ghost kitty">
       <p class="bubble" id="bubble" aria-live="polite">Hi! I am Boolen. What should our story be about?</p>
-      <svg class="boolen" id="boolen" viewBox="0 -30 240 300" role="img" aria-label="Boolen, a smiling ghost kitty">
+      <svg class="boolen" id="boolen" viewBox="0 -30 240 300" role="img" aria-label="Boolen, a smiling ghost girl with cat ears">
         <defs>
-          <radialGradient id="bGlow"><stop offset="0" stop-color="#FFD98A" stop-opacity=".8"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient>
-          <linearGradient id="bBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFCF5"/><stop offset=".5" stop-color="#F3ECFF"/><stop offset="1" stop-color="#D9CBF5" stop-opacity=".5"/></linearGradient>
-          <radialGradient id="bEye" cx=".5" cy=".3" r=".75"><stop offset="0" stop-color="#FFCB5E"/><stop offset="1" stop-color="#E67E2A"/></radialGradient>
+          <radialGradient id="bGlow"><stop offset="0" stop-color="#FFD98A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient>
+          <linearGradient id="bBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EDBE85"/><stop offset=".55" stop-color="#F6D08A"/><stop offset="1" stop-color="#FFE3A0" stop-opacity=".6"/></linearGradient>
         </defs>
         <ellipse class="glow" cx="120" cy="130" rx="118" ry="128" fill="url(#bGlow)"/>
-        <path class="twinkle" d="M24 52 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4 Z" fill="#FFD98A"/>
-        <path class="twinkle b" d="M218 190 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3 Z" fill="#FFD98A"/>
-        <g class="float" stroke="#4B2E5E" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
-          <g class="wisp"><path d="M82 150 C66 190 74 232 108 242 C138 250 150 266 178 260 C200 254 208 234 198 222 C194 242 172 244 162 230 C150 212 170 186 158 150 Z" fill="url(#bBody)"/></g>
-          <path d="M104 178 l8 8 l8 -8 l8 8 l8 -8" fill="none" stroke="#CDBBEA" stroke-width="3.5"/>
-          <ellipse cx="92" cy="196" rx="13" ry="10" fill="#FFFCF5"/><ellipse cx="148" cy="196" rx="13" ry="10" fill="#FFFCF5"/>
-          <path d="M58 76 Q42 12 66 8 Q94 24 110 48 Z" fill="#FFFCF5"/><path d="M182 76 Q198 12 174 8 Q146 24 130 48 Z" fill="#FFFCF5"/>
-          <path d="M66 58 Q59 28 70 25 Q84 35 93 48 Z" fill="#F7A6B5" stroke="none"/><path d="M174 58 Q181 28 170 25 Q156 35 147 48 Z" fill="#F7A6B5" stroke="none"/>
-          <path d="M120 40 C168 40 196 68 196 106 C196 118 192 128 202 134 C189 136 186 142 191 153 C177 150 170 158 166 162 C150 170 136 171 120 171 C104 171 90 170 74 162 C70 158 63 150 49 153 C54 142 51 136 38 134 C48 128 44 118 44 106 C44 68 72 40 120 40 Z" fill="#FFFCF5"/>
-          <path d="M108 50 q3 10 0 19 M120 46 q3 12 0 23 M132 50 q-3 10 0 19" fill="none" stroke="#CDBBEA" stroke-width="5"/>
-          <ellipse cx="68" cy="134" rx="13" ry="8" fill="#F7A6B5" stroke="none" opacity=".6"/><ellipse cx="172" cy="134" rx="13" ry="8" fill="#F7A6B5" stroke="none" opacity=".6"/>
-          <g class="eyes">
-            <ellipse cx="90" cy="108" rx="17" ry="21" fill="#fff" stroke-width="4"/><ellipse cx="91" cy="110" rx="12" ry="16" fill="url(#bEye)" stroke="none"/><ellipse cx="91" cy="111" rx="5.5" ry="11" fill="#2E1B3D" stroke="none"/><circle cx="96" cy="101" r="4.5" fill="#fff" stroke="none"/><circle cx="86" cy="119" r="2.2" fill="#fff" stroke="none"/>
-            <ellipse cx="150" cy="108" rx="17" ry="21" fill="#fff" stroke-width="4"/><ellipse cx="149" cy="110" rx="12" ry="16" fill="url(#bEye)" stroke="none"/><ellipse cx="149" cy="111" rx="5.5" ry="11" fill="#2E1B3D" stroke="none"/><circle cx="154" cy="101" r="4.5" fill="#fff" stroke="none"/><circle cx="144" cy="119" r="2.2" fill="#fff" stroke="none"/>
-          </g>
-          <path d="M74 80 q14 -9 28 -2 M166 80 q-14 -9 -28 -2" fill="none" stroke-width="3.5"/>
-          <path d="M113 127 h14 l-7 8 Z" fill="#F7A6B5" stroke-width="3"/>
-          <g class="smile"><path d="M120 136 q-10 12 -22 2 M120 136 q10 12 22 2" fill="none" stroke-width="3.5"/><path d="M127 141 l4 9 l4 -8" fill="#fff" stroke-width="2.5"/></g>
-          <ellipse class="chat" cx="120" cy="147" rx="9" ry="9" fill="#8E3B55" stroke-width="3"/>
-          <path d="M54 118 q-18 -7 -32 -4 M54 128 q-16 2 -30 9 M186 118 q18 -7 32 -4 M186 128 q16 2 30 9" fill="none" stroke-width="2.5"/>
-          <g class="shades"><rect x="69" y="92" width="43" height="32" rx="12" fill="#2E1B3D"/><rect x="128" y="92" width="43" height="32" rx="12" fill="#2E1B3D"/><path d="M112 104 h16"/><path d="M77 101 l10 0 M136 101 l10 0" stroke="#fff" stroke-width="3"/></g>
-          <g class="hat"><path d="M96 44 L120 -12 L144 44 Z" fill="var(--sun)"/><path d="M105 24 l29 7 M112 8 l15 4" fill="none" stroke-width="3"/><circle cx="120" cy="-15" r="9" fill="var(--rose)"/></g>
+        <path class="twinkle" d="M22 46 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4 Z" fill="#FFD98A"/>
+        <path class="twinkle b" d="M220 206 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3 Z" fill="#FFD98A"/>
+        <g class="float" stroke="#2E1D16" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+          <circle cx="186" cy="100" r="19" fill="#3A2A25"/><circle cx="181" cy="124" r="19" fill="#3A2A25"/><circle cx="167" cy="144" r="19" fill="#3A2A25"/><circle cx="145" cy="157" r="19" fill="#3A2A25"/><circle cx="120" cy="162" r="19" fill="#3A2A25"/><circle cx="95" cy="157" r="19" fill="#3A2A25"/><circle cx="73" cy="144" r="19" fill="#3A2A25"/><circle cx="59" cy="124" r="19" fill="#3A2A25"/><circle cx="54" cy="100" r="19" fill="#3A2A25"/><circle cx="59" cy="76" r="19" fill="#3A2A25"/><circle cx="73" cy="56" r="19" fill="#3A2A25"/><circle cx="95" cy="43" r="19" fill="#3A2A25"/><circle cx="120" cy="38" r="19" fill="#3A2A25"/><circle cx="145" cy="43" r="19" fill="#3A2A25"/><circle cx="167" cy="56" r="19" fill="#3A2A25"/><circle cx="181" cy="76" r="19" fill="#3A2A25"/><circle cx="60" cy="132" r="17" fill="#3A2A25"/><circle cx="66" cy="156" r="17" fill="#3A2A25"/><circle cx="180" cy="132" r="17" fill="#3A2A25"/><circle cx="174" cy="156" r="17" fill="#3A2A25"/><ellipse cx="120" cy="104" rx="64" ry="62" fill="#3A2A25" stroke="none"/>
+          <path d="M66 52 Q56 -2 80 2 Q102 16 112 40 Z" fill="#3A2A25"/><path d="M174 52 Q184 -2 160 2 Q138 16 128 40 Z" fill="#3A2A25"/>
+          <path d="M74 44 Q68 14 80 14 Q94 24 100 38 Z" fill="#F2B48A" stroke="none"/><path d="M166 44 Q172 14 160 14 Q146 24 140 38 Z" fill="#F2B48A" stroke="none"/>
+          <path d="M106 162 C86 162 64 154 46 144 C36 140 30 150 40 156 C58 168 84 180 104 182 Z" fill="#E9B67E"/>
+          <path d="M134 162 C154 162 176 154 194 144 C204 140 210 150 200 156 C182 168 156 180 136 182 Z" fill="#E9B67E"/>
+          <g class="wisp"><path d="M98 150 C90 176 94 202 104 218 C114 238 134 252 158 254 C184 256 202 240 200 222 C199 211 189 207 184 214 C189 227 176 238 160 233 C142 227 140 204 142 184 C143 170 143 160 142 150 Z" fill="url(#bBody)"/></g>
+          <ellipse cx="120" cy="110" rx="52" ry="50" fill="#D9A06F"/>
+          <circle cx="72" cy="90" r="15" fill="#3A2A25"/><circle cx="90" cy="70" r="17" fill="#3A2A25"/><circle cx="120" cy="63" r="18" fill="#3A2A25"/><circle cx="150" cy="70" r="17" fill="#3A2A25"/><circle cx="168" cy="90" r="15" fill="#3A2A25"/>
+          <ellipse cx="88" cy="131" rx="11" ry="7" fill="#F08A8A" stroke="none" opacity=".5"/><ellipse cx="152" cy="131" rx="11" ry="7" fill="#F08A8A" stroke="none" opacity=".5"/>
+          <g class="eyes"><ellipse cx="99" cy="112" rx="12" ry="15" fill="#fff" stroke-width="3.5"/><ellipse cx="99" cy="113" rx="8" ry="11" fill="#6B3E1E" stroke="none"/><ellipse cx="99" cy="114" rx="4.5" ry="7" fill="#1E120C" stroke="none"/><circle cx="102" cy="107" r="3.2" fill="#fff" stroke="none"/><ellipse cx="141" cy="112" rx="12" ry="15" fill="#fff" stroke-width="3.5"/><ellipse cx="141" cy="113" rx="8" ry="11" fill="#6B3E1E" stroke="none"/><ellipse cx="141" cy="114" rx="4.5" ry="7" fill="#1E120C" stroke="none"/><circle cx="144" cy="107" r="3.2" fill="#fff" stroke="none"/></g>
+          <path d="M86 100 l-6 -5 M154 100 l6 -5" fill="none" stroke-width="3"/>
+          <path d="M117 126 q3 3 6 0" fill="none" stroke-width="2.5"/>
+          <g class="smile"><path d="M106 134 Q120 152 134 134 Z" fill="#B5485A" stroke-width="3"/></g>
+          <ellipse class="chat" cx="120" cy="140" rx="9" ry="9" fill="#B5485A" stroke-width="3"/>
+          <g class="shades"><rect x="83" y="98" width="32" height="26" rx="10" fill="#1E120C"/><rect x="125" y="98" width="32" height="26" rx="10" fill="#1E120C"/><path d="M115 108 h10"/><path d="M90 105 l8 0 M132 105 l8 0" stroke="#fff" stroke-width="3"/></g>
+          <g class="hat"><path d="M98 42 L120 -14 L142 42 Z" fill="var(--sun)"/><path d="M107 22 l27 7 M113 6 l14 4" fill="none" stroke-width="3"/><circle cx="120" cy="-17" r="9" fill="var(--rose)"/></g>
         </g>
       </svg>
     </section>
 
     <section class="book">
       <div class="screen" id="home">
-        <h1 id="homeTitle">Pick a story</h1>
-        <div class="chips" id="chips"></div>
+        <h1 id="homeTitle">Pick a book</h1>
+        <div class="stories" id="stories"></div>
         <h2>Or make up your own</h2>
         <div class="own">
           <button class="big alt" id="sayTopic" type="button">Say it to Boolen</button>
@@ -221,7 +220,7 @@ h1{font-size:clamp(1.6rem,4vw,2.3rem)} h2{font-size:1.2rem;color:var(--muted);fo
     <h1 id="sheetTitle" style="font-size:1.5rem">For grown-ups</h1>
     <div class="row">
       <label class="field">Reader's name<input id="setName" type="text" maxlength="24" autocomplete="off"></label>
-      <label class="field">Story length<select id="setLevel"><option value="1">Tiny (3-5 words)</option><option value="2">Short (5-8 words)</option><option value="3">Longer (7-11 words)</option></select></label>
+      <label class="field">Made-up story level<select id="setLevel"><option value="4">Level 3 reader (2 to 3 sentences a page)</option><option value="1">Tiny (3-5 words)</option><option value="2">Short (5-8 words)</option><option value="3">Longer (7-11 words)</option></select></label>
     </div>
     <label class="field">How Boolen listens
       <select id="setListener"><option value="auto">Automatic (best available)</option><option value="azure">Azure pronunciation scoring</option><option value="builtin">Built-in speech recognition</option><option value="tap">No microphone, a grown-up taps each word</option></select>
@@ -232,7 +231,7 @@ h1{font-size:clamp(1.6rem,4vw,2.3rem)} h2{font-size:1.2rem;color:var(--muted);fo
       <label class="field">Azure region<input id="setRegion" type="text" autocomplete="off" spellcheck="false" placeholder="eastus"></label>
     </div>
     <label class="field">Boolen's voice
-      <select id="setVoice"><option value="en-US-AnaNeural">Ana (a child's voice)</option><option value="en-US-JennyNeural">Jenny (warm)</option><option value="en-US-AriaNeural">Aria (bright)</option></select>
+      <select id="setVoice"><option value="en-US-EvelynMultilingualNeural">Evelyn (youthful, upbeat)</option><option value="en-US-PhoebeMultilingualNeural">Phoebe (youthful, confident)</option><option value="en-US-AmberNeural">Amber (whimsical storyteller)</option><option value="en-US-EmmaNeural">Emma (cheerful, light)</option><option value="en-US-AnaNeural">Ana (a little kid)</option></select>
       <small>Used with the Azure key. Without a key, Boolen uses the device's own voice.</small>
       <span><button class="ghostbtn" id="testVoice" type="button">Test Boolen's voice</button></span>
       <small id="voiceNow"></small>
@@ -255,7 +254,9 @@ const store = {
   get(k, d){ try { const v = localStorage.getItem("boolen." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v){ try { localStorage.setItem("boolen." + k, JSON.stringify(v)); } catch {} }
 };
-const settings = Object.assign({ name: "Rellen", listener: "auto", azureKey: "", azureRegion: "eastus", picky: 50, level: 1, sound: true, voice: "en-US-AnaNeural" }, store.get("settings", {}));
+const saved = store.get("settings", {});
+const settings = Object.assign({ name: "Rellen", listener: "auto", azureKey: "", azureRegion: "eastus", picky: 50, level: 4, sound: true, voice: "en-US-EvelynMultilingualNeural" }, saved);
+if (saved.v !== 2){ settings.v = 2; settings.level = 4; settings.voice = "en-US-EvelynMultilingualNeural"; }   /* older saved settings: move to the new level and voice */
 const save = () => store.set("settings", settings);
 
 /* ---------- Claude page helpers (only inside Claude; absent when hosted elsewhere) ---------- */
@@ -361,7 +362,7 @@ function listener(){
 
 /* ---------- Boolen's voice ---------- */
 let deafUntil = 0, listening = false, mode = "idle";
-const VOICES = ["en-US-AnaNeural", "en-US-JennyNeural", "en-US-AriaNeural"];
+const VOICES = ["en-US-EvelynMultilingualNeural", "en-US-PhoebeMultilingualNeural", "en-US-AmberNeural", "en-US-EmmaNeural", "en-US-AnaNeural"];
 const xml = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const ssml = (text, rate) => '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-US"><voice name="' +
   (VOICES.includes(settings.voice) ? settings.voice : VOICES[0]) + '"><prosody rate="' + rate + '">' + xml(text) + "</prosody></voice></speak>";
@@ -457,7 +458,7 @@ function heardScored(words){
 function renderPage(){
   const box = $("words"); box.textContent = ""; wi = 0; misses = 0;
   pageWords().forEach((w, i) => { const s = document.createElement("span"); s.className = "w"; s.textContent = w; s.dataset.i = i; box.appendChild(s); });
-  box.classList.toggle("tappable", listener().id === "tap");
+  box.classList.toggle("tappable", listener().id === "tap"); box.classList.toggle("long", pageWords().length > 10);
   $("storyTitle").textContent = story.title; $("pageNo").textContent = "Page " + (page + 1) + " of " + story.pages.length;
   $("nextBtn").hidden = true; $("helpBtn").hidden = false; $("skipBtn").hidden = false; $("micBtn").hidden = listener().id === "tap";
   mode = "read"; markNow(); if (listening && listener().id === "azure") Azure.page(); status(listening ? "Boolen is listening. Read the yellow word." : idleHint());
@@ -499,24 +500,123 @@ function finish(){
 }
 
 /* ---------- Stories ---------- */
-const TOPICS = ["pizza", "dragon", "robot", "puppy", "bath", "moon"];
+const TOPICS = ["a unicorn", "a banana slug", "a dragon", "a robot"];
+/* The built-in books. {name} becomes the reader's name. */
+const STORIES = [
+ {
+  "title": "The Great Banana Slug Race",
+  "pages": [
+   "Boolen floated into the garden early in the morning. Two banana slugs were lined up on a wet leaf.",
+   "\"Today is the big race,\" said a slug named Sunny. \"I am the fastest slug in the whole forest!\"",
+   "The other slug was named Pickle. Pickle stretched his neck and wiggled his eye stalks to warm up.",
+   "\"Ready, set, go!\" shouted Boolen. The slugs took off as fast as they could. It was not very fast.",
+   "Boolen watched for a minute. Then she watched for ten more minutes. The slugs had moved one inch.",
+   "\"This is going to take a while,\" said Boolen. She floated away to get a snack and a book.",
+   "When she came back, Sunny had stopped to eat a mushroom. \"Racing makes me hungry,\" Sunny said.",
+   "Pickle was in the lead now! He left a shiny trail of slime behind him. It sparkled in the sun.",
+   "A snail passed them both. \"Excuse me,\" said the snail. The slugs could not believe their eyes.",
+   "Sunny slid as hard as she could. Pickle slid even harder. The finish line was one leaf away.",
+   "They crossed the line at the very same time. \"It is a tie!\" cheered Boolen. Everybody clapped.",
+   "The prize was a big, juicy strawberry. Sunny and Pickle shared it, and they saved one bite for the snail."
+  ]
+ },
+ {
+  "title": "The Unicorn Who Lost Her Sparkle",
+  "pages": [
+   "Far away, on a hill made of clouds, lived a unicorn named Twinkle. Her horn sparkled like a thousand stars.",
+   "One morning Twinkle woke up and looked in the pond. Her horn was plain and gray. The sparkle was gone!",
+   "\"Oh no,\" she cried. \"A unicorn with no sparkle is just a horse with a pointy hat.\"",
+   "Boolen heard her crying and floated over. \"Do not worry,\" said Boolen. \"I am a very good finder of lost things.\"",
+   "First they looked under the bed. They found two socks, a spoon, and a sleepy frog. But no sparkle.",
+   "Next they looked inside the refrigerator. The butter was sparkling a little bit. \"That is odd,\" said Boolen.",
+   "There was a trail of glitter on the kitchen floor. It went out the door and down the hill.",
+   "They followed the trail past the pond and through the tall grass. It stopped at a tiny hole in a tree.",
+   "Inside the hole lived a family of mice. Every mouse was wearing a sparkly party hat.",
+   "\"We are sorry,\" said the smallest mouse. \"We borrowed your sparkle for a birthday party. It was so pretty.\"",
+   "Twinkle was not mad at all. \"You should have asked,\" she said. \"I would have come to the party too.\"",
+   "So the mice gave the sparkle back, and Twinkle made the cake glow. It was the brightest birthday in the forest."
+  ]
+ },
+ {
+  "title": "Dad Grows a Unicorn Horn",
+  "pages": [
+   "One morning {name} came downstairs for breakfast. Dad was making pancakes, and something was very strange.",
+   "A long rainbow horn was growing right out of the top of his head. It glittered when he moved.",
+   "\"Dad, you have a unicorn horn,\" said {name}. Dad laughed. \"That is silly,\" he said. \"I am just a dad.\"",
+   "Then he walked to the table and got stuck in the doorway. The horn poked a hole in the ceiling.",
+   "Boolen floated in and gasped. \"It is real!\" she said. \"Can you do magic with it?\"",
+   "Dad pointed his horn at the pancakes. Poof! They turned into a tower of purple cupcakes.",
+   "He pointed it at a banana on the counter. Poof! Now it was a banana slug, and it waved hello.",
+   "\"This is the best day ever,\" said {name}. \"Make my bed fly next!\" So he did.",
+   "They flew the bed over the houses and waved at the birds. Boolen sat on the pillow and steered.",
+   "But the horn was heavy, and Dad's neck got tired. He could not wear his favorite hat anymore.",
+   "That night Dad sneezed a giant sneeze. The horn popped off and rolled under the couch.",
+   "{name} picked it up and put it on her own head. \"My turn,\" she said, and her eyes began to sparkle."
+  ]
+ },
+ {
+  "title": "Boolen Plays Hide and Seek",
+  "pages": [
+   "Boolen loved to play hide and seek. There was only one problem. She was a ghost.",
+   "When it was her turn to hide, she floated right through the wall. Nobody could ever find her.",
+   "\"That is cheating,\" said her friend the fox. \"You have to stay in the same room as us.\"",
+   "So Boolen tried hiding behind the curtain. But she glowed in the dark, and everyone saw her at once.",
+   "She tried hiding under a blanket. Now she just looked like a ghost wearing a ghost costume.",
+   "She tried hiding in the cookie jar. That worked very well, until she ate all the cookies and burped.",
+   "\"Found you!\" laughed the fox. Boolen had cookie crumbs all over her face.",
+   "Then it was Boolen's turn to seek. She closed her eyes and counted slowly to twenty.",
+   "She looked in the closet and under the stairs. She looked in the bathtub and behind the door.",
+   "At last she heard a tiny giggle coming from the laundry basket. A fluffy tail was sticking out.",
+   "\"Boo!\" said Boolen. The fox jumped so high that a sock landed on his head.",
+   "They laughed until their tummies hurt. Then they both hid from bedtime, but bedtime found them anyway."
+  ]
+ },
+ {
+  "title": "The Slug Who Wanted to Fly",
+  "pages": [
+   "Sunny the banana slug lived under a fern. Every day she watched the birds zoom across the sky.",
+   "\"I wish I could fly,\" she said. \"But I do not have wings. I do not even have feet.\"",
+   "She tried jumping off a mushroom. She landed with a soft plop. That was not flying.",
+   "She tried holding a leaf like a kite. The wind blew the leaf away, and Sunny stayed on the ground.",
+   "Boolen floated by and saw her sad face. \"What is wrong, Sunny?\" she asked.",
+   "\"I want to see the world from up high,\" said Sunny. \"But slugs are made for the mud.\"",
+   "Boolen had an idea. She whistled three times, and a unicorn came galloping over the hill.",
+   "\"Hop on,\" said the unicorn. Sunny did not hop. She slid up his leg very slowly. It took an hour.",
+   "Then the unicorn leaped into the air. Up they went, over the trees and into the clouds.",
+   "Sunny left a trail of slime across the sky. When the sun hit it, the slime turned into a rainbow.",
+   "All the animals looked up and cheered. \"A flying slug made that rainbow!\" they shouted.",
+   "Now, when you see a rainbow after the rain, look closely. A happy yellow slug might be waving at you."
+  ]
+ }
+];
 function quickStory(topic){
   const t = String(topic).toLowerCase().replace(/[^a-z ]/g, " ").trim().replace(/^(about\s+)?(a|an|the|some)\s+/, "").split(/\s+/).filter(Boolean).slice(0, 3).join(" ") || "cat";
-  const a = /^[aeiou]/.test(t) ? "an" : "a";
-  return { title: "Boolen and the " + t, pages: ["Boolen sees " + a + " " + t + ".", "The " + t + " is big and red.", "Boolen sits on the " + t + ".", "Oh no! The " + t + " can run!", "They zip up to the moon.", "The moon is made of jam. Yum!"] };
+  const a = (/^[aeiou]/.test(t) ? "an " : "a ") + t;
+  return { title: "Boolen and the " + t, pages: [
+    "One day Boolen found " + a + " in the garden. It was bigger than a house.",
+    "\"Hello,\" said Boolen. The " + t + " did not say anything. It just wiggled.",
+    "Boolen poked it with one finger. The " + t + " began to giggle.",
+    "Then it jumped up and ran down the street. \"Come back!\" shouted Boolen.",
+    "The " + t + " ran past the school and past the park. Everybody stopped to stare.",
+    "It jumped over a fence and landed in a puddle. Splash! Now it was a very muddy " + t + ".",
+    "Boolen gave it a bath with lots of bubbles. The bubbles floated all the way up to the moon.",
+    "After the bath, the " + t + " was sleepy. It yawned a great big yawn.",
+    "Boolen tucked it into bed and read it a story. It was a story about " + a + ", of course.",
+    "\"Good night,\" said Boolen. And that is how Boolen got a new best friend."] };
 }
 let thinking = null;
 async function writeStory(topic){
   if (!cap.sample) return quickStory(topic);
-  const range = { 1: "3 to 5", 2: "5 to 8", 3: "7 to 11" }[settings.level] || "3 to 5";
-  const prompt = "Write a funny picture-book story for a 5-year-old who is learning to read. She asked for a story about: \"" + String(topic).slice(0, 80) + "\". " +
-    "The hero is Boolen, a friendly ghost kitty. Rules: exactly 6 pages. Each page is ONE sentence of " + range + " words. Use short common words a beginning reader can sound out, with at most one harder fun word per page. " +
-    "No quotation marks, no digits, and no names except Boolen. It must get sillier on every page and end happily. Keep it kind and right for a small child. " +
+  const shape = { 1: "exactly 6 pages. Each page is ONE sentence of 3 to 5 words", 2: "exactly 6 pages. Each page is ONE sentence of 5 to 8 words", 3: "exactly 8 pages. Each page is ONE sentence of 7 to 11 words",
+    4: "exactly 12 pages. Each page has 2 or 3 short sentences, 15 to 28 words in all, at the level of a Level 3 early reader book" }[settings.level] || "exactly 6 pages. Each page is ONE sentence of 5 to 8 words";
+  const prompt = "Write a funny picture-book story for a child of almost 6 who is learning to read. She asked for a story about: \"" + String(topic).slice(0, 80) + "\". " +
+    "The hero is Boolen, a friendly ghost girl with cat ears. Rules: " + shape + ". Use common words a beginning reader can sound out, with at most one harder fun word per page. " +
+    "No digits and no names except Boolen. It must get sillier on every page and end happily. Keep it kind and right for a small child. " +
     "Reply with only JSON like {\"title\":\"Boolen and the Pizza\",\"pages\":[\"Boolen sees a big pizza.\",\"The pizza has a hat.\"]}";
   thinking = new AbortController();
   try {
     const j = await cap.sample.json(prompt, { modelTier: "quick", cache: false, signal: thinking.signal });
-    const pages = (Array.isArray(j && j.pages) ? j.pages : []).map(p => String(p).replace(/[^A-Za-z0-9 .,!?'-]/g, "").trim()).filter(p => p && p.split(/\s+/).length <= 16).slice(0, 8);
+    const pages = (Array.isArray(j && j.pages) ? j.pages : []).map(p => String(p).replace(/[^A-Za-z0-9 .,!?'"-]/g, "").trim()).filter(p => p && p.split(/\s+/).length <= 45).slice(0, 15);
     if (pages.length >= 3) return { title: String(j.title || "Boolen's story").slice(0, 60), pages };
   } catch {}
   return quickStory(topic);
@@ -526,11 +626,15 @@ async function begin(topicArg){
   if (mode === "making") return; mode = "making"; hush();
   $("makeBtn").disabled = true; $("homeNote").textContent = cap.sample ? "Boolen is thinking up a story..." : "";
   $("bubble").textContent = "Ooh! A story about " + topic + "!";
-  story = await writeStory(topic);
-  $("makeBtn").disabled = false; $("homeNote").textContent = "";
+  const st = await writeStory(topic);
+  $("makeBtn").disabled = false; $("homeNote").textContent = ""; mode = "idle";
+  openStory(st, "Here is our story about " + topic + ". Read it to me!");
+}
+function openStory(st, intro){
+  if (mode === "making") return; hush(); const nm = settings.name || "Rellen", fill = x => String(x).replace(/\{name\}/g, nm);
+  story = { title: fill(st.title), pages: st.pages.map(fill) };
   page = 0; wordsRead = 0; tricky = new Set(); totalWords = story.pages.reduce((n, p) => n + toks(p).length, 0);
-  meter(); show("read"); renderPage();
-  say("Here is our story about " + topic + ". Read it to me!");
+  meter(); show("read"); renderPage(); say(intro);
 }
 
 /* ---------- Controls ---------- */
@@ -552,7 +656,9 @@ $("skipBtn").onclick = () => { const c = cur(); if (!c) return; tricky.add(norm(
 $("words").onclick = e => { const s = e.target.closest(".w"); if (s && listener().id === "tap" && s.classList.contains("now")) advance(); };
 $("nextBtn").onclick = () => { hush(); if (page >= story.pages.length - 1) return finish(); page++; renderPage(); $("bubble").textContent = "Keep going!"; };
 $("againBtn").onclick = () => { $("topic").value = ""; mode = "idle"; show("home"); $("bubble").textContent = "What should our next story be about?"; };
-TOPICS.forEach(t => { const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = t; b.onclick = () => { $("topic").value = t; begin(t); }; $("chips").appendChild(b); });
+STORIES.forEach((st, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "story"; b.style.borderLeftColor = ["#E8588A", "#F6B93B", "#4FD1B5", "#8E6BF0", "#F28B50"][i % 5];
+  const t = document.createElement("span"); t.textContent = st.title; const m = document.createElement("small"); m.textContent = st.pages.length + " pages"; b.append(t, m);
+  b.onclick = () => openStory(st, "I love this one. Read it to me!"); $("stories").appendChild(b); });
 
 function soundUI(){ const b = $("soundBtn"); b.textContent = settings.sound ? "Sound on" : "Sound off"; b.setAttribute("aria-pressed", String(settings.sound)); }
 $("soundBtn").onclick = () => { settings.sound = !settings.sound; save(); if (!settings.sound) hush(); soundUI(); };
@@ -564,7 +670,7 @@ function refreshListenerUI(){
   const kl = settings.azureKey.trim().length;
   $("keyNow").textContent = !kl ? "" : kl === 32 || kl === 84 ? "" : "This has " + kl + " characters. Azure keys have 32 or 84, so this is probably not the key. Paste Key 1 from the Keys and Endpoint page.";
   $("voiceNow").textContent = Voice.state;
-  $("homeTitle").textContent = (settings.name ? settings.name + ", pick" : "Pick") + " a story";
+  $("homeTitle").textContent = (settings.name ? settings.name + ", pick" : "Pick") + " a book";
   if (mode === "read"){ $("micBtn").hidden = L.id === "tap"; $("words").classList.toggle("tappable", L.id === "tap"); if (!listening) status(idleHint()); }
 }
 function openSheet(open){ if (open && listening) listener().stop(); $("sheet").hidden = !open; if (open){ $("setName").value = settings.name; $("setLevel").value = settings.level; $("setListener").value = settings.listener;
