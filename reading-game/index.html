@@ -1,0 +1,506 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>Boolen's Book</title>
+<meta name="claude:search" content="A learn-to-read game for a young child. Boolen the ghost kitty shows a short funny story one sentence at a time, listens as the child reads each word aloud, and only moves on when the word is read. A Boo power meter fills as words are read, Boolen helps with tricky words, and the child can say what the story should be about. Reading practice, phonics, early reader, speech recognition.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap">
+<style>
+/* Layout: one screen. Boolen and her speech bubble sit beside an open "page" of very large words; the meter runs along the top. */
+:root{
+  --bg:#E9F3F1; --surface:#FFFFFF; --ink:#1F2340; --muted:#5A6184; --line:#CFDDE0;
+  --accent:#0C8F80; --accent-ink:#FFFFFF; --sun:#F6A723; --rose:#D9475C;
+  --ghost:#FFFFFF; --ghost-shade:#DCE5F6; --now:#FFEFC2; --pink:#F7A8B8;
+  --read:"Andika","Comic Sans MS","Trebuchet MS",system-ui,sans-serif;
+  --play:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#14172E; --surface:#1E2242; --ink:#F1F2FF; --muted:#A9AFD2; --line:#333963;
+  --accent:#3FD0BC; --accent-ink:#0B1F24; --sun:#FFC04D; --rose:#FF8494;
+  --ghost:#F4F6FF; --ghost-shade:#C6CFEE; --now:#4D4520; --pink:#F7A8B8; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#14172E; --surface:#1E2242; --ink:#F1F2FF; --muted:#A9AFD2; --line:#333963;
+  --accent:#3FD0BC; --accent-ink:#0B1F24; --sun:#FFC04D; --rose:#FF8494;
+  --ghost:#F4F6FF; --ghost-shade:#C6CFEE; --now:#4D4520; --pink:#F7A8B8; color-scheme:dark }
+
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--play);font-size:18px;line-height:1.35}
+*{box-sizing:border-box}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+
+.app{min-height:100%;display:flex;flex-direction:column;gap:14px;max-width:1100px;margin:0 auto;
+  padding-block:14px 20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:1.35rem;letter-spacing:.01em}
+.meter{flex:1 1 220px;min-width:0;display:flex;align-items:center;gap:10px}
+.meter-name{font-weight:600;font-size:.95rem;color:var(--muted);white-space:nowrap}
+.track{flex:1;min-width:0;height:22px;border-radius:99px;background:var(--surface);border:2px solid var(--ink);overflow:hidden;position:relative}
+.fill{height:100%;width:0;background:var(--sun);border-radius:99px;transition:width .45s cubic-bezier(.3,1.4,.5,1)}
+.track i{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.35}
+.count{font-weight:800;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
+.ghostbtn{background:transparent;border:2px solid var(--line);border-radius:99px;padding:4px 14px;font-weight:600;font-size:.9rem;color:var(--muted)}
+.ghostbtn:hover{border-color:var(--ink);color:var(--ink)}
+
+.stage{flex:1;display:grid;grid-template-columns:minmax(200px,280px) minmax(0,1fr);gap:18px;align-items:stretch}
+.buddy{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.bubble{background:var(--surface);border:2px solid var(--ink);border-radius:22px;padding:12px 16px;font-size:1.15rem;font-weight:600;
+  text-align:center;position:relative;width:100%;min-height:3.4em;display:flex;align-items:center;justify-content:center;text-wrap:balance}
+.bubble::after{content:"";position:absolute;bottom:-11px;left:50%;width:18px;height:18px;background:var(--surface);
+  border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateX(-50%) rotate(45deg)}
+.boolen{width:min(100%,230px);height:auto;margin-top:10px;overflow:visible}
+.boolen .float{animation:float 3.6s ease-in-out infinite;transform-origin:100px 120px}
+.boolen.happy .float{animation:hop .6s ease-out 2}
+.boolen .hat,.boolen .shades{opacity:0;transition:opacity .4s}
+.m1 .boolen .hat{opacity:1} .m2 .boolen .shades{opacity:1}
+.m3 .boolen{filter:drop-shadow(0 0 14px var(--sun))}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes hop{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-22px) rotate(-6deg)}70%{transform:translateY(0) rotate(4deg)}}
+
+.book{background:var(--surface);border:2px solid var(--ink);border-radius:26px;padding:clamp(16px,3vw,30px);min-width:0;
+  display:flex;flex-direction:column;box-shadow:6px 6px 0 var(--ink)}
+.screen{flex:1;display:flex;flex-direction:column;gap:16px;min-width:0}
+h1,h2{font-family:var(--play);font-weight:800;margin:0;text-wrap:balance;line-height:1.1}
+h1{font-size:clamp(1.6rem,4vw,2.3rem)} h2{font-size:1.2rem;color:var(--muted);font-weight:600}
+
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{background:var(--bg);border:2px solid var(--ink);border-radius:16px;padding:10px 18px;font-family:var(--read);font-size:1.35rem;font-weight:700}
+.chip:hover{background:var(--now)}
+.own{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.own input{flex:1 1 200px;min-width:0;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-family:var(--read);font-size:1.15rem}
+.big{background:var(--accent);color:var(--accent-ink);border:2px solid var(--ink);border-radius:16px;padding:10px 20px;font-weight:800;font-size:1.15rem;box-shadow:3px 3px 0 var(--ink)}
+.big:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.big.alt{background:var(--sun);color:#1F2340}
+.big[disabled]{opacity:.5;cursor:default}
+.note{color:var(--muted);font-size:.95rem;margin:0}
+
+.pageno{font-weight:600;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.words{flex:1;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:.25em .4em;
+  font-family:var(--read);font-weight:700;font-size:clamp(2.1rem,6.4vw,4.4rem);line-height:1.2;letter-spacing:.02em;padding-block:10px}
+.w{padding:.02em .18em;border-radius:.25em;border:3px solid transparent;transition:color .2s,background .2s;overflow-wrap:anywhere}
+.w.done{color:var(--accent)}
+.w.heard{color:var(--accent);opacity:.5}
+.w.now{background:var(--now);border-color:var(--sun)}
+.w.miss{animation:shake .4s}
+.words.tappable .w.now{cursor:pointer;border-style:dashed}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px}
+.mic{width:92px;height:92px;border-radius:50%;background:var(--accent);border:3px solid var(--ink);display:grid;place-items:center;box-shadow:4px 4px 0 var(--ink);position:relative;flex:none}
+.mic svg{width:44px;height:44px;fill:var(--accent-ink)}
+.mic.on{background:var(--rose)}
+.mic.on::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:4px solid var(--rose);animation:ring 1.3s ease-out infinite}
+.mic.nudge{animation:hop .6s ease-out 3}
+@keyframes ring{from{transform:scale(.85);opacity:.9}to{transform:scale(1.25);opacity:0}}
+.help.nudge{animation:hop .6s ease-out 3}
+.status{text-align:center;color:var(--muted);font-size:.95rem;min-height:1.3em;margin:0}
+.skip{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:.85rem;padding:6px}
+.tricky{display:flex;flex-wrap:wrap;gap:8px;font-family:var(--read);font-size:1.3rem;font-weight:700}
+.tricky span{background:var(--now);border-radius:10px;padding:2px 12px}
+
+.sheet{position:fixed;inset:0;background:rgba(15,18,40,.55);display:grid;place-items:center;padding:16px;z-index:20}
+.panel{background:var(--surface);color:var(--ink);border:2px solid var(--ink);border-radius:22px;padding:20px;width:min(100%,460px);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:.95rem;font-weight:600}
+.field input,.field select{padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-family:system-ui,sans-serif;font-size:1rem;font-weight:400;min-width:0}
+.field small{font-weight:400;color:var(--muted);font-family:system-ui,sans-serif}
+.row{display:flex;gap:10px;flex-wrap:wrap} .row .field{flex:1 1 140px;min-width:0}
+
+@media (max-width:720px){
+  .stage{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .buddy{flex-direction:row-reverse;align-items:center}
+  .boolen{width:96px;flex:none;margin-top:0}
+  .bubble{font-size:1rem}
+  .bubble::after{bottom:auto;top:50%;left:-11px;transform:translateY(-50%) rotate(135deg)}
+}
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+</style>
+
+<div class="app" id="app">
+  <header class="bar">
+    <div class="brand">Boolen's Book</div>
+    <div class="meter">
+      <span class="meter-name">Boo power</span>
+      <div class="track" id="track" role="progressbar" aria-label="Boo power" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="fill" id="fill"></div><i style="left:33.3%"></i><i style="left:66.6%"></i>
+      </div>
+      <span class="count" id="count">0</span>
+    </div>
+    <button class="ghostbtn" id="soundBtn" type="button" aria-pressed="true">Sound on</button>
+    <button class="ghostbtn" id="gearBtn" type="button">Grown-ups</button>
+  </header>
+
+  <main class="stage">
+    <section class="buddy" aria-label="Boolen the ghost kitty">
+      <p class="bubble" id="bubble" aria-live="polite">Hi! I am Boolen. What should our story be about?</p>
+      <svg class="boolen" id="boolen" viewBox="0 -24 200 250" role="img" aria-label="Boolen, a smiling ghost kitty">
+        <g class="float" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M158 170 q34 -4 30 -34 q-3 -16 -16 -10" fill="none"/>
+          <path d="M50 66 L56 20 L90 46 Z" fill="var(--ghost)"/><path d="M150 66 L144 20 L110 46 Z" fill="var(--ghost)"/>
+          <path d="M60 50 L62 32 L76 44 Z" fill="var(--pink)" stroke="none"/><path d="M140 50 L138 32 L124 44 Z" fill="var(--pink)" stroke="none"/>
+          <path d="M40 200 V98 a60 60 0 0 1 120 0 V200 q-10 -16 -20 0 q-10 16 -20 0 q-10 -16 -20 0 q-10 16 -20 0 q-10 -16 -20 0 q-10 16 -20 0 Z" fill="var(--ghost)"/>
+          <circle cx="62" cy="124" r="10" fill="var(--pink)" stroke="none" opacity=".6"/><circle cx="138" cy="124" r="10" fill="var(--pink)" stroke="none" opacity=".6"/>
+          <ellipse cx="78" cy="102" rx="9" ry="13" fill="#1F2340" stroke="none"/><ellipse cx="122" cy="102" rx="9" ry="13" fill="#1F2340" stroke="none"/>
+          <circle cx="81" cy="97" r="3.5" fill="#fff" stroke="none"/><circle cx="125" cy="97" r="3.5" fill="#fff" stroke="none"/>
+          <path d="M94 116 h12 l-6 7 Z" fill="var(--pink)" stroke="#1F2340" stroke-width="2.5"/>
+          <path d="M100 124 q-8 11 -17 3 M100 124 q8 11 17 3" fill="none" stroke="#1F2340" stroke-width="3"/>
+          <path d="M52 108 l-22 -5 M52 116 l-22 4 M148 108 l22 -5 M148 116 l22 4" fill="none" stroke="#1F2340" stroke-width="2.5"/>
+          <ellipse cx="66" cy="158" rx="11" ry="8" fill="var(--ghost)"/><ellipse cx="134" cy="158" rx="11" ry="8" fill="var(--ghost)"/>
+          <g class="shades"><rect x="62" y="90" width="32" height="24" rx="9" fill="#1F2340"/><rect x="106" y="90" width="32" height="24" rx="9" fill="#1F2340"/><path d="M94 100 h12" stroke="#1F2340"/><path d="M68 97 l8 0 M112 97 l8 0" stroke="#fff" stroke-width="3"/></g>
+          <g class="hat"><path d="M78 42 L100 -8 L122 42 Z" fill="var(--sun)"/><path d="M86 24 l26 6 M92 10 l14 4" fill="none" stroke-width="3"/><circle cx="100" cy="-10" r="8" fill="var(--rose)"/></g>
+        </g>
+      </svg>
+    </section>
+
+    <section class="book">
+      <div class="screen" id="home">
+        <h1 id="homeTitle">Pick a story</h1>
+        <div class="chips" id="chips"></div>
+        <h2>Or make up your own</h2>
+        <div class="own">
+          <button class="big alt" id="sayTopic" type="button">Say it to Boolen</button>
+          <input id="topic" type="text" autocomplete="off" maxlength="80" aria-label="What should the story be about?" placeholder="a dragon who eats socks">
+          <button class="big" id="makeBtn" type="button">Make my story</button>
+        </div>
+        <p class="note" id="homeNote"></p>
+      </div>
+
+      <div class="screen" id="read" hidden>
+        <div class="pageno"><span id="storyTitle"></span><span id="pageNo"></span></div>
+        <div class="words" id="words"></div>
+        <div class="controls">
+          <button class="mic" id="micBtn" type="button" aria-pressed="false" aria-label="Start listening">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6-3.5a1 1 0 0 1 2 0 8 8 0 0 1-7 7.94V22a1 1 0 0 1-2 0v-2.56a8 8 0 0 1-7-7.94 1 1 0 0 1 2 0 6 6 0 0 0 12 0Z"/></svg>
+          </button>
+          <button class="big alt help" id="helpBtn" type="button">Help me, Boolen</button>
+          <button class="big" id="nextBtn" type="button" hidden>Turn the page</button>
+        </div>
+        <p class="status" id="status"></p>
+        <div style="text-align:center"><button class="skip" id="skipBtn" type="button">Skip this word (grown-up)</button></div>
+      </div>
+
+      <div class="screen" id="done" hidden>
+        <h1>The end!</h1>
+        <p id="doneLine" style="font-size:1.3rem;margin:0"></p>
+        <div id="trickyBox" hidden><h2>Words to practise again</h2><div class="tricky" id="tricky"></div></div>
+        <div><button class="big" id="againBtn" type="button">Another story</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h1 id="sheetTitle" style="font-size:1.5rem">For grown-ups</h1>
+    <div class="row">
+      <label class="field">Reader's name<input id="setName" type="text" maxlength="24" autocomplete="off"></label>
+      <label class="field">Story length<select id="setLevel"><option value="1">Tiny (3-5 words)</option><option value="2">Short (5-8 words)</option><option value="3">Longer (7-11 words)</option></select></label>
+    </div>
+    <label class="field">How Boolen listens
+      <select id="setListener"><option value="auto">Automatic (best available)</option><option value="azure">Azure pronunciation scoring</option><option value="builtin">Built-in speech recognition</option><option value="tap">No microphone, a grown-up taps each word</option></select>
+      <small id="listenerNow"></small>
+    </label>
+    <div class="row">
+      <label class="field">Azure Speech key<input id="setKey" type="password" autocomplete="off" spellcheck="false"></label>
+      <label class="field">Azure region<input id="setRegion" type="text" autocomplete="off" spellcheck="false" placeholder="eastus"></label>
+    </div>
+    <label class="field">How picky Boolen is: <span id="pickyVal"></span>
+      <input id="setPicky" type="range" min="30" max="85" step="5">
+      <small>Azure only. The lowest pronunciation score (out of 100) that counts as reading the word.</small>
+    </label>
+    <p class="note" style="font-family:system-ui,sans-serif">Settings and the key are saved in this browser only.</p>
+    <div><button class="big" id="closeSheet" type="button">Done</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const now = () => performance.now();
+const store = {
+  get(k, d){ try { const v = localStorage.getItem("boolen." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v){ try { localStorage.setItem("boolen." + k, JSON.stringify(v)); } catch {} }
+};
+const settings = Object.assign({ name: "Rellen", listener: "auto", azureKey: "", azureRegion: "eastus", picky: 50, level: 1, sound: true }, store.get("settings", {}));
+const save = () => store.set("settings", settings);
+
+/* ---------- Claude page helpers (only inside Claude; absent when hosted elsewhere) ---------- */
+const inClaude = !!(window.claude && window.claude.use);
+const cap = { dictation: null, tts: null, sample: null };
+if (inClaude) for (const n of Object.keys(cap)) window.claude.use(n).then(v => { cap[n] = v; refreshListenerUI(); }).catch(() => {});
+
+/* ---------- Word matching ---------- */
+const NUM = { "0":"zero","1":"one","2":"two","3":"three","4":"four","5":"five","6":"six","7":"seven","8":"eight","9":"nine","10":"ten" };
+const SOUND_ALIKE = [["to","too","two"],["for","four"],["there","their"],["see","sea"],["no","know"],["i","eye"],["one","won"],["be","bee"],
+  ["by","bye","buy"],["red","read"],["ate","eight"],["sun","son"],["hi","high"],["a","uh","ah"],["oh","o"],["the","da","thee"],["yum","yam"],
+  ["boolen","boolean","bullen","boolin","bowlin","boolan","bullin","bolin","boolens","booling","pullen","boleyn"]];
+const norm = w => String(w).toLowerCase().replace(/[^a-z0-9]/g, "");
+const toks = text => String(text).split(/\s+/).map(norm).filter(Boolean);
+function lev(a, b){ if (Math.abs(a.length - b.length) > 1) return 2; const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[a.length][b.length]; }
+function same(heard, target){
+  let h = norm(heard), t = norm(target); if (NUM[h]) h = NUM[h];
+  if (!h || !t) return false; if (h === t) return true;
+  if (SOUND_ALIKE.some(g => g.includes(h) && g.includes(t))) return true;
+  if (h === t + "s" || t === h + "s") return true;
+  return t.length >= 5 && lev(h, t) <= 1;
+}
+
+/* ---------- Listeners. Each one reports what it heard in the same shape Azure uses:
+   [{ word, score (0-100 or null), error: "None" | "Mispronunciation" | "Omission" | "Insertion" }] ---------- */
+const AZURE_SDK = "https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.53.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js";
+function loadScript(src){ return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("load")); document.head.appendChild(s); }); }
+
+const Azure = {
+  id: "azure", label: "Azure pronunciation scoring", running: false, live: false, tainted: false, cfgKey: "", q: Promise.resolve(),
+  fail(){ this.running = false; this.live = false; setListening(false, "Azure stopped. Check the key, the region and the microphone."); },
+  async ensure(){
+    if (!window.SpeechSDK) await loadScript(AZURE_SDK);
+    const k = settings.azureKey + "|" + settings.azureRegion;
+    if (this.cfgKey !== k){
+      const S = window.SpeechSDK, make = () => { const sc = S.SpeechConfig.fromSubscription(settings.azureKey.trim(), settings.azureRegion.trim());
+        sc.speechRecognitionLanguage = "en-US"; return new S.SpeechRecognizer(sc, S.AudioConfig.fromDefaultMicrophoneInput()); };
+      this.scored = make(); this.free = make(); this.cfgKey = k; this.live = false;
+      /* Live guesses while she is still speaking: light the words up straight away. */
+      this.scored.recognizing = (s, e) => { if (now() < deafUntil){ this.tainted = true; return; } if (this.running) heardLive((e.result && e.result.text) || ""); };
+      /* Scores arrive when she pauses: these decide whether each word counts. */
+      this.scored.recognized = (s, e) => {
+        const bad = this.tainted || now() < deafUntil; this.tainted = false;
+        if (bad || !this.running){ heardLive(""); return; }
+        let words = []; try { const j = JSON.parse(e.result.properties.getProperty(S.PropertyId.SpeechServiceResponse_JsonResult));
+          words = ((j.NBest && j.NBest[0] && j.NBest[0].Words) || []).map(w => ({ word: w.Word, score: w.PronunciationAssessment ? w.PronunciationAssessment.AccuracyScore : null, error: (w.PronunciationAssessment && w.PronunciationAssessment.ErrorType) || "None" })); } catch {}
+        heardScored(words);
+      };
+      this.scored.canceled = (s, e) => { if (e && e.errorDetails) this.fail(); };
+    }
+  },
+  start(){ this.running = true; setListening(true);
+    return this.ensure().then(() => (mode === "topic" ? this.once() : this.page())).catch(() => { this.running = false; setListening(false, "Azure did not start. Check the key, the region and the microphone."); }); },
+  /* One continuous stream per page, with that page's sentence as the reference text. */
+  page(){ this.q = this.q.then(() => new Promise(done => {
+    if (!this.running || mode !== "read") return done();
+    const S = window.SpeechSDK, ref = story.pages[page];
+    const go = () => { if (!this.running) return done();
+      S.PronunciationAssessmentConfig.fromJSON(JSON.stringify({ referenceText: ref, gradingSystem: "HundredMark", granularity: "Word", enableMiscue: true })).applyTo(this.scored);
+      this.scored.startContinuousRecognitionAsync(() => { this.live = true; done(); }, () => { this.fail(); done(); }); };
+    if (this.live){ this.live = false; this.scored.stopContinuousRecognitionAsync(go, go); } else go();
+  })); },
+  once(){ this.free.recognizeOnceAsync(res => { if (!this.running) return; if (res && res.text) heardText(res.text, true, "az" + now()); else this.stop(); }, () => this.fail()); },
+  stop(){ this.running = false; setListening(false);
+    this.q = this.q.then(() => new Promise(done => { if (!this.live) return done(); this.live = false; this.scored.stopContinuousRecognitionAsync(done, done); })); }
+};
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const Browser = {
+  id: "browser", label: "the browser's built-in recognition", running: false,
+  start(){ const r = this.r = new SR(); r.lang = "en-US"; r.continuous = true; r.interimResults = true; this.running = true; this.n = (this.n || 0) + 1;
+    r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) heardText(e.results[i][0].transcript, e.results[i].isFinal, "b" + this.n + "-" + i); };
+    r.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed"){ this.running = false; setListening(false, "The microphone is blocked for this page."); } };
+    r.onend = () => { if (this.running){ this.n++; try { r.start(); } catch {} } else setListening(false); };
+    r.start(); setListening(true); },
+  stop(){ this.running = false; try { this.r.stop(); } catch {} setListening(false); }
+};
+
+const Dictation = {
+  id: "claude", label: "Claude's built-in dictation", needsTap: true, n: 0,
+  start(){ const d = cap.dictation;
+    if (!this.wired){ this.wired = true;
+      d.onPartial(({ text }) => { if (text) heardText(text, false, "d" + this.n); });
+      d.onFinal(({ text }) => { heardText(text, true, "d" + this.n); this.n++; });
+      d.onState(({ state, reason }) => { const bad = { not_granted: "The microphone is switched off for this page.", unavailable: "Listening is not available here.", rate_limited: "The microphone is busy. Try again in a moment.", upstream_error: "Listening stopped. Tap the microphone to try again." };
+        setListening(state === "listening" || state === "starting", state === "idle" ? (bad[reason] || "") : ""); }); }
+    return d.start().catch(() => {}); },
+  stop(){ return cap.dictation.stop().catch(() => {}); }
+};
+const Tap = { id: "tap", label: "a grown-up tapping each word", start(){}, stop(){} };
+
+function listener(){
+  const builtin = inClaude ? (cap.dictation ? Dictation : null) : (SR ? Browser : null), want = settings.listener;
+  const azureOk = !inClaude && settings.azureKey.trim();
+  if (want === "tap") return Tap;
+  if (want === "builtin") return builtin || Tap;
+  if (azureOk && (want === "azure" || want === "auto")) return Azure;
+  return builtin || Tap;
+}
+
+/* ---------- Boolen's voice ---------- */
+let deafUntil = 0, listening = false, mode = "idle";
+async function say(text, opt = {}){
+  $("bubble").textContent = text;
+  if (!settings.sound) return;
+  const L = listener();
+  if (listening && L.needsTap){ if (!opt.must) return; await L.stop(); nudge($("micBtn")); status("Tap the microphone, then read to Boolen."); }
+  deafUntil = Infinity;
+  try {
+    if (cap.tts) await cap.tts.speak(text, { voice: "airy", rate: opt.slow ? 0.8 : 1, language: "en" });
+    else if (!inClaude && window.speechSynthesis) await new Promise(done => { const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = opt.slow ? 0.6 : 0.95; u.pitch = 1.5;
+      u.onend = u.onerror = done; speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(done, 9000); });
+  } catch {} finally { deafUntil = now() + 500; }
+}
+function hush(){ try { cap.tts && cap.tts.stop().catch(() => {}); } catch {} try { window.speechSynthesis && speechSynthesis.cancel(); } catch {} }
+
+/* ---------- Game state ---------- */
+let story = null, page = 0, wi = 0, wordsRead = 0, totalWords = 0, misses = 0, stuckTimer = 0, tricky = new Set(), phrase = { id: null, used: 0, hit: false };
+const PRAISE = ["Yes! You read it!", "Boo-tiful reading!", "Paw-some!", "You are a reading star!", "Wow, NAME!", "Purr-fect!"];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const cur = () => (mode === "read" && story ? pageWords()[wi] : null);
+const pageWords = () => story.pages[page].split(/\s+/).filter(Boolean);
+const remainingText = () => (mode === "read" && story && wi < pageWords().length ? pageWords().slice(wi).join(" ") : "");
+function show(id){ for (const s of ["home", "read", "done"]) $(s).hidden = s !== id; }
+function status(t){ $("status").textContent = t || ""; }
+function nudge(el){ el.classList.remove("nudge"); void el.offsetWidth; el.classList.add("nudge"); }
+function cheer(){ const b = $("boolen"); b.classList.remove("happy"); void b.getBoundingClientRect(); b.classList.add("happy"); }
+
+function setListening(on, msg){
+  listening = on; const b = $("micBtn"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); b.setAttribute("aria-label", on ? "Stop listening" : "Start listening");
+  $("sayTopic").textContent = on && mode === "topic" ? "Listening..." : "Say it to Boolen";
+  if (msg) { status(msg); $("homeNote").textContent = msg; }
+  else if (mode === "read") status(on ? "Boolen is listening. Read the yellow word." : idleHint());
+}
+function idleHint(){ return listener().id === "tap" ? "Tap the yellow word when it has been read out loud." : "Tap the microphone, then read to Boolen."; }
+
+function heardText(text, final, id){
+  if (now() < deafUntil) return;
+  if (mode === "topic"){ if (final && text.trim()){ $("topic").value = text.trim().replace(/[.!?]+$/, ""); listener().stop(); mode = "idle"; begin(); } return; }
+  if (mode !== "read") return;
+  if (phrase.id !== id) phrase = { id, used: 0, hit: false };
+  const t = toks(text), fresh = t.slice(phrase.used); phrase.used = t.length;
+  for (const h of fresh){ const c = cur(); if (!c) break; if (same(h, c)){ advance(); phrase.hit = true; } }
+  if (final){ if (!phrase.hit && t.length && cur()) miss(); phrase = { id: null, used: 0, hit: false }; }
+}
+/* Live guess: show which words Boolen thinks she has heard so far, before the scores are in. */
+let ahead = 0;
+function heardLive(text){
+  if (mode !== "read") return; const spans = $("words").children; let n = 0;
+  for (const h of toks(text)){ const s = spans[wi + n]; if (!s) break; if (same(h, s.textContent)) n++; }
+  ahead = n; paint();
+}
+function paint(){ for (const s of $("words").children){ const i = +s.dataset.i; s.classList.toggle("now", i === wi + ahead); s.classList.toggle("heard", i >= wi && i < wi + ahead); } }
+/* Scored words: a word counts when it is the next word on the page and its score is high enough. */
+function heardScored(words){
+  ahead = 0; if (mode !== "read") return; let hit = false, low = false;
+  const spoken = words.filter(w => w.error !== "Omission");
+  for (const w of spoken){ const c = cur(); if (!c) break; if (!same(w.word, c)) continue;
+    if (w.score == null || w.score >= settings.picky){ advance(); hit = true; } else { low = true; break; } }
+  if (cur()){ markNow(); if (low || (!hit && spoken.length)) miss(); }
+}
+
+function renderPage(){
+  const box = $("words"); box.textContent = ""; wi = 0; misses = 0;
+  pageWords().forEach((w, i) => { const s = document.createElement("span"); s.className = "w"; s.textContent = w; s.dataset.i = i; box.appendChild(s); });
+  box.classList.toggle("tappable", listener().id === "tap");
+  $("storyTitle").textContent = story.title; $("pageNo").textContent = "Page " + (page + 1) + " of " + story.pages.length;
+  $("nextBtn").hidden = true; $("helpBtn").hidden = false; $("skipBtn").hidden = false; $("micBtn").hidden = listener().id === "tap";
+  mode = "read"; markNow(); if (listening && listener().id === "azure") Azure.page(); status(listening ? "Boolen is listening. Read the yellow word." : idleHint());
+}
+function markNow(){
+  const spans = $("words").children; while (wi < spans.length && !norm(spans[wi].textContent)){ spans[wi].classList.add("done"); wi++; }
+  ahead = 0; paint();
+  clearTimeout(stuckTimer); if (wi < spans.length) stuckTimer = setTimeout(() => { if (mode === "read"){ nudge($("helpBtn")); $("bubble").textContent = "Stuck? Tap Help me and we will do it together."; } }, 9000);
+}
+function advance(counted = true){
+  const spans = $("words").children; if (wi >= spans.length) return;
+  spans[wi].classList.add("done"); spans[wi].classList.remove("now"); wi++; misses = 0;
+  if (counted){ wordsRead++; meter(); }
+  if (wi >= spans.length) pageDone(); else markNow();
+}
+function miss(){
+  const s = $("words").children[wi]; if (!s) return; s.classList.remove("miss"); void s.offsetWidth; s.classList.add("miss"); misses++;
+  $("bubble").textContent = misses >= 2 ? "That one is tricky. Tap Help me!" : "Almost! Try the yellow word again.";
+  if (misses >= 2) nudge($("helpBtn"));
+}
+function meter(){
+  const r = totalWords ? Math.min(1, wordsRead / totalWords) : 0, app = $("app"), was = app.className;
+  $("fill").style.width = (r * 100) + "%"; $("track").setAttribute("aria-valuenow", Math.round(r * 100)); $("count").textContent = wordsRead;
+  app.classList.toggle("m1", r >= 1/3); app.classList.toggle("m2", r >= 2/3); app.classList.toggle("m3", r >= 1);
+  if (app.className !== was && r > 0){ cheer(); $("bubble").textContent = r >= 1 ? "Full Boo power! I am glowing!" : r >= 2/3 ? "Boo power! Now I have cool shades!" : "Boo power! I got a party hat!"; }
+}
+function pageDone(){
+  clearTimeout(stuckTimer); mode = "turn"; cheer();
+  const last = page === story.pages.length - 1, b = $("nextBtn");
+  b.textContent = last ? "The end!" : "Turn the page"; b.hidden = false; $("helpBtn").hidden = true; $("skipBtn").hidden = true; status("");
+  say(pick(PRAISE).replace("NAME", settings.name || "you")); b.focus();
+}
+function finish(){
+  if (listening) listener().stop(); mode = "idle";
+  const all = store.get("total", 0) + wordsRead; store.set("total", all);
+  $("doneLine").textContent = (settings.name || "You") + " read " + wordsRead + " words in this story, and " + all + " words with Boolen so far.";
+  const t = $("tricky"); t.textContent = ""; tricky.forEach(w => { const s = document.createElement("span"); s.textContent = w; t.appendChild(s); });
+  $("trickyBox").hidden = !tricky.size; show("done"); cheer(); say("The end! You read the whole story!");
+}
+
+/* ---------- Stories ---------- */
+const TOPICS = ["pizza", "dragon", "robot", "puppy", "bath", "moon"];
+function quickStory(topic){
+  const t = String(topic).toLowerCase().replace(/[^a-z ]/g, " ").trim().replace(/^(about\s+)?(a|an|the|some)\s+/, "").split(/\s+/).filter(Boolean).slice(0, 3).join(" ") || "cat";
+  const a = /^[aeiou]/.test(t) ? "an" : "a";
+  return { title: "Boolen and the " + t, pages: ["Boolen sees " + a + " " + t + ".", "The " + t + " is big and red.", "Boolen sits on the " + t + ".", "Oh no! The " + t + " can run!", "They zip up to the moon.", "The moon is made of jam. Yum!"] };
+}
+let thinking = null;
+async function writeStory(topic){
+  if (!cap.sample) return quickStory(topic);
+  const range = { 1: "3 to 5", 2: "5 to 8", 3: "7 to 11" }[settings.level] || "3 to 5";
+  const prompt = "Write a funny picture-book story for a 5-year-old who is learning to read. She asked for a story about: \"" + String(topic).slice(0, 80) + "\". " +
+    "The hero is Boolen, a friendly ghost kitty. Rules: exactly 6 pages. Each page is ONE sentence of " + range + " words. Use short common words a beginning reader can sound out, with at most one harder fun word per page. " +
+    "No quotation marks, no digits, and no names except Boolen. It must get sillier on every page and end happily. Keep it kind and right for a small child. " +
+    "Reply with only JSON like {\"title\":\"Boolen and the Pizza\",\"pages\":[\"Boolen sees a big pizza.\",\"The pizza has a hat.\"]}";
+  thinking = new AbortController();
+  try {
+    const j = await cap.sample.json(prompt, { modelTier: "quick", cache: false, signal: thinking.signal });
+    const pages = (Array.isArray(j && j.pages) ? j.pages : []).map(p => String(p).replace(/[^A-Za-z0-9 .,!?'-]/g, "").trim()).filter(p => p && p.split(/\s+/).length <= 16).slice(0, 8);
+    if (pages.length >= 3) return { title: String(j.title || "Boolen's story").slice(0, 60), pages };
+  } catch {}
+  return quickStory(topic);
+}
+async function begin(topicArg){
+  const topic = (topicArg || $("topic").value || "").trim() || pick(TOPICS);
+  if (mode === "making") return; mode = "making"; hush();
+  $("makeBtn").disabled = true; $("homeNote").textContent = cap.sample ? "Boolen is thinking up a story..." : "";
+  $("bubble").textContent = "Ooh! A story about " + topic + "!";
+  story = await writeStory(topic);
+  $("makeBtn").disabled = false; $("homeNote").textContent = "";
+  page = 0; wordsRead = 0; tricky = new Set(); totalWords = story.pages.reduce((n, p) => n + toks(p).length, 0);
+  meter(); show("read"); renderPage();
+  say("Here is our story about " + topic + ". Read it to me!");
+}
+
+/* ---------- Controls ---------- */
+function startListening(){ const L = listener(); if (L.id === "tap") return; try { L.start(); } catch { setListening(false, "The microphone did not start."); } }
+$("micBtn").onclick = () => { hush(); if (listening) listener().stop(); else startListening(); };
+$("sayTopic").onclick = () => { const L = listener(); if (L.id === "tap"){ $("homeNote").textContent = "There is no microphone here, so type the idea or pick one."; $("topic").focus(); return; }
+  if (listening){ L.stop(); mode = "idle"; return; } hush(); mode = "topic"; $("bubble").textContent = "Tell me! What should our story be about?"; startListening(); };
+$("makeBtn").onclick = () => begin();
+$("topic").onkeydown = e => { if (e.key === "Enter") begin(); };
+$("helpBtn").onclick = async () => { const c = cur(); if (!c) return; const w = c.replace(/[^A-Za-z'-]/g, ""); tricky.add(w.toLowerCase());
+  await say("This word is... " + w + ". Now you say it!", { must: true, slow: true }); $("bubble").textContent = w.split("").join(" · ") + "  →  " + w; markNow(); };
+$("skipBtn").onclick = () => { const c = cur(); if (!c) return; tricky.add(norm(c)); advance(false); };
+$("words").onclick = e => { const s = e.target.closest(".w"); if (s && listener().id === "tap" && s.classList.contains("now")) advance(); };
+$("nextBtn").onclick = () => { hush(); if (page >= story.pages.length - 1) return finish(); page++; renderPage(); $("bubble").textContent = "Keep going!"; };
+$("againBtn").onclick = () => { $("topic").value = ""; mode = "idle"; show("home"); $("bubble").textContent = "What should our next story be about?"; };
+TOPICS.forEach(t => { const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = t; b.onclick = () => { $("topic").value = t; begin(t); }; $("chips").appendChild(b); });
+
+function soundUI(){ const b = $("soundBtn"); b.textContent = settings.sound ? "Sound on" : "Sound off"; b.setAttribute("aria-pressed", String(settings.sound)); }
+$("soundBtn").onclick = () => { settings.sound = !settings.sound; save(); if (!settings.sound) hush(); soundUI(); };
+
+function refreshListenerUI(){
+  const L = listener(); let t = "Right now Boolen listens with " + L.label + ".";
+  if (inClaude && (settings.listener === "azure" || settings.azureKey)) t += " Azure works once this page is on your own website; it cannot reach the microphone from inside Claude.";
+  $("listenerNow").textContent = t;
+  $("homeTitle").textContent = (settings.name ? settings.name + ", pick" : "Pick") + " a story";
+  if (mode === "read"){ $("micBtn").hidden = L.id === "tap"; $("words").classList.toggle("tappable", L.id === "tap"); if (!listening) status(idleHint()); }
+}
+function openSheet(open){ if (open && listening) listener().stop(); $("sheet").hidden = !open; if (open){ $("setName").value = settings.name; $("setLevel").value = settings.level; $("setListener").value = settings.listener;
+    $("setKey").value = settings.azureKey; $("setRegion").value = settings.azureRegion; $("setPicky").value = settings.picky; $("pickyVal").textContent = settings.picky; refreshListenerUI(); $("setName").focus(); } else $("gearBtn").focus(); }
+$("gearBtn").onclick = () => openSheet(true); $("closeSheet").onclick = () => openSheet(false);
+$("sheet").onclick = e => { if (e.target === $("sheet")) openSheet(false); };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheet").hidden){ e.preventDefault(); openSheet(false); } });
+const bind = (id, key, conv = v => v) => { $(id).oninput = $(id).onchange = () => { settings[key] = conv($(id).value); save(); $("pickyVal").textContent = settings.picky; refreshListenerUI(); }; };
+bind("setName", "name", v => v.trim()); bind("setLevel", "level", Number); bind("setListener", "listener"); bind("setKey", "azureKey", v => v.trim()); bind("setRegion", "azureRegion", v => v.trim()); bind("setPicky", "picky", Number);
+
+soundUI(); refreshListenerUI();
+if (settings.name) $("bubble").textContent = "Hi " + settings.name + "! I am Boolen. What should our story be about?";
+})();
+</script>
+
+</body></html>
