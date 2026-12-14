@@ -230,6 +230,7 @@ h1{font-size:clamp(1.6rem,4vw,2.3rem)} h2{font-size:1.2rem;color:var(--muted);fo
       <span><button class="ghostbtn" id="testVoice" type="button">Test Boolen's voice</button></span>
       <small id="voiceNow"></small>
     </label>
+    <label class="field" style="flex-direction:row;align-items:center;gap:10px"><input id="setAuto" type="checkbox" style="width:22px;height:22px;flex:none"> Boolen helps by herself when the reader is stuck</label>
     <label class="field">How picky Boolen is: <span id="pickyVal"></span>
       <input id="setPicky" type="range" min="30" max="85" step="5">
       <small>Azure only. The lowest pronunciation score (out of 100) that counts as reading the word.</small>
@@ -299,7 +300,8 @@ const Azure = {
         const bad = this.tainted || now() < deafUntil; this.tainted = false;
         if (bad || !this.running){ heardLive(""); return; }
         let words = []; try { const j = JSON.parse(e.result.properties.getProperty(S.PropertyId.SpeechServiceResponse_JsonResult));
-          words = ((j.NBest && j.NBest[0] && j.NBest[0].Words) || []).map(w => { const pa = w.PronunciationAssessment || w; return { word: w.Word, score: pa.AccuracyScore == null ? null : pa.AccuracyScore, error: pa.ErrorType || "None" }; }); } catch {}
+          words = ((j.NBest && j.NBest[0] && j.NBest[0].Words) || []).map(w => { const pa = w.PronunciationAssessment || w, sy = (w.Syllables || []).map(x => (x.PronunciationAssessment || x).AccuracyScore).filter(v => v != null);
+            return { word: w.Word, score: pa.AccuracyScore == null ? null : pa.AccuracyScore, error: pa.ErrorType || "None", first: sy.length ? sy[0] : null, last: sy.length ? sy[sy.length - 1] : null }; }); } catch {}
         heardScored(words);
       };
       this.scored.canceled = (s, e) => { if (e && e.errorDetails) this.fail(); };
@@ -312,7 +314,7 @@ const Azure = {
     if (!this.running || mode !== "read") return done();
     const S = window.SpeechSDK, ref = story.pages[page];
     const go = () => { if (!this.running) return done();
-      S.PronunciationAssessmentConfig.fromJSON(JSON.stringify({ referenceText: ref, gradingSystem: "HundredMark", granularity: "Word", dimension: "Comprehensive", enableMiscue: true })).applyTo(this.scored);
+      S.PronunciationAssessmentConfig.fromJSON(JSON.stringify({ referenceText: ref, gradingSystem: "HundredMark", granularity: "Phoneme", dimension: "Comprehensive", enableMiscue: true })).applyTo(this.scored);
       this.scored.startContinuousRecognitionAsync(() => { this.live = true; done(); }, () => { this.fail(); done(); }); };
     if (this.live){ this.live = false; this.scored.stopContinuousRecognitionAsync(go, go); } else go();
   })); },
@@ -420,14 +422,18 @@ function setListening(on, msg){
 }
 function idleHint(){ return listener().id === "tap" ? "Tap the yellow word when it has been read out loud." : "Tap the microphone, then read to Boolen."; }
 
+/* Things a stuck reader says. Only the listeners that return plain text can hear these. */
+const HELP_RE = /\b(i (do not|don'?t|dont) know|help me|i need help|what('?s| is) (it|that|this)|i can'?t|i cannot|too hard|i give up)\b/;
 function heardText(text, final, id){
   if (now() < deafUntil) return;
   if (mode === "topic"){ if (final && text.trim()){ $("topic").value = text.trim().replace(/[.!?]+$/, ""); listener().stop(); mode = "idle"; begin(); } return; }
   if (mode !== "read") return;
-  if (phrase.id !== id) phrase = { id, used: 0, hit: false };
-  const t = toks(text), fresh = t.slice(phrase.used); phrase.used = t.length;
-  for (const h of fresh){ const c = cur(); if (!c) break; if (same(h, c)){ advance(); phrase.hit = true; } }
-  if (final){ if (!phrase.hit && t.length && cur()) miss(); phrase = { id: null, used: 0, hit: false }; }
+  if (!final){ heardLive(text); return; }          /* a live guess only lights words up; nothing counts until the phrase is finished */
+  ahead = 0; const low = String(text).toLowerCase();
+  if (HELP_RE.test(low) && !HELP_RE.test(story.pages[page].toLowerCase())){ paint(); autoHelp("Tap Help me and we will do it together."); return; }
+  const t = toks(text); let hit = false;
+  for (const h of t){ const c = cur(); if (!c) break; if (same(h, c)){ advance(); hit = true; } }
+  if (cur()){ markNow(); if (!hit && t.length) miss(); }
 }
 /* Live guess: show which words Boolen thinks she has heard so far, before the scores are in. */
 let ahead = 0;
@@ -438,15 +444,18 @@ function heardLive(text){
 }
 function paint(){ for (const s of $("words").children){ const i = +s.dataset.i; s.classList.toggle("now", i === wi + ahead); s.classList.toggle("heard", i >= wi && i < wi + ahead); } }
 /* Scored words. Azure answers with every word of the page in order: words she did not say come back as "Omission",
-   extra words as "Insertion", and each spoken word carries a score out of 100. A word counts when it is the next
-   word on the page and its score is high enough. */
+   extra words as "Insertion", and each spoken word carries a score out of 100, with a score for each syllable too.
+   A word counts when it is the next word on the page, its score is high enough, and its last syllable was really said
+   (so "drag" does not pass for "dragon"). */
 function heardScored(words){
-  ahead = 0; if (mode !== "read") return; let hit = false, tried = false;
-  const silent = w => w.error === "Omission" || w.score === 0, good = w => w.score == null || w.score >= settings.picky;
+  ahead = 0; if (mode !== "read") return; let hit = false, tried = false, cutOff = false;
+  const floor = settings.picky * 0.5, silent = w => w.error === "Omission" || w.score === 0;
+  const whole = w => w.last == null || w.last >= floor, good = w => (w.score == null || w.score >= settings.picky) && whole(w);
+  const take = w => { if (good(w)){ advance(); hit = true; return true; } tried = true; cutOff = !whole(w) && w.first != null && w.first >= settings.picky; return false; };
   const ref = words.filter(w => w.error !== "Insertion"), n = $("words").children.length, spoke = words.some(w => !silent(w));
-  if (ref.length === n){ for (let i = wi; i < n && mode === "read"; i++){ const w = ref[i]; if (silent(w)) break; if (good(w)){ advance(); hit = true; } else { tried = true; break; } } }
-  else for (const w of words){ const c = cur(); if (!c) break; if (silent(w) || !same(w.word, c)) continue; if (good(w)){ advance(); hit = true; } else { tried = true; break; } }
-  if (cur()){ markNow(); if (tried || (!hit && spoke)) miss(); }
+  if (ref.length === n){ for (let i = wi; i < n && mode === "read"; i++){ if (silent(ref[i]) || !take(ref[i])) break; } }
+  else for (const w of words){ const c = cur(); if (!c) break; if (silent(w) || !same(w.word, c)) continue; if (!take(w)) break; }
+  if (cur()){ markNow(); if (tried || (!hit && spoke)) miss(cutOff ? "So close! Say the whole word, all the way to the end." : ""); }
 }
 
 function renderPage(){
@@ -460,18 +469,18 @@ function renderPage(){
 function markNow(){
   const spans = $("words").children; while (wi < spans.length && !norm(spans[wi].textContent)){ spans[wi].classList.add("done"); wi++; }
   ahead = 0; paint();
-  clearTimeout(stuckTimer); if (wi < spans.length) stuckTimer = setTimeout(() => { if (mode === "read"){ nudge($("helpBtn")); $("bubble").textContent = "Stuck? Tap Help me and we will do it together."; } }, 9000);
+  clearTimeout(stuckTimer); if (wi < spans.length) stuckTimer = setTimeout(() => autoHelp("Stuck? Tap Help me and we will do it together."), 10000);
 }
 function advance(counted = true){
   const spans = $("words").children; if (wi >= spans.length) return;
-  spans[wi].classList.add("done"); spans[wi].classList.remove("now"); wi++; misses = 0; helps = 0;
+  spans[wi].classList.add("done"); spans[wi].classList.remove("now"); wi++; misses = 0; helps = 0; autoHelps = 0;
   if (counted){ wordsRead++; meter(); }
   if (wi >= spans.length) pageDone(); else markNow();
 }
-function miss(){
+function miss(msg){
   const s = $("words").children[wi]; if (!s) return; s.classList.remove("miss"); void s.offsetWidth; s.classList.add("miss"); misses++;
-  $("bubble").textContent = misses >= 2 ? "That one is tricky. Tap Help me!" : "Almost! Try the yellow word again.";
-  if (misses >= 2) nudge($("helpBtn"));
+  $("bubble").textContent = msg || "Almost! Try the yellow word again.";
+  if (misses >= 2) autoHelp("That one is tricky. Tap Help me!");
 }
 function meter(){
   const r = totalWords ? Math.min(1, wordsRead / totalWords) : 0, app = $("app"), was = app.className;
@@ -641,11 +650,21 @@ $("topic").onkeydown = e => { if (e.key === "Enter") begin(); };
 /* Help comes in two steps. First tap: a hint, the first part of the word said slowly and clearly. Second tap: the whole word. */
 function showParts(first, rest){ const b = $("bubble"); b.textContent = ""; const a = document.createElement("span"); a.className = "part"; a.textContent = first; b.appendChild(a);
   if (rest){ const r = document.createElement("span"); r.className = "rest"; r.textContent = rest; b.appendChild(r); } }
-$("helpBtn").onclick = async () => { const c = cur(); if (!c) return; const w = c.replace(/[^A-Za-z'-]/g, ""); tricky.add(w.toLowerCase()); helps++;
+let autoHelps = 0, helping = false;
+async function giveHelp(auto){ const c = cur(); if (!c || helping) return; helping = true; clearTimeout(stuckTimer);
+  const w = c.replace(/[^A-Za-z'-]/g, ""); tricky.add(w.toLowerCase()); helps++;
   const first = (w.match(/^[^aeiouy]*[aeiouy]+/i) || [w])[0], rest = w.slice(first.length);
-  if (helps === 1 && rest && Voice.ok() && !cap.tts){ await say("It starts like this.", { must: true }); showParts(first, rest); await say(w, { must: true, quiet: true, rate: "-55%", firstPart: Math.min(0.6, Math.max(0.3, first.length / w.length * 0.9)) }); }
-  else { await say("This word is... " + w + ". Now you say it!", { must: true, slow: true }); showParts(w, ""); }
-  markNow(); };
+  try {
+    if (helps === 1 && rest && Voice.ok() && !cap.tts){ await say(auto ? "Let me help. It starts like this." : "It starts like this.", { must: true }); showParts(first, rest);
+      await say(w, { must: true, quiet: true, rate: "-55%", firstPart: Math.min(0.6, Math.max(0.3, first.length / w.length * 0.9)) }); }
+    else { await say("This word is... " + w + ". Now you say it!", { must: true, slow: true }); showParts(w, ""); }
+  } finally { helping = false; }
+  misses = 0; if (cur()) markNow(); }
+$("helpBtn").onclick = () => giveHelp(false);
+/* Boolen steps in by herself after two failed tries, ten quiet seconds, or "I don't know". At most three times a word. */
+function autoHelp(note){ if (mode !== "read" || helping) return; const L = listener();
+  if (!listening || L.needsTap || settings.autoHelp === false || autoHelps >= 3){ nudge($("helpBtn")); if (note) $("bubble").textContent = note; return; }
+  autoHelps++; giveHelp(true); }
 $("skipBtn").onclick = () => { const c = cur(); if (!c) return; tricky.add(norm(c)); advance(false); };
 $("words").onclick = e => { const s = e.target.closest(".w"); if (s && listener().id === "tap" && s.classList.contains("now")) advance(); };
 $("nextBtn").onclick = () => { hush(); if (page >= story.pages.length - 1) return finish(); page++; renderPage(); $("bubble").textContent = "Keep going!"; };
@@ -668,7 +687,7 @@ function refreshListenerUI(){
   if (mode === "read"){ $("micBtn").hidden = L.id === "tap"; $("words").classList.toggle("tappable", L.id === "tap"); if (!listening) status(idleHint()); }
 }
 function openSheet(open){ if (open && listening) listener().stop(); $("sheet").hidden = !open; if (open){ $("setName").value = settings.name; $("setLevel").value = settings.level; $("setListener").value = settings.listener;
-    $("setKey").value = settings.azureKey; $("setRegion").value = settings.azureRegion; $("setPicky").value = settings.picky; $("setVoice").value = settings.voice; $("pickyVal").textContent = settings.picky; refreshListenerUI(); $("setName").focus(); } else $("gearBtn").focus(); }
+    $("setKey").value = settings.azureKey; $("setRegion").value = settings.azureRegion; $("setPicky").value = settings.picky; $("setVoice").value = settings.voice; $("setAuto").checked = settings.autoHelp !== false; $("pickyVal").textContent = settings.picky; refreshListenerUI(); $("setName").focus(); } else $("gearBtn").focus(); }
 $("testVoice").onclick = async () => { const out = $("voiceNow"); Voice.badFor = ""; Voice.state = "";
   if (inClaude){ out.textContent = "Inside Claude, Boolen uses Claude's own voice."; say("Hi! I am Boolen."); return; }
   if (!settings.azureKey.trim()){ out.textContent = "No Azure key is saved, so Boolen uses the device's own voice."; say("Hi! I am Boolen."); return; }
@@ -677,7 +696,7 @@ $("gearBtn").onclick = () => openSheet(true); $("closeSheet").onclick = () => op
 $("sheet").onclick = e => { if (e.target === $("sheet")) openSheet(false); };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheet").hidden){ e.preventDefault(); openSheet(false); } });
 const bind = (id, key, conv = v => v) => { $(id).oninput = $(id).onchange = () => { settings[key] = conv($(id).value); save(); $("pickyVal").textContent = settings.picky; refreshListenerUI(); }; };
-bind("setName", "name", v => v.trim()); bind("setLevel", "level", Number); bind("setListener", "listener"); bind("setKey", "azureKey", v => v.trim()); bind("setRegion", "azureRegion", v => v.trim()); bind("setPicky", "picky", Number); bind("setVoice", "voice");
+bind("setName", "name", v => v.trim()); bind("setLevel", "level", Number); bind("setListener", "listener"); bind("setKey", "azureKey", v => v.trim()); bind("setRegion", "azureRegion", v => v.trim()); bind("setPicky", "picky", Number); bind("setVoice", "voice"); $("setAuto").onchange = () => { settings.autoHelp = $("setAuto").checked; save(); };
 
 soundUI(); refreshListenerUI();
 if (settings.name) $("bubble").textContent = "Hi " + settings.name + "! I am Boolen. What should our story be about?";
