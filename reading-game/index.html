@@ -183,6 +183,7 @@ h1{font-size:clamp(1.6rem,4vw,2.3rem)} h2{font-size:1.2rem;color:var(--muted);fo
           <button class="big" id="makeBtn" type="button">Make my story</button>
         </div>
         <p class="note" id="homeNote"></p>
+        <p class="note" id="azureNote"></p>
       </div>
 
       <div class="screen" id="read" hidden>
@@ -372,7 +373,7 @@ const Voice = {
     let r; try { r = await fetch("https://" + settings.azureRegion.trim().replace(/[^a-z0-9-]/gi, "") + ".tts.speech.microsoft.com/cognitiveservices/v1", { method: "POST", body: markup,
       headers: { "Ocp-Apim-Subscription-Key": settings.azureKey.trim(), "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": "riff-24khz-16bit-mono-pcm" } }); }
     catch (e) { this.state = "Could not reach Azure for the voice. Check the region name and the connection."; throw e; }
-    if (!r.ok){ const denied = r.status === 401 || r.status === 403; if (denied) this.badFor = this.id();
+    if (!r.ok){ const denied = r.status === 401 || r.status === 403; if (denied){ this.badFor = this.id(); setTimeout(refreshListenerUI, 0); }
       this.state = denied ? "Azure rejected this key, so Boolen is using the device's own voice." : "Azure's voice answered with error " + r.status + "."; throw new Error("tts " + r.status); }
     this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
     const out = { buf: await this.ctx.decodeAudioData(await r.arrayBuffer()) }; this.state = "Azure accepted the key. Boolen is speaking with the Azure voice."; this.cache.set(k, out); return out;
@@ -683,6 +684,10 @@ function refreshListenerUI(){
   const kl = settings.azureKey.trim().length;
   $("keyNow").textContent = !kl ? "" : kl === 32 || kl === 84 ? "" : "This has " + kl + " characters. Azure keys have 32 or 84, so this is probably not the key. Paste Key 1 from the Keys and Endpoint page.";
   $("voiceNow").textContent = Voice.state;
+  /* Say plainly, on the first screen, when Azure is not in use on this device. */
+  $("azureNote").textContent = inClaude ? "" : !kl ? "Boolen is using this device's own voice and listening, not Azure. The Azure key is saved per device: a grown-up needs to paste it in Grown-ups on this one."
+    : (kl !== 32 && kl !== 84) ? "The Azure key saved on this device is the wrong length, so Boolen is using the device's own voice and listening. Paste Key 1 again in Grown-ups."
+    : Voice.badFor === Voice.id() ? "Azure rejected the key saved on this device, so Boolen is using the device's own voice. Paste Key 1 again in Grown-ups." : "";
   $("homeTitle").textContent = (settings.name ? settings.name + ", pick" : "Pick") + " a book";
   if (mode === "read"){ $("micBtn").hidden = L.id === "tap"; $("words").classList.toggle("tappable", L.id === "tap"); if (!listening) status(idleHint()); }
 }
