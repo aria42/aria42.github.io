@@ -284,44 +284,76 @@ function same(heard, target){
 const AZURE_SDK = "https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.53.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js";
 function loadScript(src){ return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("load")); document.head.appendChild(s); }); }
 
+function azKey(){ const k = settings.azureKey.trim(); return k.length === 32 || k.length === 84 ? k : ""; }
+const azHost = kind => "https://" + (settings.azureRegion.trim().replace(/[^a-z0-9-]/gi, "") || "eastus") + "." + kind + ".speech.microsoft.com";
+function parseAzure(j){ return ((j.NBest && j.NBest[0] && j.NBest[0].Words) || []).map(w => { const pa = w.PronunciationAssessment || w, sy = (w.Syllables || []).map(x => (x.PronunciationAssessment || x).AccuracyScore).filter(v => v != null);
+  return { word: w.Word, score: pa.AccuracyScore == null ? null : pa.AccuracyScore, error: pa.ErrorType || "None", first: sy.length ? sy[0] : null, last: sy.length ? sy[sy.length - 1] : null }; }); }
+function micState(s){ if (mode === "read" && listening) status(s === "hearing" ? "Boolen hears you..." : s === "checking" ? "Boolen is checking..." : "Boolen is listening. Read the yellow word."); }
+
+/* Azure listener. The page records the microphone itself, waits for a pause, and sends that stretch of speech to Azure
+   together with the words still to be read on the page. Azure answers with a score for each word. */
 const Azure = {
-  id: "azure", label: "Azure pronunciation scoring", running: false, live: false, tainted: false, cfgKey: "", q: Promise.resolve(),
-  fail(){ this.running = false; this.live = false; setListening(false, "Azure stopped. Check the key, the region and the microphone."); },
-  async ensure(){
-    if (!window.SpeechSDK) await loadScript(AZURE_SDK);
-    const k = settings.azureKey + "|" + settings.azureRegion;
-    if (this.cfgKey !== k){
-      const S = window.SpeechSDK, make = () => { const sc = S.SpeechConfig.fromSubscription(settings.azureKey.trim(), settings.azureRegion.trim());
-        sc.speechRecognitionLanguage = "en-US"; return new S.SpeechRecognizer(sc, S.AudioConfig.fromDefaultMicrophoneInput()); };
-      this.scored = make(); this.free = make(); this.cfgKey = k; this.live = false;
-      /* Live guesses while she is still speaking: light the words up straight away. */
-      this.scored.recognizing = (s, e) => { if (now() < deafUntil){ this.tainted = true; return; } if (this.running) heardLive((e.result && e.result.text) || ""); };
-      /* Scores arrive when she pauses: these decide whether each word counts. */
-      this.scored.recognized = (s, e) => {
-        const bad = this.tainted || now() < deafUntil; this.tainted = false;
-        if (bad || !this.running){ heardLive(""); return; }
-        let words = []; try { const j = JSON.parse(e.result.properties.getProperty(S.PropertyId.SpeechServiceResponse_JsonResult));
-          words = ((j.NBest && j.NBest[0] && j.NBest[0].Words) || []).map(w => { const pa = w.PronunciationAssessment || w, sy = (w.Syllables || []).map(x => (x.PronunciationAssessment || x).AccuracyScore).filter(v => v != null);
-            return { word: w.Word, score: pa.AccuracyScore == null ? null : pa.AccuracyScore, error: pa.ErrorType || "None", first: sy.length ? sy[0] : null, last: sy.length ? sy[sy.length - 1] : null }; }); } catch {}
-        heardScored(words);
-      };
-      this.scored.canceled = (s, e) => { if (e && e.errorDetails) this.fail(); };
+  id: "azure", label: "Azure pronunciation scoring", running: false, busy: false, queue: [],
+  async start(){
+    this.running = true; setListening(true);
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; this.ac = this.ac || new AC(); this.ac.resume();
+      if (!this.stream) this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
+      if (!this.running) return;
+      this.src = this.ac.createMediaStreamSource(this.stream); this.node = this.ac.createScriptProcessor(2048, 1, 1);
+      this.mute = this.ac.createGain(); this.mute.gain.value = 0;
+      this.pre = []; this.buf = []; this.speech = false; this.quiet = 0; this.loud = 0; this.noise = 0.004;
+      this.node.onaudioprocess = e => this.hear(e.inputBuffer.getChannelData(0));
+      this.src.connect(this.node); this.node.connect(this.mute); this.mute.connect(this.ac.destination);
+    } catch (e) { this.running = false; setListening(false, e && e.name === "NotAllowedError" ? "The microphone is blocked for this page." : "The microphone did not start."); }
+  },
+  /* Called with each small block of microphone sound: find where a stretch of speech starts and stops. */
+  hear(d){
+    if (!this.running) return;
+    if (now() < deafUntil){ this.pre = []; this.buf = []; this.speech = false; this.loud = 0; return; }
+    let sum = 0; for (let i = 0; i < d.length; i++) sum += d[i] * d[i];
+    const rms = Math.sqrt(sum / d.length), block = new Float32Array(d), on = Math.max(0.012, this.noise * 3.5), blockMs = d.length / this.ac.sampleRate * 1000;
+    if (!this.speech){
+      this.pre.push(block); if (this.pre.length > 8) this.pre.shift();
+      if (rms > on){ if (++this.loud >= 2){ this.speech = true; this.buf = this.pre.slice(); this.pre = []; this.quiet = 0; micState("hearing"); } }
+      else { this.loud = 0; this.noise = this.noise * 0.95 + rms * 0.05; }
+    } else {
+      this.buf.push(block); this.quiet = rms > on * 0.6 ? 0 : this.quiet + 1;
+      if (this.quiet * blockMs > 750 || this.buf.length * blockMs > 14000){ const clip = this.buf, spoken = (clip.length - this.quiet) * blockMs; this.buf = []; this.speech = false; this.loud = 0;
+        if (spoken > 180){ this.queue.push(clip); this.pump(); } else micState(""); }
     }
   },
-  start(){ this.running = true; setListening(true);
-    return this.ensure().then(() => (mode === "topic" ? this.once() : this.page())).catch(() => { this.running = false; setListening(false, "Azure did not start. Check the key, the region and the microphone."); }); },
-  /* One continuous stream per page, with that page's sentence as the reference text. */
-  page(){ this.q = this.q.then(() => new Promise(done => {
-    if (!this.running || mode !== "read") return done();
-    const S = window.SpeechSDK, ref = story.pages[page];
-    const go = () => { if (!this.running) return done();
-      S.PronunciationAssessmentConfig.fromJSON(JSON.stringify({ referenceText: ref, gradingSystem: "HundredMark", granularity: "Phoneme", dimension: "Comprehensive", enableMiscue: true })).applyTo(this.scored);
-      this.scored.startContinuousRecognitionAsync(() => { this.live = true; done(); }, () => { this.fail(); done(); }); };
-    if (this.live){ this.live = false; this.scored.stopContinuousRecognitionAsync(go, go); } else go();
-  })); },
-  once(){ this.free.recognizeOnceAsync(res => { if (!this.running) return; if (res && res.text) heardText(res.text, true, "az" + now()); else this.stop(); }, () => this.fail()); },
-  stop(){ this.running = false; setListening(false);
-    this.q = this.q.then(() => new Promise(done => { if (!this.live) return done(); this.live = false; this.scored.stopContinuousRecognitionAsync(done, done); })); }
+  wav(blocks){
+    const sr = this.ac.sampleRate, n = blocks.reduce((a, b) => a + b.length, 0), all = new Float32Array(n); let o = 0; for (const b of blocks){ all.set(b, o); o += b.length; }
+    const ratio = sr / 16000, m = Math.floor(n / ratio), out = new DataView(new ArrayBuffer(44 + m * 2)), str = (p, t) => { for (let i = 0; i < t.length; i++) out.setUint8(p + i, t.charCodeAt(i)); };
+    str(0, "RIFF"); out.setUint32(4, 36 + m * 2, true); str(8, "WAVEfmt "); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
+    out.setUint32(24, 16000, true); out.setUint32(28, 32000, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); str(36, "data"); out.setUint32(40, m * 2, true);
+    for (let i = 0; i < m; i++){ const a = Math.floor(i * ratio), b = Math.min(n, Math.max(a + 1, Math.floor((i + 1) * ratio))); let v = 0; for (let j = a; j < b; j++) v += all[j];
+      out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v / (b - a))) * 32767, true); }
+    return out.buffer;
+  },
+  async pump(){
+    if (this.busy) return; this.busy = true;
+    while (this.queue.length && this.running){
+      const clip = this.queue.shift(), topic = mode === "topic", base = wi, ref = topic ? "" : remainingText();
+      if (!topic && !ref) continue;
+      micState("checking");
+      try {
+        const headers = { "Ocp-Apim-Subscription-Key": azKey(), "Content-Type": "audio/wav; codecs=audio/pcm; samplerate=16000" };
+        if (!topic) headers["Pronunciation-Assessment"] = btoa(JSON.stringify({ ReferenceText: ref.replace(/[^\x20-\x7E]/g, ""), GradingSystem: "HundredMark", Granularity: "Phoneme", Dimension: "Comprehensive", EnableMiscue: "True" }));
+        const r = await fetch(azHost("stt") + "/speech/recognition/conversation/cognitiveservices/v1?language=en-US&format=detailed", { method: "POST", headers, body: this.wav(clip) });
+        if (r.status === 401 || r.status === 403){ this.stop(); setListening(false, "Azure rejected the key, so listening has stopped. Check the key in Grown-ups."); break; }
+        if (!r.ok) throw new Error("stt " + r.status);
+        const j = await r.json();
+        if (!this.running || now() < deafUntil) continue;
+        if (topic){ if (j.DisplayText) heardText(j.DisplayText, true, "az"); }
+        else if (wi === base && mode === "read"){ const words = parseAzure(j); if (words.length) heardScored(words, base); }
+      } catch (e) { status("Azure did not answer that time. Keep reading."); }
+    }
+    this.busy = false; if (this.running && !this.speech) micState("");
+  },
+  stop(){ this.running = false; this.queue = []; try { this.node && this.node.disconnect(); this.src && this.src.disconnect(); } catch {} this.node = this.src = null;
+    if (this.stream){ this.stream.getTracks().forEach(t => t.stop()); this.stream = null; } setListening(false); }
 };
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -350,7 +382,7 @@ const Tap = { id: "tap", label: "a grown-up tapping each word", start(){}, stop(
 
 function listener(){
   const builtin = inClaude ? (cap.dictation ? Dictation : null) : (SR ? Browser : null), want = settings.listener;
-  const azureOk = !inClaude && settings.azureKey.trim();
+  const azureOk = !inClaude && azKey() && navigator.mediaDevices;
   if (want === "tap") return Tap;
   if (want === "builtin") return builtin || Tap;
   if (azureOk && (want === "azure" || want === "auto")) return Azure;
@@ -366,12 +398,12 @@ const ssml = (text, rate) => '<speak version="1.0" xmlns="http://www.w3.org/2001
 /* Azure neural voice, used when a key is saved. The page asks Azure for a recording and plays all of it, or only the first part of a word. */
 const Voice = {
   ctx: null, src: null, cache: new Map(), state: "", badFor: "",
-  id(){ return settings.azureKey.trim() + "|" + settings.azureRegion.trim(); },
-  ok(){ return !inClaude && !!settings.azureKey.trim() && this.badFor !== this.id(); },
+  id(){ return azKey() + "|" + settings.azureRegion.trim(); },
+  ok(){ return !inClaude && !!azKey() && this.badFor !== this.id(); },
   async synth(markup){
     const k = settings.azureRegion + markup; if (this.cache.has(k)) return this.cache.get(k);
-    let r; try { r = await fetch("https://" + settings.azureRegion.trim().replace(/[^a-z0-9-]/gi, "") + ".tts.speech.microsoft.com/cognitiveservices/v1", { method: "POST", body: markup,
-      headers: { "Ocp-Apim-Subscription-Key": settings.azureKey.trim(), "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": "riff-24khz-16bit-mono-pcm" } }); }
+    let r; try { r = await fetch(azHost("tts") + "/cognitiveservices/v1", { method: "POST", body: markup,
+      headers: { "Ocp-Apim-Subscription-Key": azKey(), "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": "riff-24khz-16bit-mono-pcm" } }); }
     catch (e) { this.state = "Could not reach Azure for the voice. Check the region name and the connection."; throw e; }
     if (!r.ok){ const denied = r.status === 401 || r.status === 403; if (denied){ this.badFor = this.id(); setTimeout(refreshListenerUI, 0); }
       this.state = denied ? "Azure rejected this key, so Boolen is using the device's own voice." : "Azure's voice answered with error " + r.status + "."; throw new Error("tts " + r.status); }
@@ -448,13 +480,13 @@ function paint(){ for (const s of $("words").children){ const i = +s.dataset.i; 
    extra words as "Insertion", and each spoken word carries a score out of 100, with a score for each syllable too.
    A word counts when it is the next word on the page, its score is high enough, and its last syllable was really said
    (so "drag" does not pass for "dragon"). */
-function heardScored(words){
+function heardScored(words, base){
   ahead = 0; if (mode !== "read") return; let hit = false, tried = false, cutOff = false;
   const floor = settings.picky * 0.5, silent = w => w.error === "Omission" || w.score === 0;
   const whole = w => w.last == null || w.last >= floor, good = w => (w.score == null || w.score >= settings.picky) && whole(w);
   const take = w => { if (good(w)){ advance(); hit = true; return true; } tried = true; cutOff = !whole(w) && w.first != null && w.first >= settings.picky; return false; };
-  const ref = words.filter(w => w.error !== "Insertion"), n = $("words").children.length, spoke = words.some(w => !silent(w));
-  if (ref.length === n){ for (let i = wi; i < n && mode === "read"; i++){ if (silent(ref[i]) || !take(ref[i])) break; } }
+  const off = base || 0, ref = words.filter(w => w.error !== "Insertion"), n = $("words").children.length, spoke = words.some(w => !silent(w));
+  if (ref.length === n - off){ for (let i = wi; i < n && mode === "read"; i++){ const w = ref[i - off]; if (!w || silent(w) || !take(w)) break; } }
   else for (const w of words){ const c = cur(); if (!c) break; if (silent(w) || !same(w.word, c)) continue; if (!take(w)) break; }
   if (cur()){ markNow(); if (tried || (!hit && spoke)) miss(cutOff ? "So close! Say the whole word, all the way to the end." : ""); }
 }
@@ -465,7 +497,7 @@ function renderPage(){
   box.classList.toggle("tappable", listener().id === "tap"); box.classList.toggle("long", pageWords().length > 10);
   $("storyTitle").textContent = story.title; $("pageNo").textContent = "Page " + (page + 1) + " of " + story.pages.length;
   $("nextBtn").hidden = true; $("helpBtn").hidden = false; $("skipBtn").hidden = false; $("micBtn").hidden = listener().id === "tap";
-  mode = "read"; markNow(); if (listening && listener().id === "azure") Azure.page(); status(listening ? "Boolen is listening. Read the yellow word." : idleHint());
+  mode = "read"; markNow(); status(listening ? "Boolen is listening. Read the yellow word." : idleHint());
 }
 function markNow(){
   const spans = $("words").children; while (wi < spans.length && !norm(spans[wi].textContent)){ spans[wi].classList.add("done"); wi++; }
