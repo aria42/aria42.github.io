@@ -251,8 +251,9 @@ const store = {
   set(k, v){ try { localStorage.setItem("boolen." + k, JSON.stringify(v)); } catch {} }
 };
 const saved = store.get("settings", {});
-const settings = Object.assign({ name: "Rellen", listener: "auto", azureKey: "", azureRegion: "eastus", picky: 50, level: 4, sound: true, voice: "en-US-EvelynMultilingualNeural" }, saved);
-if (saved.v !== 2){ settings.v = 2; settings.level = 4; settings.voice = "en-US-EvelynMultilingualNeural"; }   /* older saved settings: move to the new level and voice */
+const settings = Object.assign({ name: "Rellen", listener: "auto", azureKey: "", azureRegion: "eastus", picky: 40, level: 4, sound: true, voice: "en-US-EvelynMultilingualNeural" }, saved);
+if ((saved.v | 0) < 2){ settings.level = 4; settings.voice = "en-US-EvelynMultilingualNeural"; }
+if ((saved.v | 0) < 3){ settings.v = 3; if (settings.picky === 50) settings.picky = 40; }   /* Azure marks the last word of a phrase lower, so 50 was too strict */   /* older saved settings: move to the new level and voice */
 const save = () => store.set("settings", settings);
 
 /* ---------- Claude page helpers (only inside Claude; absent when hosted elsewhere) ---------- */
@@ -284,6 +285,15 @@ function same(heard, target){
 const AZURE_SDK = "https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.53.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js";
 function loadScript(src){ return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("load")); document.head.appendChild(s); }); }
 
+/* One audio system for the microphone and for Boolen's voice. Tablets and phones only let a page make sound after a touch,
+   so it is created and switched on at the first touch anywhere, and switched on again whenever it has been paused. */
+let AUDIO = null;
+function audio(){ if (!AUDIO){ const AC = window.AudioContext || window.webkitAudioContext; if (AC) AUDIO = new AC(); }
+  if (AUDIO && AUDIO.state !== "running"){ try { const r = AUDIO.resume(); if (r && r.catch) r.catch(() => {}); } catch {} } return AUDIO; }
+function unlockAudio(){ const c = audio(); if (!c || unlockAudio.done) return;
+  try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); unlockAudio.done = true; } catch {} }
+["pointerdown", "touchend", "keydown", "click"].forEach(t => document.addEventListener(t, unlockAudio, true));
+const decode = (c, data) => new Promise((ok, no) => { try { const r = c.decodeAudioData(data, ok, no); if (r && r.catch) r.catch(no); } catch (e) { no(e); } });
 function azKey(){ const k = settings.azureKey.trim(); return k.length === 32 || k.length === 84 ? k : ""; }
 const azHost = kind => "https://" + (settings.azureRegion.trim().replace(/[^a-z0-9-]/gi, "") || "eastus") + "." + kind + ".speech.microsoft.com";
 function parseAzure(j){ return ((j.NBest && j.NBest[0] && j.NBest[0].Words) || []).map(w => { const pa = w.PronunciationAssessment || w, sy = (w.Syllables || []).map(x => (x.PronunciationAssessment || x).AccuracyScore).filter(v => v != null);
@@ -297,7 +307,7 @@ const Azure = {
   async start(){
     this.running = true; setListening(true);
     try {
-      const AC = window.AudioContext || window.webkitAudioContext; this.ac = this.ac || new AC(); this.ac.resume();
+      this.ac = audio(); if (!this.ac) throw new Error("no audio");
       if (!this.stream) this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
       if (!this.running) return;
       this.src = this.ac.createMediaStreamSource(this.stream); this.node = this.ac.createScriptProcessor(2048, 1, 1);
@@ -407,16 +417,17 @@ const Voice = {
     catch (e) { this.state = "Could not reach Azure for the voice. Check the region name and the connection."; throw e; }
     if (!r.ok){ const denied = r.status === 401 || r.status === 403; if (denied){ this.badFor = this.id(); setTimeout(refreshListenerUI, 0); }
       this.state = denied ? "Azure rejected this key, so Boolen is using the device's own voice." : "Azure's voice answered with error " + r.status + "."; throw new Error("tts " + r.status); }
-    this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
-    const out = { buf: await this.ctx.decodeAudioData(await r.arrayBuffer()) }; this.state = "Azure accepted the key. Boolen is speaking with the Azure voice."; this.cache.set(k, out); return out;
+    this.ctx = audio(); if (!this.ctx) throw new Error("no audio");
+    const out = { buf: await decode(this.ctx, await r.arrayBuffer()) }; this.state = "Azure accepted the key. Boolen is speaking with the Azure voice."; this.cache.set(k, out); return out;
   },
   /* Where to stop for a hint: a fraction of the way through the spoken part of the recording. */
   firstPart(buf, frac){ const d = buf.getChannelData(0); let a = 0, b = d.length - 1; while (a < b && Math.abs(d[a]) < 0.02) a++; while (b > a && Math.abs(d[b]) < 0.02) b--;
     return (a + (b - a) * frac) / buf.sampleRate; },
-  play(buf, until){ return new Promise(done => { const c = this.ctx; c.resume(); this.stop(); const s = this.src = c.createBufferSource(), g = c.createGain(); s.buffer = buf; s.connect(g); g.connect(c.destination);
+  play(buf, until){ return new Promise(done => { const c = this.ctx = audio(); this.stop(); const s = this.src = c.createBufferSource(), g = c.createGain(); s.buffer = buf; s.connect(g); g.connect(c.destination);
     const end = until ? Math.min(until, buf.duration) : buf.duration;
     if (until){ g.gain.setValueAtTime(1, c.currentTime + Math.max(0, end - 0.07)); g.gain.linearRampToValueAtTime(0, c.currentTime + end); }
-    s.onended = done; s.start(0, 0, end); }); },
+    s.onended = done; s.start(0, 0, end);
+    setTimeout(done, (end + 1.5) * 1000); }); },   /* never wait for ever if the device keeps the sound switched off */
   stop(){ try { this.src && this.src.stop(); } catch {} this.src = null; }
 };
 async function speakOut(text, opt){
@@ -482,7 +493,7 @@ function paint(){ for (const s of $("words").children){ const i = +s.dataset.i; 
    (so "drag" does not pass for "dragon"). */
 function heardScored(words, base){
   ahead = 0; if (mode !== "read") return; let hit = false, tried = false, cutOff = false;
-  const floor = settings.picky * 0.5, silent = w => w.error === "Omission" || w.score === 0;
+  const floor = Math.max(25, settings.picky * 0.5), silent = w => w.error === "Omission" || w.score === 0;
   const whole = w => w.last == null || w.last >= floor, good = w => (w.score == null || w.score >= settings.picky) && whole(w);
   const take = w => { if (good(w)){ advance(); hit = true; return true; } tried = true; cutOff = !whole(w) && w.first != null && w.first >= settings.picky; return false; };
   const off = base || 0, ref = words.filter(w => w.error !== "Insertion"), n = $("words").children.length, spoke = words.some(w => !silent(w));
@@ -696,6 +707,7 @@ async function giveHelp(auto){ const c = cur(); if (!c || helping) return; helpi
 $("helpBtn").onclick = () => giveHelp(false);
 /* Boolen steps in by herself after two failed tries, ten quiet seconds, or "I don't know". At most three times a word. */
 function autoHelp(note){ if (mode !== "read" || helping) return; const L = listener();
+  if (!listening && L.id !== "tap") return;   /* the microphone is off: she has not started reading yet */
   if (!listening || L.needsTap || settings.autoHelp === false || autoHelps >= 3){ nudge($("helpBtn")); if (note) $("bubble").textContent = note; return; }
   autoHelps++; giveHelp(true); }
 $("skipBtn").onclick = () => { const c = cur(); if (!c) return; tricky.add(norm(c)); advance(false); };
