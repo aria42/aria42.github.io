@@ -74,6 +74,7 @@ button{font:inherit;color:inherit}
 button.seg.aib{padding:4px 16px;cursor:pointer}
 #zoomBtns{flex-wrap:wrap}#zoomBtns .btn{white-space:normal;text-align:left;line-height:1.25;max-width:100%}
 #sheet{z-index:12}#zoom{z-index:13}
+#zoomPrev,#zoomNext{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:64px;font-size:34px;line-height:1;padding:0 0 6px;z-index:2;display:grid;place-items:center;text-align:center}#zoomPrev[hidden],#zoomNext[hidden]{display:none}#zoomPrev{left:max(8px,env(safe-area-inset-left,0px))}#zoomNext{right:max(8px,env(safe-area-inset-right,0px))}#zoomCount{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);font:600 14px Figtree,sans-serif;color:#f0d9a0;background:rgba(10,14,20,.8);padding:5px 12px;border-radius:14px;white-space:nowrap}#zoom{touch-action:pan-y}
 #logOut{width:100%;height:110px;margin-top:10px;border-radius:12px;border:1px solid var(--line);background:#0c1b24;color:var(--ink);font:12px ui-monospace,monospace;padding:8px;-webkit-user-select:text;user-select:text}
 #keyIn{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#0c1b24;color:var(--ink);font:16px Figtree,system-ui,sans-serif;padding:0 12px;-webkit-user-select:text;user-select:text}
 .stand{width:100%;border-collapse:collapse;font-size:15px}.stand th{text-align:left;color:var(--dim);font-weight:600;font-size:13px;padding:4px 6px}.stand td{padding:7px 6px;border-top:1px solid var(--line)}.stand tr.me td{color:var(--gold);font-weight:800}
@@ -9948,9 +9949,29 @@ function openZoom(def, opts) {
   const bt = $('zoomBtns'); bt.textContent = '';
   for (const b of opts.buttons || []) { const e = el('button', 'btn' + (b.primary ? ' primary' : ''), b.label); e.disabled = !!b.disabled; e.onclick = () => { closeZoom(); b.fn && b.fn(); }; bt.appendChild(e); }
   const c = el('button', 'btn', opts.buttons && opts.buttons.length ? 'Back' : 'Close'); c.onclick = () => { Snd.play('tick'); closeZoom(); }; bt.appendChild(c);
-  show('zoom', true); Snd.play('card');
+  show('zoom', true); Snd.play('card'); zoomRing = pendingRing; zoomNav();
 }
-function closeZoom() { show('zoom', false); }
+function closeZoom() { show('zoom', false); zoomRing = null; zoomNav(); }
+// ---- swipe through cards while the card view is open: rival's table, your table, your hand, then lands; in a draft, the pack ----
+let zoomRing = null, pendingRing = null, zoomSwiped = 0;
+function ringFor(key) { if (!objs.get(key)) return null; const all = [...objs.values()].filter(q => !q.dead), byX = (a, b) => a.tp.x - b.tp.x; let list;
+  if (screen === 'draft') list = all.filter(q => q.cardId).sort(byX);
+  else if (screen === 'match') { const bf = all.filter(q => q.zone === 'bf' && q.perm), row = (pl, land) => bf.filter(q => q.perm.ctrl === pl && (E.defOf(q.perm).type === 'land') === land).sort(byX); list = [...row(AI, false), ...row(ME, false), ...all.filter(q => q.zone === 'hand').sort(byX), ...row(ME, true), ...row(AI, true)]; }
+  else list = all.filter(q => q.def).sort(byX);
+  const keys = list.map(q => q.key), i = keys.indexOf(key); return i < 0 || keys.length < 2 ? null : { keys, i }; }
+function zoomNav() { const r = zoomRing, on = !!r && !$('zoom').hidden; for (const id of ['zoomPrev', 'zoomNext', 'zoomCount']) { const e = $(id); if (e) e.hidden = !on; } if (on) { const o = objs.get(r.keys[r.i]), who = screen !== 'match' || !o ? '' : o.zone === 'hand' ? 'Your hand' : o.perm && o.perm.ctrl === ME ? 'Your side' : "Rival's side"; $('zoomCount').textContent = `${who}${who ? ' \u00b7 ' : ''}${r.i + 1} of ${r.keys.length}`; } }
+function zoomStep(dir) { const r = zoomRing; if (!r) return; const n = r.keys.length; let i = r.i;
+  for (let k = 0; k < n; k++) { i = (i + dir + n) % n; const key = r.keys[i], o = objs.get(key); if (!o || o.dead) continue; const busy = screen === 'match' && ui && ui.mode && !/^(main|priority|wait|idle)$/.test(ui.mode) && /attack|block|target|choice/i.test(ui.mode);
+    show('zoom', false); pendingRing = { keys: r.keys, i };
+    if (screen === 'match' && o.zone === 'bf' && busy) inspect(key); else if (screen === 'match' && o.zone === 'hand' && busy) openZoom(o.def); else tap(key);
+    pendingRing = null; if (!$('zoom').hidden) { const box = $('zoom').firstElementChild; if (box.animate && !OPT.still) box.animate([{ transform: `translateX(${dir * 46}px)`, opacity: 0.3 }, { transform: 'none', opacity: 1 }], { duration: 160, easing: 'ease-out' }); return; } }
+  zoomRing = r; show('zoom', true); zoomNav(); }
+{ const z = $('zoom'); let sx = null, sy = 0;
+  z.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+  z.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null; if (zoomRing && Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) { zoomSwiped = performance.now(); zoomStep(dx < 0 ? 1 : -1); } });
+  z.addEventListener('click', e => { if (performance.now() - zoomSwiped < 350) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  window.addEventListener('keydown', e => { if ($('zoom').hidden || !zoomRing) return; if (e.key === 'ArrowLeft') zoomStep(-1); else if (e.key === 'ArrowRight') zoomStep(1); });
+  const mk = (id, txt, dir) => { const b = el('button', 'chip', txt); b.id = id; b.hidden = true; b.setAttribute('aria-label', dir < 0 ? 'Previous card' : 'Next card'); b.onclick = e => { e.stopPropagation(); zoomStep(dir); }; z.appendChild(b); }; mk('zoomPrev', '\u2039', -1); mk('zoomNext', '\u203a', 1); const c = el('div'); c.id = 'zoomCount'; c.hidden = true; z.appendChild(c); }
 // tapping the dimmed area outside a pop-up closes it, when closing is a safe default
 $('zoom').addEventListener('click', e => { if (!e.target.closest('button,canvas,p,#zoomInfo')) { Snd.play('tick'); closeZoom(); } });
 $('sheet').addEventListener('click', e => { if (sheetDismiss && !e.target.closest('.panel')) { Snd.play('tick'); show('sheet', false); } });
@@ -10487,7 +10508,8 @@ try { Snd.on = localStorage.getItem('spireSnd') !== '0'; } catch (e) { }
 // ---------- input ----------
 const ray = new THREE.Raycaster(), cvs = $('gl'); let pd = null, lpT = null;
 function pickAt(e) { const v = new THREE.Vector2(e.clientX / window.innerWidth * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1); ray.setFromCamera(v, camera); const hit = ray.intersectObjects(pickables, false)[0]; return hit ? hit.object.userData.key : null; }
-function tap(key) { Snd.wake(); if (key == null) { if (screen === 'match' && ui.mode === 'block' && ui.sel != null) { ui.sel = null; controls(); } return; }
+function tap(key) { if (!pendingRing && key != null) { pendingRing = ringFor(key); try { return tap0(key); } finally { pendingRing = null; } } return tap0(key); }
+function tap0(key) { Snd.wake(); if (key == null) { if (screen === 'match' && ui.mode === 'block' && ui.sel != null) { ui.sel = null; controls(); } return; }
   if (screen === 'draft') { const o = objs.get(key); if (o && o.cardId) openZoom(o.def, { buttons: [{ label: 'Draft this card', primary: true, fn: () => draftPick(o.cardId) }] }); }
   else if (screen === 'match') tapMatch(key);
   else if (screen === 'title') { const o = objs.get(key); if (o) openZoom(o.def); } }
