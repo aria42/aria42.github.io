@@ -10430,8 +10430,18 @@ function controls() {
   } else if (ui.mode === 'target') { b1.hidden = true; p = `${S.decision.name || 'Effect'}: tap a target.`; }
   else if (ui.mode === 'targetCast') { b1.textContent = 'Cancel'; b1.className = 'btn'; p = `${ui.name}: tap a target.`; b1.onclick = () => { Snd.play('tick'); drive(); }; }
   else if (ui.mode === 'choice') { b1.hidden = true; }
-  pr.textContent = p; glows();
+  pr.textContent = p; pr.onclick = null; pr.style.cursor = '';
+  { const tf = targetEffect(); if (tf) { const n = el('div', null, tf.text); n.style.cssText = 'margin-top:4px;font-size:13px;font-weight:500;line-height:1.3;color:#f0d9a0;white-space:normal'; pr.appendChild(n); if (tf.def) { const m = el('div', null, 'Tap here to see the card'); m.style.cssText = 'margin-top:3px;font-size:11px;opacity:.7;text-decoration:underline'; pr.appendChild(m); pr.style.cursor = 'pointer'; pr.onclick = () => openZoom(tf.def, { note: 'You are choosing a target for this. Close to go back and tap the target.' }); } } }
+  glows();
 }
+// what will happen to whatever you tap, shown under the "tap a target" prompt
+function targetEffect() { try {
+  if (ui.mode === 'target') { const d = S.decision, x = d.src != null ? E.perm(S, d.src) : null; return { text: E.plain(E.fxText(d.fx)), def: x ? E.defOf(x) : Object.values(E.CARDS).find(c => c.name === d.name) || null }; }
+  if (ui.mode === 'targetCast') { const a = ui.casts[0]; if (!a) return null;
+    if (a.type === 'act') { const x = E.perm(S, a.id), df = E.defOf(x), ab = [df.act, df.act2].filter(Boolean)[a.ai | 0] || df.act; return { text: E.plain(ab.fx.map(E.fxText).join(' ')), def: df }; }
+    const iid = ui.iid != null ? ui.iid : a.iid, P = S.players[ME], hc = P.hand.find(h => h.iid === iid) || P.gy.find(h => h.iid === iid), df = hc ? E.CARDS[hc.c] : Object.values(E.CARDS).find(c => c.name === ui.name); if (!df) return null;
+    const fx = (df.type === 'instant' || df.type === 'sorcery') && df.fx ? df.fx.map(E.fxText).join(' ') : E.rulesText(df).join(' '); return { text: E.plain(fx), def: df }; }
+} catch (e) { } return null; }
 function chooseTarget(t) {
   if (ui.mode === 'target') { const i = ui.options.findIndex(o => sameT(o, t)); if (i >= 0) act({ type: 'target', i }); }
   else if (ui.mode === 'targetCast') { const a = ui.casts.find(a => sameT(a.target, t)); if (a) act(ui.iid == null ? a : Object.assign({}, a, { iid: ui.iid })); }
@@ -10591,7 +10601,7 @@ window.claude?.hot?.snapshot?.(snapshot);
 const go = () => window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 const fontsReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 20px Cinzel'), document.fonts.load('600 16px Figtree'), document.fonts.load('800 16px Figtree')]) : Promise.resolve();
 Promise.race([fontsReady, new Promise(r => setTimeout(r, 2500))]).then(go, go);
-window.__spire = { LOG, reportData, reportSheet, get T() { return TN; }, OPT, LLM, simUntil(cond) { const f = new Function('S', 'return ' + cond); for (let i = 0; i < 5000 && S.winner == null; i++) { E.run(S); if (S.winner != null || (S.decision && f(S))) break; E.apply(S, E.aiAct(S)); } S.ev.length = 0; drive(); }, get S() { return S; }, get D() { return D; }, get ui() { return ui; }, objs, tap, draftPick, toScreen, get screen() { return screen; } };
+window.__spire = { setUi(v) { ui = v; }, LOG, reportData, reportSheet, get T() { return TN; }, OPT, LLM, simUntil(cond) { const f = new Function('S', 'return ' + cond); for (let i = 0; i < 5000 && S.winner == null; i++) { E.run(S); if (S.winner != null || (S.decision && f(S))) break; E.apply(S, E.aiAct(S)); } S.ev.length = 0; drive(); }, get S() { return S; }, get D() { return D; }, get ui() { return ui; }, objs, tap, draftPick, toScreen, get screen() { return screen; } };
 }
 
 </script>
